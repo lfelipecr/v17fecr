@@ -16,10 +16,6 @@
                             class="oe_highlight"/>
                     <button name="action_send_mail" type="object" invisible="voucher_type_code == '07'"
                             string="Enviar Correo" class="oe_highlight"/>
-
-                    <button name="get_desglose_impuesto_data" type="object"
-                            string="Hola" class="oe_highlight"/>
-
                     <field name="ind_state" widget="statusbar" nolabel="1"
                            statusbar_visible="recibido,aceptado,rechazado,procesando,not_sent,error"/>
                 </header>

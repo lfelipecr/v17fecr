@@ -889,11 +889,8 @@ class Document(models.Model):
                 # if self.voucher_type_code in ("01", "02", "03", "04"):
                 #     item.set_CodigoCABYS(product_id.cabys_code)
 
-                if 'l10n_cr_medication_registry' in product_id._fields and product_id.l10n_cr_medication_registry:
-                    item.set_RegistroMedicamento(self.limit(product_id.l10n_cr_medication_registry, 100))
-                if ('l10n_cr_pharmaceutical_form_id' in product_id._fields and
-                        product_id.l10n_cr_pharmaceutical_form_id and product_id.l10n_cr_pharmaceutical_form_id.code):
-                    item.set_FormaFarmaceutica(product_id.l10n_cr_pharmaceutical_form_id.code)
+                self.set_item_additional_vals(line, item, cedoc, classdoc)
+
                 if self.voucher_type_code == "09":
                     if product_id.partida_arancelaria and len(product_id.partida_arancelaria) < 12:
                         raise UserError(
@@ -1014,8 +1011,10 @@ class Document(models.Model):
                                               impuesto.get_Monto() - impuesto.get_Exoneracion().get_MontoExoneracion()
                                           ))
 
-                    if imp.amount:
-                        item.add_Impuesto(impuesto)
+                    # if imp.amount:
+                    #     item.add_Impuesto(impuesto)
+
+                    item.add_Impuesto(impuesto)
 
                 total_service = self._get_item_total_vals(lines, ['service'])
                 total_product = self._get_item_total_vals(lines, ['consu', 'product'])
@@ -1084,11 +1083,17 @@ class Document(models.Model):
 
         resumen.set_TotalVenta(abs(total_sale))
 
-        total_desglose_impuesto = classdoc.TotalDesgloseImpuesto(Codigo="01",
-                                                                 CodigoTarifaIVA="08",
-                                                                 TotalMontoImpuesto=130.00000)
+        # total_desglose_impuesto = classdoc.TotalDesgloseImpuesto(Codigo="01",
+        #                                                          CodigoTarifaIVA="08",
+        #                                                          TotalMontoImpuesto=0.13000)
 
-        resumen.add_TotalDesgloseImpuesto(total_desglose_impuesto)
+        desglose_impuesto_data = self.get_desglose_impuesto_data(cedoc, classdoc)
+        for impuesto_data in desglose_impuesto_data.values():
+            total_desglose_impuesto = classdoc.TotalDesgloseImpuesto(Codigo=impuesto_data['tax_code'],
+                                                                     CodigoTarifaIVA=impuesto_data['iva_tax_rate_code'],
+                                                                     TotalMontoImpuesto=impuesto_data['amount_total'])
+
+            resumen.add_TotalDesgloseImpuesto(total_desglose_impuesto)
 
         resumen.set_TotalVentaNeta(float(resumen.get_TotalVenta()) - float(resumen.get_TotalDescuentos()))
         resumen.set_TotalImpuesto(abs(total_iva))
@@ -1109,100 +1114,40 @@ class Document(models.Model):
         }]
         """
 
-        # detail_lines = cedoc.get_DetalleServicio().get_LineaDetalle()
-        # for line in detail_lines:
-        #     for tax in line.get_Impuesto():
-        #         tax_code = tax.get_Codigo()
-        #         iva_tax_rate_code = tax.get_CodigoTarifaIVA()
-        #         amount_total = tax.get_Monto()
-        #         self.tax_total_values[tax_code] = {
-        #             'iva_tax_rate_code': iva_tax_rate_code,
-        #             'amount_total': amount_total,
-        #         }
+        # tax_total_values = defaultdict(dict)
+        tax_total_values = {}
+        detail_lines = cedoc.get_DetalleServicio().get_LineaDetalle()
+        for line in detail_lines:
+            for tax in line.get_Impuesto():
+                tax_code = tax.get_Codigo()
+                iva_tax_rate_code = tax.get_CodigoTarifaIVA()
+                amount_total = tax.get_Monto()
 
-        # tax_total_values = {}
+                tax_iva_id = self.env["account.tax"].search([('code_cr', '=', tax_code),
+                                                              ('iva_tax_rate', '=', iva_tax_rate_code),
+                                                              ('company_id', 'parent_of', self.company_id.ids),
+                                                              ('country_id', '=', self.env.ref("base.cr").id)
+                                                              ], limit=1)
+                if tax_iva_id.id not in tax_total_values:
+                    tax_total_values[tax_iva_id.id] = {
+                        'tax_code': tax_code,
+                        'iva_tax_rate_code': iva_tax_rate_code,
+                        'amount_total': amount_total,
+                    }
+                else:
+                    tax_total_values[tax_iva_id.id]['amount_total'] += amount_total
 
-        for move in self:
-            if move.invoice_id.is_invoice(include_receipts=True):
-                base_lines = move.invoice_id.invoice_line_ids.filtered(lambda line: line.display_type == 'product')
-                base_line_values_list = [line._convert_to_tax_base_line_dict() for line in base_lines]
-                a = 12
-                # sign = move.direction_sign
-                # if move.id:
-                #     # The invoice is stored so we can add the early payment discount lines directly to reduce the
-                #     # tax amount without touching the untaxed amount.
-                #     base_line_values_list += [
-                #         {
-                #             **line._convert_to_tax_base_line_dict(),
-                #             'handle_price_include': False,
-                #             'quantity': 1.0,
-                #             'price_unit': sign * line.amount_currency,
-                #         }
-                #         for line in move.line_ids.filtered(lambda line: line.display_type == 'epd')
-                #     ]
-                #
-                # kwargs = {
-                #     'base_lines': base_line_values_list,
-                #     'currency': move.currency_id or move.journal_id.currency_id or move.company_id.currency_id,
-                # }
+        return tax_total_values
 
-                # if move.id:
-                #     kwargs['tax_lines'] = [
-                #         line._convert_to_tax_line_dict()
-                #         for line in move.line_ids.filtered(lambda line: line.display_type == 'tax')
-                #     ]
-                # else:
-                #     # In case the invoice isn't yet stored, the early payment discount lines are not there. Then,
-                #     # we need to simulate them.
-                #     epd_aggregated_values = {}
-                #     for base_line in base_lines:
-                #         if not base_line.epd_needed:
-                #             continue
-                #         for grouping_dict, values in base_line.epd_needed.items():
-                #             epd_values = epd_aggregated_values.setdefault(grouping_dict, {'price_subtotal': 0.0})
-                #             epd_values['price_subtotal'] += values['price_subtotal']
-                #
-                #     for grouping_dict, values in epd_aggregated_values.items():
-                #         taxes = None
-                #         if grouping_dict.get('tax_ids'):
-                #             taxes = self.env['account.tax'].browse(grouping_dict['tax_ids'][0][2])
-                #
-                #         kwargs['base_lines'].append(self.env['account.tax']._convert_to_tax_base_line_dict(
-                #             None,
-                #             partner=move.partner_id,
-                #             currency=move.currency_id,
-                #             taxes=taxes,
-                #             price_unit=values['price_subtotal'],
-                #             quantity=1.0,
-                #             account=self.env['account.account'].browse(grouping_dict['account_id']),
-                #             analytic_distribution=values.get('analytic_distribution'),
-                #             price_subtotal=values['price_subtotal'],
-                #             is_refund=move.move_type in ('out_refund', 'in_refund'),
-                #             handle_price_include=False,
-                #             extra_context={'_extra_grouping_key_': 'epd'},
-                #         ))
-                # kwargs['is_company_currency_requested'] = move.currency_id != move.company_id.currency_id
-                # move.tax_totals = self.env['account.tax']._prepare_tax_totals(**kwargs)
-                # if move.invoice_cash_rounding_id:
-                #     rounding_amount = move.invoice_cash_rounding_id.compute_difference(move.currency_id, move.tax_totals['amount_total'])
-                #     totals = move.tax_totals
-                #     totals['display_rounding'] = True
-                #     if rounding_amount:
-                #         if move.invoice_cash_rounding_id.strategy == 'add_invoice_line':
-                #             totals['rounding_amount'] = rounding_amount
-                #             totals['formatted_rounding_amount'] = formatLang(self.env, totals['rounding_amount'], currency_obj=move.currency_id)
-                #         elif move.invoice_cash_rounding_id.strategy == 'biggest_tax':
-                #             if totals['subtotals_order']:
-                #                 max_tax_group = max((
-                #                     tax_group
-                #                     for tax_groups in totals['groups_by_subtotal'].values()
-                #                     for tax_group in tax_groups
-                #                 ), key=lambda tax_group: tax_group['tax_group_amount'])
-                #                 max_tax_group['tax_group_amount'] += rounding_amount
-                #                 max_tax_group['formatted_tax_group_amount'] = formatLang(self.env, max_tax_group['tax_group_amount'], currency_obj=move.currency_id)
-                #         totals['amount_total'] += rounding_amount
-                #         totals['formatted_amount_total'] = formatLang(self.env, totals['amount_total'], currency_obj=move.currency_id)
+    def set_item_additional_vals(self, line, item, cedoc, classdoc):
+        """Set additional values to the item.
 
+        :param line: The line invoicing.
+        :param item: The item to set the values.
+        :param cedoc: The root element.
+        :param classdoc: The class of the document.
+        """
+        return
 
     def _add_informacion_referencia(self, cedoc, classdoc, reference_nc):
         """Informacion Referencia
