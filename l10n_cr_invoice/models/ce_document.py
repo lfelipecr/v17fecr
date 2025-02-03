@@ -351,7 +351,8 @@ class Document(models.Model):
             msg = _("Must be selected an Environment in a Company.")
             raise RedirectWarning(msg, action.id, _("Go to Setting"))
 
-        return self._sendXMLtoMH()
+        # return self._sendXMLtoMH()
+        return self._send_xml_to_MH()
 
     def action_request_state_to_hacienda(self):
         self.ensure_one()
@@ -362,7 +363,8 @@ class Document(models.Model):
             msg = _("Must be selected an Environment in a Company.")
             raise RedirectWarning(msg, action.id, _("Go to Setting"))
 
-        return self._enviarMH()
+        # return self._enviarMH()
+        return self._send_request_to_MH
 
     def action_send_mail(self):
         self._send_mail()
@@ -879,7 +881,6 @@ class Document(models.Model):
 
                 item = classdoc.LineaDetalleType(
                     NumeroLinea=i,
-                    # Codigo=self.limit(product_id.cabys_code, 13),
                     CodigoCABYS=self.voucher_type_code in ("01", "02", "03", "04") and product_id.cabys_code or None,
                     Cantidad=abs(quantity),
                     PrecioUnitario=abs(line.price_unit),
@@ -1042,9 +1043,8 @@ class Document(models.Model):
             totalServExonerado = 0
 
         cedoc.set_DetalleServicio(detail)
-        resumen = classdoc.ResumenFacturaType(TotalComprobante=abs(self.xml_amount_total), CodigoTipoMoneda =None)
+        resumen = classdoc.ResumenFacturaType(TotalComprobante=abs(self.xml_amount_total), CodigoTipoMoneda=None)
 
-        # if currency.id != self.company_id.currency_id.id:
         if self.invoice_id:
             code_currency_type = classdoc.CodigoMonedaType(CodigoMoneda=self.invoice_id.currency_id.name)
             rate = self.invoice_id.currency_rate
@@ -1057,7 +1057,6 @@ class Document(models.Model):
             code_currency_type.set_TipoCambio(abs(rate))
 
         resumen.set_CodigoTipoMoneda(code_currency_type)
-
         resumen.set_TotalServGravados(abs(total_servicio_gravado))
         if self.voucher_type_id.code != '09' and totalServExonerado > 0.0:
             resumen.set_TotalServExonerado(totalServExonerado)
@@ -1092,7 +1091,6 @@ class Document(models.Model):
             total_desglose_impuesto = classdoc.TotalDesgloseImpuesto(Codigo=impuesto_data['tax_code'],
                                                                      CodigoTarifaIVA=impuesto_data['iva_tax_rate_code'],
                                                                      TotalMontoImpuesto=impuesto_data['amount_total'])
-
             resumen.add_TotalDesgloseImpuesto(total_desglose_impuesto)
 
         resumen.set_TotalVentaNeta(float(resumen.get_TotalVenta()) - float(resumen.get_TotalDescuentos()))
@@ -1105,16 +1103,15 @@ class Document(models.Model):
         return cedoc
 
     def get_desglose_impuesto_data(self, cedoc=None, classdoc=None):
-        """fdfdf
+        """Obtiene el resumen impuestos por lineas de detalle.
 
-        :return: [{
+        :return: {
             'tax_code': '01',    # Codigo
             'iva_tax_rate_code': '08',    # CodigoTarifaIVA
             'amount_total'    : 130.0,    # TotalMontoImpuesto
-        }]
+        }
         """
 
-        # tax_total_values = defaultdict(dict)
         tax_total_values = {}
         detail_lines = cedoc.get_DetalleServicio().get_LineaDetalle()
         for line in detail_lines:
@@ -1124,10 +1121,10 @@ class Document(models.Model):
                 amount_total = tax.get_Monto()
 
                 tax_iva_id = self.env["account.tax"].search([('code_cr', '=', tax_code),
-                                                              ('iva_tax_rate', '=', iva_tax_rate_code),
-                                                              ('company_id', 'parent_of', self.company_id.ids),
-                                                              ('country_id', '=', self.env.ref("base.cr").id)
-                                                              ], limit=1)
+                                                             ('iva_tax_rate', '=', iva_tax_rate_code),
+                                                             ('company_id', 'parent_of', self.company_id.ids),
+                                                             ('country_id', '=', self.env.ref("base.cr").id)
+                                                             ], limit=1)
                 if tax_iva_id.id not in tax_total_values:
                     tax_total_values[tax_iva_id.id] = {
                         'tax_code': tax_code,
@@ -1363,7 +1360,8 @@ class Document(models.Model):
         return cedula_emisor
 
     @api.model
-    def _sendXMLtoMH(self, max_doc=10):
+    # def _sendXMLtoMH(self, max_doc=10):
+    def _send_xml_to_MH(self, max_doc=10):
         if self:
             documents = self
         else:
@@ -1410,7 +1408,8 @@ class Document(models.Model):
                     doc.state_mail = 'not_mail'
 
     @api.model
-    def _enviarMH(self, max_doc=10, max_dias=1, tipo=None):
+    # def _enviarMH(self, max_doc=10, max_dias=1, tipo=None):
+    def _send_request_to_MH(self, max_doc=10, max_dias=1, tipo=None):
         """Consultar Facturas Hacienda"""
 
         if self:
