@@ -1,0 +1,75 @@
+# -*- coding: utf-8 -*-
+{
+    "name": "FE - Costa Rica",
+    "version": "17.0.1.0.0",
+    "author": "Factura Electrónica de Costa Rica para Odoo(https://github.com/odoocr/l10n_cr), SEGU",
+    "license": "LGPL-3",
+    "category": "Localization",
+    "summary": "Factura Electronica Costa Rica.",
+    "description":
+        """
+        Factura Electrónica Costa Rica. Version 4.3
+        """,
+    "depends": [
+        "l10n_cr",
+        "account",
+        "contacts",
+        "uom",
+        "account_debit_note"
+    ],
+    "data": [
+        "security/ir.model.access.csv",
+        "security/ce_security.xml",
+        "data/ce.economic.activity.csv",
+        "data/ce_identification_type_data.xml",
+        "data/ce_version_data.xml",
+        "data/ce_location_data.xml",
+        "data/ce_terminal_data.xml",
+        "data/ir_cron_data.xml",
+        "data/ce_payment_term_type_data.xml",
+        "data/ce_exoneration_data.xml",
+        "data/account_payment_term_data.xml",
+        "data/ce_voucher_type_data.xml",
+        "data/ce_reference_code_data.xml",
+        "data/ce_reference_document_data.xml",
+        "data/uom_data.xml",
+        "views/account_move_views.xml",
+        "views/ce_document_views.xml",
+        "views/ce_setting_views.xml",
+        "views/ce_version_views.xml",
+        "views/ce_sucursal_views.xml",
+        "views/ce_identification_type_views.xml",
+        "views/res_partner_views.xml",
+        "views/uom_views.xml",
+        "views/account_views.xml",
+        "views/account_fiscal_position_view.xml",
+        "views/ce_exoneration_views.xml",
+        "views/account_journal_views.xml",
+        "views/ce_payment_term_type.xml",
+        "views/ce_voucher_type_views.xml",
+        "views/report_invoice.xml",
+        "report/report_invoice_rollo_qweb.xml",
+        "report/report_actions.xml",
+        "views/mail_message.xml",
+        "views/ce_economic_activity_views.xml",
+        "views/res_company_views.xml",
+        "views/ce_reference_information_views.xml",
+        "wizard/account_move_reversal_views.xml",
+        "wizard/account_debit_note_views.xml",
+        "views/res_config_settings_view.xml",
+    ],
+    "assets": {
+        "web.report_assets_common": [
+            "/l10n_cr_invoice/static/src/scss/layout_boxes_fe.scss",
+        ],
+    },
+    "external_dependencies": {
+        "python": [
+            'xmlsig',
+            'OpenSSL',
+            'phonenumbers',
+        ]
+    },
+    "application": True,
+    "post_init_hook": "_l10n_cr_edi_post_init",
+}

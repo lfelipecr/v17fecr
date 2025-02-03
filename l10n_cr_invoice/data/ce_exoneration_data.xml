@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Tipo de Documento de exoneracion o autorizacion
+             model: cr.ce.exoauthdoc.type
+             Utilizados en account.fiscal.position para exoneraciones o autorizaciones
+             -->
+        <record id="ce_exoauthdoctype_01" model="ce.exoneration.type">
+            <field name="name">Compras autorizadas</field>
+            <field name="ce_code">01</field>
+        </record>
+        <record id="ce_exoauthdoctype_02" model="ce.exoneration.type">
+            <field name="name">Ventas exentas a diplomáticos</field>
+            <field name="ce_code">02</field>
+        </record>
+        <record id="ce_exoauthdoctype_03" model="ce.exoneration.type">
+            <field name="name">Orden de compra (Instituciones Públicas y otros organismos)</field>
+            <field name="ce_code">03</field>
+        </record>
+        <record id="ce_exoauthdoctype_04" model="ce.exoneration.type">
+            <field name="name">Exenciones Dirección General de Hacienda</field>
+            <field name="ce_code">04</field>
+        </record>
+        <record id="ce_exoauthdoctype_05" model="ce.exoneration.type">
+            <field name="name">Zonas Francas</field>
+            <field name="ce_code">05</field>
+        </record>
+        <record id="ce_exoauthdoctype_99" model="ce.exoneration.type">
+            <field name="name">Otros</field>
+            <field name="ce_code">99</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,279 @@
+# -*- coding: utf-8 -*-
+
+from odoo import models, fields, api, _
+from odoo.exceptions import UserError
+import logging
+
+_logger = logging.getLogger(__name__)
+VOUCHER_TYPE_MAP = {
+        "FE": "01",
+        "NC": "03",
+        "TE": "04",
+    }
+
+
+class PosOrder(models.Model):
+    _inherit = "pos.order"
+
+    reference_code_id = fields.Many2one("ce.reference.code", string="Código de referencia", copy=False)
+    pos_order_id = fields.Many2one("pos.order", string="Documento de referencia", required=False, copy=False)
+    document_id = fields.Many2one('ce.document', string="Documento", readonly=True, copy=False)
+    voucher_type_id = fields.Many2one(related="document_id.voucher_type_id", string="Tipo de documento", store=True)
+    date_issue = fields.Datetime(related="document_id.date_issue", string="Fecha y Hora Creacion documento",
+                                 store=True)
+    number = fields.Char(related="document_id.number", string="Consecutive", store=True)
+    clave_cr = fields.Char(related="document_id.name", string="Clave", store=True)
+    ind_state = fields.Selection(related="document_id.ind_state", string="Estado Hacienda")
+    reference_nc = fields.Char()
+
+    # QR
+    QR_code = fields.Binary(related="document_id.QR_code", string="Code QR")
+
+    _sql_constraints = [
+        ('doc_company_uniq', 'unique (document_id, company_id)',
+         "El documento de Comprobante Electronico debe ser único por compañia"),
+    ]
+
+    @api.model
+    def get_from_ui(self, order):
+        """Este metodo es llamado desde el POS al dar clik en Refund"""
+        pos_order = self.sudo().search([('pos_reference', '=', order)])
+        voucher_type_code = pos_order.voucher_type_id.code
+        return {
+            'reference_nc': pos_order.clave_cr,
+            'voucher_code': voucher_type_code,
+        }
+
+    @api.model
+    def _order_fields(self, ui_order):
+        res = super()._order_fields(ui_order)
+        res['reference_nc'] = ui_order.get('reference_nc', False)
+        return res
+
+    def _export_for_ui(self, order):
+        result = super(PosOrder, self)._export_for_ui(order)
+        result.update({
+            'consecutivo': order.number,
+            'number_electronic': order.clave_cr,
+            'reference_nc': order.reference_nc,
+            'voucher_type_id': order.voucher_type_id.name,
+            'QR_code': order.QR_code,
+        })
+        return result
+
+    def _prepare_invoice_vals(self):
+        result = super(PosOrder, self)._prepare_invoice_vals()
+        terminal_id = self.session_id.config_id.terminal_id
+        result['terminal_id'] = terminal_id.id
+
+        if result['move_type'] == 'out_refund' and self.config_id.invoice_journal_id.l10n_cr_fiscal_journal:
+            result["numero_ref"] = self.reference_nc
+
+        return result
+
+    @api.model
+    def _process_order(self, order, draft, existing_order):
+        """" es llamado por create_from_ui """
+
+        res = super(PosOrder, self)._process_order(order, draft, existing_order)
+        nc_bool = False
+        reference_nc = ''
+
+        for line in order.get('data').get('lines'):
+            if line[2].get('refunded_orderline_id'):
+                nc_bool = True
+                refunded_orderline_id = line[2].get('refunded_orderline_id')
+                order_line = self.env['pos.order.line'].browse(int(refunded_orderline_id))
+                if order_line:
+                    reference_nc = order_line.order_id.clave_cr
+
+        # Permite agregar el codigo de referencia en caso de ser una nota de credito
+        if nc_bool and reference_nc:
+            order_obj = self.search([('id', '=', res)])
+            reference_code = self.env['ce.reference.code'].search([('code', '=', '01')], limit=1)
+            if len(order_obj) > 0:
+                order_obj.write({
+                    'reference_nc': reference_nc,
+                    'reference_code_id': reference_code.id,
+                })
+
+        return res
+
+    def refund(self):
+        """
+        Create a copy of order  for refund order.
+        Este metodo es llamadao desde el bton refund del backend.
+        """
+
+        res = super(PosOrder, self).refund()
+        ReferenceCode = self.emv["ce.reference.code"]
+        order = self.browse(res['res_id'])
+        payment_obj = self.env['pos.make.payment']
+        default_data = payment_obj.with_context(active_ids=order.ids, active_id=order.id).default_get(
+            ['session_id', 'journal_id', 'amount', 'payment_date'])
+        return_wiz = payment_obj.with_context(active_ids=order.ids, active_id=order.id).create(default_data)
+        return_wiz.check()
+
+        if self.account_move:
+            return res
+
+        order.pos_order_id = self.id
+        self.reference_code_id = ReferenceCode.search([('code', '=', '01')], limit=1).id
+        if order.pos_order_id:
+            order.reference_code_id = ReferenceCode.search([('code', '=', '01')], limit=1).id
+        if not self.reference_code_id:
+            raise UserError(
+                "Seleccione una Codigo de referencia.\n'Informacion Extra >> Informacion Contable//Código de referencia'")
+
+        order.reference_code_id = self.reference_code_id.id
+        if order.session_id and not order.document_id:
+            order.create_document(order.session_id.config_id.terminal_id, code='03')
+
+        return res
+
+    @api.model
+    def create_from_ui(self, orders, draft=False):
+        """ Create and update Orders from the frontend PoS application.
+
+        Create new orders and update orders that are in draft status. If an order already exists with a status
+        diferent from 'draft'it will be discareded, otherwise it will be saved to the database. If saved with
+        'draft' status the order can be overwritten later by this function.
+
+        :param orders: dictionary with the orders to be created.
+        :type orders: dict.
+        :param draft: Indicate if the orders are ment to be finalised or temporarily saved.
+        :type draft: bool.
+        :Returns: list -- list of db-ids for the created and updated orders.
+        """
+
+        res = super(PosOrder, self).create_from_ui(orders, draft)
+
+        for record in res:
+            order = self.browse(record['id'])
+            if self.can_create_document(order):
+                nc_bool = False
+                reference_nc = ''
+
+                if order.reference_nc:
+                    nc_bool = True
+                    reference_nc = order.reference_nc
+
+                terminal_id = order.session_id.config_id.terminal_id
+
+                if not terminal_id:
+                    return False
+
+                if nc_bool:
+                    if order.account_move and order.account_move.document_id:
+                        order.document_id = order.account_move.document_id.id
+                    else:
+                        order.create_document(terminal_id, code=VOUCHER_TYPE_MAP['NC'], reference_nc=reference_nc)
+                else:
+                    if order.account_move and order.account_move.document_id:
+                        order.document_id = order.account_move.document_id.id
+                    else:
+                        order.create_document(terminal_id, code=VOUCHER_TYPE_MAP['TE'])
+
+                if order.document_id:
+                    record['consecutivo'] = order.number
+                    record['number_electronic'] = order.clave_cr
+                    record['voucher_type_id'] = order.voucher_type_id.name
+                    record['QR_code'] = order.QR_code
+
+        return res
+
+    def can_create_document(self, order):
+        """ Return a boolean indicating the can create an electronic document.
+
+        :param object order: POS Order
+        :rtype: boolean
+        """
+
+        if order.refunded_orders_count and not order.reference_nc:
+            return False
+
+        return order.config_id.invoice_journal_id.l10n_cr_fiscal_journal
+
+    def create_document(self, terminal_id, code, reference_nc=None, recreate=False):
+        """Crea un documento electronico
+
+            :param char terminal_id: Terminal.
+            :param char code: Codigo del tipo de comprobante.
+            :param char reference_nc: Origen.
+            :param boolean recreate: Origen.
+
+            :returns: object cedoc
+            """
+
+        if not self.document_id or recreate:
+            if abs(self.amount_total) == 0.0 or len(self.lines) == 0:
+                # Order is amount == 0 and no lines in it,
+                # let's not create a CE document for it
+                return False
+
+            Document = self.env['ce.document']
+            default_data = Document.default_get(['state', 'company_id', 'situation', 'ind_state', 'economic_activity_id'])
+
+            if terminal_id.economic_activity_id:
+                default_data.update(
+                    economic_activity_id=terminal_id.economic_activity_id.id,
+                )
+
+            voucher_id = self.env['ce.voucher.type'].search([('code', '=', code)])
+            default_data.update(
+                order_id=self.id,
+                terminal_id=terminal_id.id,
+                voucher_type_id=voucher_id.id,
+                invoice_type='out_ticket',
+                partner_id=self.partner_id.id,
+                company_id=self.company_id.id,
+                currency_id=self.currency_id.id,
+            )
+            doc_id = Document.create(default_data)
+            doc_id.number = terminal_id.gen_numeracion_consecutiva(voucher_id)
+            doc_id.name = doc_id.gen_clave_numerica(doc_id.number)
+            doc_id.genXML(reference_nc=reference_nc)
+            self.document_id = doc_id.id
+            return doc_id
+
+    def action_recreate_document(self):
+        voucher_type_id = self.voucher_type_id
+        if not voucher_type_id:
+            return False
+
+        if voucher_type_id.code not in [VOUCHER_TYPE_MAP['FE'], VOUCHER_TYPE_MAP['TE'], VOUCHER_TYPE_MAP['NC']]:
+            raise UserError("Solo aplica a: FE,TE,NC.")
+
+        if self.document_id and self.document_id.ind_state == 'rechazado':
+            """Sustituye factura rechazada por el Ministerio de Hacienda
+               y hace referencia al documento actual rechazado"""
+
+            company_id = self.company_id.id
+            ref_type = self.env['ce.reference.document'].search([('code', '=', '10')], limit=1)
+            ref_code = self.env['ce.reference.code'].search([('code', '=', '01')], limit=1)
+
+            ref_doc_vals = {
+                'name': 'Sustituye factura rechazada por MH',
+                'ref_doctype': ref_type.id,
+                'ref_number': self.document_id.name,
+                'ref_date': self.document_id.create_date,
+                'ref_code': ref_code.id,
+                'ref_reason': 'Sustituye factura rechazada por MH',
+                'company_id': company_id,
+            }
+            terminal_id = self.session_id.config_id.terminal_id
+            if self.reference_nc:
+                write_status = self.create_document(terminal_id=terminal_id,
+                                                    code=VOUCHER_TYPE_MAP['NC'],
+                                                    reference_nc=self.reference_nc,
+                                                    recreate=True,
+                                                    )
+            else:
+                write_status = self.create_document(terminal_id=terminal_id,
+                                                    code=voucher_type_id.code,
+                                                    recreate=True,
+                                                    )
+            if write_status:
+                self.document_id.write({'ref_ids': [(0, False, ref_doc_vals)], "is_ref": True})
+
+            return write_status

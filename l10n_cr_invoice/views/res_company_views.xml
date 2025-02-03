@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_company_form" model="ir.ui.view">
+        <field name="name">res.company.form.inherit</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <form>
+                <field name="l10n_cr_country_code" invisible="1"/>
+            </form>
+            <xpath expr="//page[1]" position="after">
+                <page string="Facturación Electrónica">
+                    <group col="2">
+                        <field name="economic_activity_ids"
+                               widget="many2many_tags" options="{'no_create_edit': True}" contect="{'default_order': sequence}"/>
+                        <button type="object" class="btn-link" name="action_view_economic_activity" colspan="2"
+                                context="{'search_default_company_id': active_id, 'default_company_id': active_id}" string="View Detail"/>
+                        <button name="get_economic_activity" colspan="2" nolabel="1" string="Update Economic Activities desde API del MH"
+                                type="object" class="oe_edit_only oe_highlight oe_right" title="Actualiza las actividades económicas desde API del MH."/>
+                    </group>
+                </page>
+            </xpath>
+            <field name="website" position="after">
+                <field name="setting_id" context="{'default_company_id': id}" domain="[('company_id', '=', id)]"/>
+            </field>
+        </field>
+    </record>
+</odoo>

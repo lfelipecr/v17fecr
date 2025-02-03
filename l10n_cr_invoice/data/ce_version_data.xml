@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="version_4_3" model="cr.ce.version">
+            <field name="name">4.3</field>
+            <field name="stag_token_url">https://idp.comprobanteselectronicos.go.cr/auth/realms/rut-stag/protocol/openid-connect/token</field>
+            <field name="stag_api_url">https://api-sandbox.comprobanteselectronicos.go.cr/recepcion/v1/</field>
+            <field name="namespace_url">xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ds="http://www.w3.org/2000/09/xmldsig#" xmlns="https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.3/</field>
+            <field name="publication_date">07-10-2016 08:00:00</field>
+            <field name="url">https://tribunet.hacienda.go.cr/docs/esquemas/2016/v4.1/Resolucion_Comprobantes_Electronicos_DGT-R-48-2016.pdf</field>
+            <field name="prod_api_url">https://api.comprobanteselectronicos.go.cr/recepcion/v1/</field>
+            <field name="prod_token_url">https://idp.comprobanteselectronicos.go.cr/auth/realms/rut/protocol/openid-connect/token</field>
+            <field name="resolution">DGT-R-48-2016</field>
+        </record>
+        <record id="version_4_4" model="cr.ce.version">
+            <field name="name">4.4</field>
+            <field name="stag_token_url">https://idp.comprobanteselectronicos.go.cr/auth/realms/rut-stag/protocol/openid-connect/token</field>
+            <field name="stag_api_url">https://api-sandbox.comprobanteselectronicos.go.cr/recepcion/v1/</field>
+            <field name="namespace_url">xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ds="http://www.w3.org/2000/09/xmldsig#" xmlns="https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.4/</field>
+            <field name="publication_date">07-10-2016 08:00:00</field>
+            <field name="url">https://tribunet.hacienda.go.cr/docs/esquemas/2016/v4.1/Resolucion_Comprobantes_Electronicos_DGT-R-48-2016.pdf</field>
+            <field name="prod_api_url">https://api.comprobanteselectronicos.go.cr/recepcion/v1/</field>
+            <field name="prod_token_url">https://idp.comprobanteselectronicos.go.cr/auth/realms/rut/protocol/openid-connect/token</field>
+            <field name="resolution">DGT-R-48-2016</field>
+        </record>
+    </data>
+</odoo>

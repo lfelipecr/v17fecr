@@ -1,0 +1,106 @@
+/** @odoo-module */
+
+import { Order, Payment } from "@point_of_sale/app/store/models";
+import { PosStore } from "@point_of_sale/app/store/pos_store";
+import { patch } from "@web/core/utils/patch";
+import { ErrorPopup } from "@point_of_sale/app/errors/popups/error_popup";
+import { _t } from "@web/core/l10n/translation";
+
+patch(PosStore.prototype, {
+
+    async _processData(loadedData) {
+        await super._processData(...arguments);
+        let self = this;
+        self.identification_type = loadedData['ce.identification.type'];
+        self.county = loadedData['res.country.county'];
+        self.district = loadedData['res.country.district'];
+        self.neighborhood = loadedData['res.country.neighborhood'];
+    },
+    /**
+     * Envia un arreglo con las ordenes al servidor.
+     * @param {Object} orders - Objeto con la lista de ordenes
+     * @param {Object} options - Objeto con los configuracion opcional
+     * @returns {Promise} Promise con la lista de ids generados en el servidor
+     * @private
+     */
+    _save_to_server (orders, options) {
+        let self = this;
+        let server = super._save_to_server(...arguments);
+        server.then(function (result){
+            let currentOrder = self.get_order();
+            if (result.length > 0 && currentOrder){
+                if (result[0].pos_reference == currentOrder.name){
+                    currentOrder.reference_nc = result[0].reference_nc;
+                    currentOrder.consecutivo = result[0].consecutivo;
+                    currentOrder.number_electronic = result[0].number_electronic;
+                    currentOrder.voucher_type_id = result[0].voucher_type_id;
+                    currentOrder.QR_code = result[0].QR_code;
+                }
+            }
+        });
+
+        return server;
+    }
+});
+
+patch(Order.prototype, {
+
+    init_from_JSON(json) {
+        super.init_from_JSON(...arguments);
+        this.consecutivo = json.consecutivo;
+        this.number_electronic = json.number_electronic;
+        this.voucher_type_id = json.voucher_type_id;
+        this.reference_nc = json.referene_nc;
+        this.QR_code = json.QR_code;
+    },
+    export_as_JSON() {
+        var json = super.export_as_JSON(...arguments);
+        json.consecutivo = this.consecutivo;
+        json.number_electronic = this.number_electronic;
+        json.reference_nc = this.reference_nc;
+        json.invoice_id = this.invoice_id;
+        json.number_electronic = this.number_electronic;
+        json.to_invoice = this.to_invoice;
+        json.voucher_type_id = this.voucher_type_id;
+        json.QR_code = this.QR_code;
+        return json;
+    },
+    export_for_printing() {
+        let self = this;
+        let result = super.export_for_printing(...arguments);
+        result.partner = self.get_partner();
+        result.number_electronic = self.number_electronic;
+        result.consecutivo = self.consecutivo;
+        result.reference_nc = self.reference_nc;
+        result.voucher_type_id = self.voucher_type_id;
+        result.QR_code = self.QR_code;
+        if (self.is_copy) {
+            result.is_copy = self.is_copy;
+        }
+        return result;
+    },
+    async pay () {
+//        let orderlines = this.get_orderlines();
+//        const empty_product_cabys_code = orderlines.find(
+//            (line) => line.product.cabys_code == undefined || line.product.cabys_code == false
+//        );
+        let empty_product_cabys_code = this.validate_empty_product_cabys_code();
+        if (empty_product_cabys_code) {
+            this.env.services.popup.add(ErrorPopup, {
+                title: _t("Validation Error"),
+                body: _t("There are products without CABYS."),
+            });
+            return;
+        }
+
+        await super.pay(...arguments);
+    },
+    validate_empty_product_cabys_code() {
+        let orderlines = this.get_orderlines();
+        const empty_product_cabys_code = orderlines.find(
+            (line) => line.product.cabys_code == undefined || line.product.cabys_code == false
+        );
+        return empty_product_cabys_code;
+    }
+});
+

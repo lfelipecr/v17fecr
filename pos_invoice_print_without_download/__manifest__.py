@@ -1,0 +1,16 @@
+# -*- coding: utf-8 -*-
+{
+    'name': "POS Invoice Print Without Download",
+    'summary': """The module allows you to print invoice without download in POS.""",
+    'license': 'LGPL-3',
+    'version': '17.0.1.0.0',
+    'depends': ['l10n_cr_invoice_pos'],
+    'data': [
+        'views/pos_config.xml',
+    ],
+    'assets': {
+        'point_of_sale._assets_pos': [
+            'pos_invoice_print_without_download/static/src/js/Screens/PaymentScreen/PaymentScreen.js',
+        ],
+    },
+}

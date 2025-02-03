@@ -1,0 +1,17 @@
+"id","code_cr","code_pricelist","name_pricelist","name","description","amount","amount_type","type_tax_use","tax_group_id"
+"account_tax_template_IV_0","01","08","Tarifa general 13%","","","","","",""
+"account_tax_template_IV_1","01","08","Tarifa general 13%","","","","","",""
+
+"account_tax_01_01","01","01","Tarifa 0% (Exento)","IVA (Exento)","IVA (Exento)","0.0","percent","sale","tax_group_01"
+"account_tax_01_02","01","02","Tarifa reducida 1%","IVA 1% (Tarifa Reducida)","IVA 1% (Tarifa Reducida)","1.0","percent","sale","tax_group_02"
+"account_tax_01_03","01","03","Tarifa reducida 2%","IVA 2% (Tarifa Reducida)","IVA 2% (Tarifa Reducida)","2.0","percent","sale","tax_group_03"
+"account_tax_01_04","01","04","Tarifa reducida 4%","IVA 4% (Tarifa Reducida)","IVA 4% (Tarifa Reducida)","4.0","percent","sale","tax_group_04"
+"account_tax_01_05","01","05","Transitorio 0%","IVA 0% (Transitorio)","IVA 0% (Transitorio)","0.0","percent","sale","tax_group_05"
+"account_tax_01_06","01","06","Transitorio 4%","IVA 4% (Transitorio)","IVA 4% (Transitorio)","4.0","percent","sale","tax_group_06"
+"account_tax_01_07","01","07","Transitorio 8%","IVA 8% (Transitorio)","IVA 8% (Transitorio)","8.0","percent","sale","tax_group_07"
+"account_tax_01_08","01","01","IVA 0% (No deducible)","IVA 0% (No deducible)","IVA 0% (No deducible)","0.0","percent","purchase","tax_group_01"
+"account_tax_01_09","01","08","Tarifa General 13%","IVA","IVA General 13%","0.0","percent","purchase","tax_group_01"
+"account_tax_01_99","01","99","Transitorio 8%","Otros","Otros","","percent","sale","tax_group_99"
+
+"account_tax_01_011","01","01","Tarifa 0% (Exento)","IVA (Exento)","IVA (Exento)","0.0","percent","purchase","tax_group_01"
+"account_tax_01_022","01","02","Tarifa reducida 1%","IVA 1% (Tarifa Reducida)","IVA 1% (Tarifa Reducida)","1.0","percent","purchase","tax_group_02"

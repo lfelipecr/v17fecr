@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_account_debit_note_inherited" model="ir.ui.view">
+        <field name="name">view.account.debit.note.inherited</field>
+        <field name="model">account.debit.note</field>
+        <field name="inherit_id" ref="account_debit_note.view_account_debit_note"/>
+        <field name="arch" type="xml">
+            <field name="reason" position="after">
+                <field name="voucher_type_id" options="{'no_open': True, 'no_create': True}" invisible="1"/>
+                <field name="cod_reference_id" options="{'no_open': True, 'no_create': True}"/>
+            </field>
+        </field>
+    </record>
+</odoo>

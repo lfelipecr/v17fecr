@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="OrderReceipt" t-inherit="point_of_sale.OrderReceipt" t-inherit-mode="extension">
+        <xpath expr="//div[@class='pos-receipt']" position="replace">
+            <div class="pos-receipt">
+                <div class="pos-receipt-order-data">
+                    <t t-call="l10n_cr_invoice_pos.ReceiptHeader"/>
+                    <t t-if="env.services.pos.config.l10n_cr_fiscal_journal">
+                        <h4 size="double-height" style="margin:5px; padding:0px;">
+                            <span style="font-size:130%;" t-if="props.data.voucher_type_id">
+                                <strong>
+                                    <t t-esc="props.data.voucher_type_id"/>
+                                </strong>
+                            </span>
+                        </h4>
+                        <t t-if="props.data.number_electronic">
+                            <div>
+                                CLAVE NUMERICA:
+                            </div>
+                            <div style="font-size: 9.5px;">
+                                 <t t-esc="props.data.number_electronic"/>
+                            </div>
+                            <span>
+                                CONSECUTIVO: <t t-esc="props.data.consecutivo"/>
+                            </span>
+                            <t t-if="props.data.reference_nc">
+                                <br/>
+                                <div>
+                                    CLAVE MODIFICADA:
+                                </div>
+                                <span style="font-size: 9.5px;">
+                                    <t t-esc="props.data.reference_nc"/>
+                                </span>
+                                <br/>
+                            </t>
+                        </t>
+                    </t>
+                </div>
+                <div class="pos-receipt-center-align">
+                    <div class="pos-receipt-order-data fs-5 lh-sm">
+                        <div t-esc="props.data.name"/>
+                        <div t-esc="props.data.date"/>
+                    </div>
+                    <t t-if="props.data.partner">
+                        CLIENTE: <t t-esc="props.data.partner.name"/>
+                        <t t-if="props.data.partner.vat">
+                            <br/>
+                            IDENTIFICACION:
+                            <t t-esc="props.data.partner.vat"/>
+                            <br/>
+                        </t>
+                        <t t-if="props.data.partner.email">
+                            EMAIL:
+                            <t t-esc="props.data.partner.email"/>
+                        </t>
+                        <br/>
+                    </t>
+                    USUARIO:
+                    <t t-esc="props.data.cashier"/>
+                    <br/>
+                </div>
+                <div class="orderlines">
+                    <t t-call="l10n_cr_invoice_pos.OrderLinesReceipt"/>
+                </div>
+                <br/>
+                <table style="width: 100%;" t-if="props.data.tax_details.length">
+                    <tr>
+                        <td>Subtotal:</td>
+                        <td class="pos-receipt-right-align">
+                            <t t-esc="props.formatCurrency(props.data.total_without_tax, true)"/>
+                        </td>
+                    </tr>
+                        <t t-foreach="props.data.tax_details" t-as="tax" t-key="tax.tax.id">
+                        <tr>
+                            <td><t t-esc="tax.name"/></td>
+                            <td class="pos-receipt-right-align">
+                                <t t-esc="props.formatCurrency(tax.amount, true)"/>
+                            </td>
+                        </tr>
+                    </t>
+                        <tr>
+                        <t t-if="props.data.total_discount">
+                            <td>Descuento:</td>
+                            <td class="pos-receipt-right-align">
+                                 <span t-esc="props.formatCurrency(props.data.total_discount)"
+                                       class="pos-receipt-right-align"/>
+                            </td>
+                        </t>
+                    </tr>
+                        <tr>
+                        <td class="fw-bolder fs-2 lh-sm">Total:</td>
+                            <td class="pos-receipt-right-align fw-bolder fs-2 lh-sm">
+                            <span t-esc="props.formatCurrency(props.data.amount_total, true)"
+                                  class="pos-receipt-right-align"/>
+                        </td>
+                    </tr>
+                </table>
+                <br/>
+                <b>MÉTODO DE PAGO:</b>
+                <table style="width: 100%;" class="paymentlines">
+                    <t t-foreach="props.data.paymentlines" t-as="line" t-key="line_index">
+                        <tr>
+                            <td>
+                                <t t-esc="line.name"/>
+                            </td>
+                            <td class="pos-receipt-right-align">
+                                <t t-esc="props.formatCurrency(line.amount, false)"/>
+                            </td>
+                        </tr>
+                    </t>
+                </table>
+                <br/>
+                <table t-if="props.data.change != 0" style="width: 100%;">
+                    <tr>
+                        <td>Cambio:</td>
+                        <td class="pos-receipt-right-align">
+                            <t t-esc="props.formatCurrency(props.data.change)"/>
+                        </td>
+                    </tr>
+                </table>
+                <div class="before-footer"/>
+                <div class="pos-receipt-order-data" style="margin: 5px; padding-bottom:1px; border-top: 1px dashed black;">
+                    <p t-if="props.data.number_electronic" style="font-size: 10px; margin: 1px; padding-bottom:1px">Emitida conforme a lo establecido en la Resolución de Facturación Electrónica, DGT-R-033-2019 del 20 de junio de 2019 de la Dirección General de Tributación Directa.</p>
+                    <p style="font-size: 12px; margin: 1px; padding-bottom:1px">
+                        <t t-if="props.data.is_copy">
+                            <br/>
+                            ***COMPROBANTE COPIA***
+                        </t>
+                    </p>
+                </div>
+                <div t-if="props.data.QR_code" style="text-align: center; padding:0px; margin:0px;">
+                    <img id="posqrcode" class="pos-receipt-logo" t-att-src="'data:image/png;base64,' + props.data.QR_code"/>
+                </div>
+                    <!-- Footer -->
+                <div t-if="props.data.footer" class="pos-receipt-center-align" style="white-space:pre-line">
+                   <br/>
+                    <t t-esc="props.data.footer"/>
+                    <br/>
+                    <br/>
+                </div>
+                <div class="after-footer">
+                    <t t-foreach="props.data.paymentlines" t-as="line" t-key="line_index">
+                        <t t-if="line.ticket">
+                            <br/>
+                            <div class="pos-payment-terminal-receipt">
+                                <pre t-esc="line.ticket"/>
+                            </div>
+                        </t>
+                    </t>
+                </div>
+            </div>
+        </xpath>
+    </t>
+
+    <t t-name="l10n_cr_invoice_pos.ReceiptHeader">
+        <img t-attf-src="/web/image?model=res.company&amp;id={{props.data.headerData.company.id}}&amp;field=logo"
+             alt="Logo"
+             class="pos-receipt-logo"/>
+        <br/>
+        <div>
+            <div style="font-size: 100%; padding-top:1px">
+                <t t-esc="props.data.headerData.company.name"/>
+            </div>
+            <div style="font-size: 100%;">
+                <t t-esc="props.data.headerData.company.company_address"/>
+            </div>
+            <div t-if="props.data.header" style="white-space:pre-line" t-esc="props.data.header"/>
+            <div style="font-size: 100%; border-bottom: 2px dashed black;">
+                <t t-if="props.data.headerData.company.vat">
+                    <div>Nro. IDENTIFICACION: <t t-esc="props.data.headerData.company.vat"/></div>
+                </t>
+                <t t-if="props.data.headerData.company.phone">
+                    <span>TEL. <t t-esc="props.data.headerData.company.phone"/></span>
+                </t>
+                <br/>
+                <t t-if='props.data.headerData.company.email'>
+                    <span>EMAIL: <t t-esc="props.data.headerData.company.email"/></span>
+                    <br/>
+                </t>
+                <t t-if='props.data.headerData.company.website'>
+                    <span>WEB: <t t-esc="props.data.headerData.company.website"/></span>
+                </t>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="l10n_cr_invoice_pos.OrderLinesReceipt">
+        <div style="text-align:center; font-size: 75%; border-top: 2px dashed black;padding-top: 5px;padding-bottom: 5px;"
+             t-if="props.data.orderlines?.length" class="orderlines">
+            <table style="width: 100%;">
+                <tr style="border-bottom: 2px dashed black;font-size:150%;">
+                    <th width="36%" class="text-start">Producto</th>
+                    <th width="8%" class="text-end">Ctd</th>
+                    <th width="28%" class="text-end">Precio</th>
+                    <th width="28%" class="text-end">Importe</th>
+                </tr>
+                <tr t-foreach="props.data.orderlines" t-as="line" t-key="line_index"
+                    style="font-size:150%; border-bottom: 2px dashed black;">
+                    <td class="text-start">
+                        <div style="padding-top: 5;padding-bottom: 5px;">
+                            <span t-esc='line.productName'/>
+                            <t t-if='line.discount != 0'>
+                                <h5 style="margin-top: 0%;margin-bottom: 0%;font-size: 12px;color: #848484;">
+                                    <t t-esc='line.discount'/>% Descuento
+                                </h5>
+                            </t>
+                            <t t-if="line.customerNote">
+                                <tr>
+                                    <td colspan="4" style="text-align: left">
+                                       <span style="font-size:16px; text-align: left;">*Nota:
+                                           <t t-esc="line.customerNote"/>
+                                       </span>
+                                    </td>
+                                </tr>
+                            </t>
+                        </div>
+                    </td>
+                    <td class="text-end">
+                        <span t-esc="line.qty"/>
+                        <span t-if='line.unit_name !== "Unidades"' t-esc='line.unit_name'/>
+                    </td>
+                    <td class="text-end"><span t-esc="line.unitPrice"/></td>
+                    <td class="text-end"><span t-esc='line.price'/></td>
+                </tr>
+            </table>
+        </div>
+    </t>
+</templates>

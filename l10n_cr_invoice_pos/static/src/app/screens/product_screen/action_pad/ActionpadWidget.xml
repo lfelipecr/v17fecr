@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template">
+    <t t-name="l10n_cr_invoice_pos.ActionpadWidget" t-inherit="point_of_sale.ActionpadWidget" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('actionpad')]/button[hasclass('set-partner')]" position="replace">
+            <button class="button set-partner btn btn-light rounded-0 py-2 flex-shrink-1 fw-bolder"
+                    t-on-click="() => this.pos.selectPartner()">
+                <div class="justify-content-center align-items-center ">
+                    <span style="font-size:10px;" t-if="props.partner and props.partner.identification_id">
+                        <t t-esc="props.partner.identification_id[1]"/>
+                    </span>
+                    <div t-if="props.partner" class="text-truncate fw-bolder text-action">
+                        <t t-esc="props.partner.name" />
+                    </div>
+                    <div t-else="fw-bolder">
+                        Customer
+                    </div>
+                </div>
+            </button>
+        </xpath>
+    </t>
+</templates>

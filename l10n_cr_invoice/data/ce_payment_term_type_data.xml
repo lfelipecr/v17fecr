@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+		<record id="payment_type_01" model="ce.payment.term.type">
+            <field name="code">01</field>
+            <field name="name">Contado</field>
+        </record>
+        <record id="payment_type_02" model="ce.payment.term.type">
+            <field name="code">02</field>
+            <field name="name">Crédito</field>
+        </record>
+        <record id="payment_type_03" model="ce.payment.term.type">
+            <field name="code">03</field>
+            <field name="name">Consignación</field>
+        </record>
+        <record id="payment_type_04" model="ce.payment.term.type">
+            <field name="code">04</field>
+            <field name="name">Apartado</field>
+        </record>
+        <record id="payment_type_05" model="ce.payment.term.type">
+            <field name="code">05</field>
+            <field name="name">Arrendamiento con opción de compra</field>
+        </record>
+        <record id="payment_type_06" model="ce.payment.term.type">
+            <field name="code">06</field>
+            <field name="name">Arrendamiento en función financiera</field>
+        </record>
+        <record id="payment_type_07" model="ce.payment.term.type">
+            <field name="code">07</field>
+            <field name="name">Servicios prestado al Estado a Crédito</field>
+        </record>
+        <record id="payment_type_08" model="ce.payment.term.type">
+            <field name="code">08</field>
+            <field name="name">Pago de venta a crédito en IVA hasta 90 dias (Articulo 27, LIVA)</field>
+        </record>
+        <record id="payment_type_99" model="ce.payment.term.type">
+            <field name="code">99</field>
+            <field name="name">Otros (se debe indicar la condición de la venta)</field>
+        </record>
+    </data>
+</odoo>
