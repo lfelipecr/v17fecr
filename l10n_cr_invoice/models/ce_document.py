@@ -222,13 +222,17 @@ class Document(models.Model):
             classdoc = TE
             emisor = self.gen_emisor(classdoc)
             cedoc = TE.TiqueteElectronico(Clave=self.name,
-                                          CodigoActividad=activity_code_sender,
+                                          ProveedorSistemas=provider_system,
+                                          CodigoActividadEmisor=activity_code_sender,
                                           NumeroConsecutivo=self.number,
                                           FechaEmision=now,
                                           Emisor=emisor,
                                           CondicionVenta=get_condition_sale(),
-                                          MedioPago=get_payment_way(),
+                                          # MedioPago=get_payment_way(),
                                           )
+            if get_condition_sale() in ("02", "08", "10"):
+                cedoc.set_MedioPago(get_payment_way())
+
             other_charges = self._gen_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
@@ -364,7 +368,7 @@ class Document(models.Model):
             raise RedirectWarning(msg, action.id, _("Go to Setting"))
 
         # return self._enviarMH()
-        return self._send_request_to_MH
+        return self._send_request_to_MH()
 
     def action_send_mail(self):
         self._send_mail()
@@ -426,36 +430,45 @@ class Document(models.Model):
                 (partner_id.distrito_id.code is False)):
             raise ValidationError(_('Your Company is missing some address required values (State, Canton or Distrito)'))
 
-        emisor = classdoc.EmisorType(Nombre=emisor_name,
-                                     Identificacion=identificacion,
-                                     # Ubicacion=ubicacion,
-                                     CorreoElectronico=partner_id.email)
-        if voucher_type_code != '10':
+        # emisor = classdoc.EmisorType(Nombre=emisor_name,
+        #                              Identificacion=identificacion,
+        #                              # Ubicacion=ubicacion,
+        #                              CorreoElectronico=partner_id.email)
+        if voucher_type_code == '10':
+            emisor = classdoc.EmisorType(Nombre=emisor_name,
+                                         Identificacion=identificacion,
+                                         CorreoElectronico=partner_id.email)
+        else:
             ubicacion = classdoc.UbicacionType(Provincia=self.char_or_int(partner_id.state_id.code),
                                                Canton=self.char_or_int(partner_id.canton_id.code),
                                                Distrito=self.char_or_int(partner_id.distrito_id.code),
                                                OtrasSenas=self.limit(partner_id.street, 250),
                                                )
             # ubicacion.set_OtrasSenas(self.limit(partner_id.street or "NA", 250))
-            emisor.set_Ubicacion(ubicacion)
+            # emisor.set_Ubicacion(ubicacion)
 
             if partner_id.neighborhood_id.name:
                 # ubicacion.set_Barrio(self.char_or_int(partner_id.neighborhood_id.code))
                 ubicacion.set_Barrio(self.limit(partner_id.neighborhood_id.name, 50))
 
-        if partner_id.commercial_name:
+            emisor = classdoc.EmisorType(Nombre=emisor_name,
+                                         Identificacion=identificacion,
+                                         Ubicacion=ubicacion,
+                                         CorreoElectronico=partner_id.email)
+
+        if voucher_type_code != '10' and partner_id.commercial_name:
             emisor_commercial_name = partner_id.commercial_name.replace('&', ' ')
             emisor.set_NombreComercial(self.limit(emisor_commercial_name, 80))
-        if partner_id.phone or partner_id.mobile:
+        if voucher_type_code != '10' and partner_id.phone or partner_id.mobile:
             tel = partner_id.phone if partner_id.phone else partner_id.mobile
             phone = phonenumbers.parse(tel, 'CR')
             emisor.set_Telefono(classdoc.TelefonoType(CodigoPais=phone.country_code,
                                                       NumTelefono=phone.national_number))
-        if partner_id.fax and partner_id.country_id:
-            if isinstance(partner_id.fax, str):
-                fax = int(partner_id.fax.replace('-', ''))
-                emisor.set_Fax(classdoc.TelefonoType(CodigoPais=partner_id.country_id.phone_code,
-                                                     NumTelefono=fax))
+        # if partner_id.fax and partner_id.country_id:
+        #     if isinstance(partner_id.fax, str):
+        #         fax = int(partner_id.fax.replace('-', ''))
+        #         emisor.set_Fax(classdoc.TelefonoType(CodigoPais=partner_id.country_id.phone_code,
+        #                                              NumTelefono=fax))
 
         return emisor
 
@@ -651,9 +664,10 @@ class Document(models.Model):
     def _iterable_products_xml(self, lines):
         return lines
 
-    def _get_item_total_vals(self, invoice_line, detailed_type):
+    # def _get_item_total_vals(self, invoice_line, detailed_type):
+    def _get_item_total_vals(self, cedoc, detailed_type):
         """
-        :param invoice_line: The lines invoicing.
+        :param cedoc: .
         :param detailed_type: Mercancias o bienes.
         :return: {
             'total_exempt': 0.0,    # Total exento
@@ -661,116 +675,32 @@ class Document(models.Model):
             'total_taxable'    : 0.0,    # Total grabado con IVA
         }
         """
-
-        currency = self.currency_id
         dict_total = {}
         totals_taxable_vals = defaultdict(int)
         totals_exonerado_vals = defaultdict(int)
         totals_exempt_vals = defaultdict(int)
-        exoneration = False
+        detail_lines = cedoc.get_DetalleServicio().get_LineaDetalle()
+        for line in detail_lines:
+            for tax in line.get_Impuesto():
+                tax_code = tax.get_Codigo()
+                iva_tax_rate_code = tax.get_CodigoTarifaIVA()
+                # amount_total = tax.get_Monto()
 
-        if (self.invoice_id.fiscal_position_id
-                and self.invoice_id.fiscal_position_id.exoneration_id
-                and not self.invoice_id.exoneration_id
-                and self.voucher_type_id.code != '09'):
-            exoneration = True
-            self.invoice_id.exoneration_id = self.invoice_id.fiscal_position_id.exoneration_id
-        elif (self.invoice_id.fiscal_position_id
-              and self.invoice_id.exoneration_id
-              and self.voucher_type_id.code != '09'):
-            exoneration = True
+                tax_iva_id = self.env["account.tax"].search([('code_cr', '=', tax_code),
+                                                             ('iva_tax_rate', '=', iva_tax_rate_code),
+                                                             ('tax_scope', 'in', detailed_type),
+                                                             ('company_id', 'parent_of', self.company_id.ids),
+                                                             ('country_id', '=', self.env.ref("base.cr").id)
+                                                             ], limit=1)
+                if tax_iva_id:
+                    # value_tax = (line.get_MontoTotal() * tax_tips_id.amount) / 100
 
-        for i, line in enumerate(self._iterable_products_xml(invoice_line), 1):
-            display_type = False
-            if self.invoice_id:
-                if line.display_type != 'product':
-                    display_type = True
-
-            if not display_type:
-                product_id = line.product_id
-                if self.invoice_id:
-                    quantity = line.quantity
-                    taxes = line.tax_ids
-                else:
-                    quantity = line.qty
-                    taxes = line.tax_ids_after_fiscal_position
-
-                if taxes:
-                    line_taxes = taxes.compute_all(
-                        price_unit=line.price_unit,
-                        currency=currency,
-                        product=product_id,
-                        partner=self.partner_id,
-                    )
-                else:
-                    line_taxes = {
-                        'total_excluded': 1 * line.price_unit,
-                    }
-
-                price_unit = round(line_taxes['total_excluded'], 5)
-                base_line = abs(round(price_unit * quantity, 5))
-                porcentaje_exoneracion = 0.0
-                
-                # Taxes with IVA.
-                for t in taxes.filtered(
-                        lambda l: l.iva_tax_rate in ["02", "03", "04", "05", "06", "07", "08", "09"]):
-
-                    imp = t
-                    if exoneration and self.invoice_id.fiscal_position_id:
-                        for tax_map in self.invoice_id.fiscal_position_id.tax_ids:
-                            if tax_map.tax_dest_id.id == t.id and \
-                                    tax_map.tax_src_id.id in line.product_id.taxes_id.ids:
-                                imp = tax_map.tax_src_id
-
-                    if exoneration:
-                        fpos = self.invoice_id.fiscal_position_id
-
-                        for tax_map in fpos.tax_ids:
-                            if tax_map.tax_dest_id.id == t.id and tax_map.tax_src_id.id == imp.id:
-                                original_tax_amount = float(tax_map.tax_src_id.amount) / 100
-                                purchase_amount = int(imp.amount - t.amount)
-                                porcentaje_exoneracion_calculo = float(purchase_amount) / 100
-                                porcentaje_exoneracion = porcentaje_exoneracion_calculo / original_tax_amount
-                                break
-
-                    if t.amount:
-                        if product_id.detailed_type in detailed_type:
-                            # totals_taxable_vals[base_line] = base_line
-                            totals_exonerado_vals[base_line] = base_line * porcentaje_exoneracion
-                            totals_taxable_vals[base_line] += (base_line * (1 - porcentaje_exoneracion))
-
-                # Taxes exempt.
-                for t in taxes.filtered(
-                        lambda l: l.iva_tax_rate in ["01"]):
-
-                    imp = t
-                    if exoneration and self.invoice_id.fiscal_position_id:
-                        for tax_map in self.invoice_id.fiscal_position_id.tax_ids:
-                            if tax_map.tax_dest_id.id == t.id and \
-                                    tax_map.tax_src_id.id in line.product_id.taxes_id.ids:
-                                imp = tax_map.tax_src_id
-
-                    if exoneration:
-                        fpos = self.invoice_id.fiscal_position_id
-
-                        for tax_map in fpos.tax_ids:
-                            if tax_map.tax_dest_id.id == t.id and tax_map.tax_src_id.id == imp.id:
-                                original_tax_amount = float(tax_map.tax_src_id.amount) / 100
-                                purchase_amount = int(imp.amount - t.amount)
-                                porcentaje_exoneracion_calculo = float(purchase_amount) / 100
-                                porcentaje_exoneracion = porcentaje_exoneracion_calculo / original_tax_amount
-                                break
-
-                    if not t.amount:
-                        if product_id.detailed_type in detailed_type:
-
-                            aa = line_taxes["taxes"]
-                            filtrada = list(filter(lambda x: x["name"] == t.name, aa))
-
-                            if (filtrada and not filtrada[0]["amount"]):
-                                if totals_taxable_vals[base_line] == 0:
-                                    totals_exonerado_vals[base_line] += base_line * porcentaje_exoneracion
-                                    totals_exempt_vals[base_line] += base_line
+                    if iva_tax_rate_code == '01':
+                        totals_exempt_vals[tax_iva_id.id] += line.get_MontoTotal()
+                    # elif tax.get_Codigo() == '07':
+                    #     detailed_type['total_exonerado'] += line.get_MontoTotal()
+                    else:
+                        totals_taxable_vals[tax_iva_id.id] += line.get_MontoTotal()
 
         total_taxable = sum([v for k, v in totals_taxable_vals.items()])
         dict_total["total_taxable"] = total_taxable
@@ -884,8 +814,8 @@ class Document(models.Model):
                     CodigoCABYS=self.voucher_type_code in ("01", "02", "03", "04") and product_id.cabys_code or None,
                     Cantidad=abs(quantity),
                     PrecioUnitario=abs(line.price_unit),
-                    BaseImponible=0.00 if self.voucher_type_code == "01" else None,
-                    ImpuestoAsumidoEmisorFabrica=0.00 if self.voucher_type_code == "01" else None,
+                    BaseImponible=0.00 if self.voucher_type_code in ["01", "02", "03", "04", "08"] else None,  #TODO: Estudiar bien
+                    ImpuestoAsumidoEmisorFabrica=0.00 if self.voucher_type_code in ["01", "04"] else None,  #TODO: Estudiar bien
                 )
                 # if self.voucher_type_code in ("01", "02", "03", "04"):
                 #     item.set_CodigoCABYS(product_id.cabys_code)
@@ -1017,19 +947,21 @@ class Document(models.Model):
 
                     item.add_Impuesto(impuesto)
 
-                total_service = self._get_item_total_vals(lines, ['service'])
-                total_product = self._get_item_total_vals(lines, ['consu', 'product'])
-                totals_vals = {"TotalServ": total_service,
-                               "TotalMercancias": total_product}
-                totals_vals = totals_vals
-                if totals_vals["TotalServ"]:
-                    total_servicio_gravado = totals_vals["TotalServ"]['total_taxable']
-                    total_servicio_exento = totals_vals["TotalServ"]['total_exempt']
-                    totalServExonerado = totals_vals["TotalServ"]['total_exonerado']
-                if totals_vals["TotalMercancias"]:
-                    total_mercaderia_gravado = totals_vals["TotalMercancias"]['total_taxable']
-                    total_mercaderia_exento = totals_vals["TotalMercancias"]['total_exempt']
-                    total_mercaderia_exonerado = totals_vals["TotalMercancias"]['total_exonerado']
+                # # total_service = self._get_item_total_vals(lines, ['service'])
+                # total_service = self._get_item_total_vals(cedoc, ['service'])
+                # # total_product = self._get_item_total_vals(lines, ['consu', 'product'])
+                # total_product = self._get_item_total_vals(cedoc, ['consu'])
+                # totals_vals = {"TotalServ": total_service,
+                #                "TotalMercancias": total_product}
+                # # totals_vals = totals_vals
+                # if totals_vals["TotalServ"]:
+                #     total_servicio_gravado = totals_vals["TotalServ"]['total_taxable']
+                #     total_servicio_exento = totals_vals["TotalServ"]['total_exempt']
+                #     totalServExonerado = totals_vals["TotalServ"]['total_exonerado']
+                # if totals_vals["TotalMercancias"]:
+                #     total_mercaderia_gravado = totals_vals["TotalMercancias"]['total_taxable']
+                #     total_mercaderia_exento = totals_vals["TotalMercancias"]['total_exempt']
+                #     total_mercaderia_exonerado = totals_vals["TotalMercancias"]['total_exonerado']
 
                 monto_total_linea = impuesto_neto + abs(subtotal_line)
                 total_impuestos += impuesto_neto
@@ -1043,6 +975,23 @@ class Document(models.Model):
             totalServExonerado = 0
 
         cedoc.set_DetalleServicio(detail)
+
+        # total_service = self._get_item_total_vals(lines, ['service'])
+        total_service = self._get_item_total_vals(cedoc, ['service'])
+        # total_product = self._get_item_total_vals(lines, ['consu', 'product'])
+        total_product = self._get_item_total_vals(cedoc, ['consu'])
+        totals_vals = {"TotalServ": total_service,
+                       "TotalMercancias": total_product}
+        # totals_vals = totals_vals
+        if totals_vals["TotalServ"]:
+            total_servicio_gravado = totals_vals["TotalServ"]['total_taxable']
+            total_servicio_exento = totals_vals["TotalServ"]['total_exempt']
+            totalServExonerado = totals_vals["TotalServ"]['total_exonerado']
+        if totals_vals["TotalMercancias"]:
+            total_mercaderia_gravado = totals_vals["TotalMercancias"]['total_taxable']
+            total_mercaderia_exento = totals_vals["TotalMercancias"]['total_exempt']
+            total_mercaderia_exonerado = totals_vals["TotalMercancias"]['total_exonerado']
+
         resumen = classdoc.ResumenFacturaType(TotalComprobante=abs(self.xml_amount_total), CodigoTipoMoneda=None)
 
         if self.invoice_id:
@@ -1082,10 +1031,6 @@ class Document(models.Model):
 
         resumen.set_TotalVenta(abs(total_sale))
 
-        # total_desglose_impuesto = classdoc.TotalDesgloseImpuesto(Codigo="01",
-        #                                                          CodigoTarifaIVA="08",
-        #                                                          TotalMontoImpuesto=0.13000)
-
         desglose_impuesto_data = self.get_desglose_impuesto_data(cedoc, classdoc)
         for impuesto_data in desglose_impuesto_data.values():
             total_desglose_impuesto = classdoc.TotalDesgloseImpuesto(Codigo=impuesto_data['tax_code'],
@@ -1120,19 +1065,22 @@ class Document(models.Model):
                 iva_tax_rate_code = tax.get_CodigoTarifaIVA()
                 amount_total = tax.get_Monto()
 
-                tax_iva_id = self.env["account.tax"].search([('code_cr', '=', tax_code),
-                                                             ('iva_tax_rate', '=', iva_tax_rate_code),
-                                                             ('company_id', 'parent_of', self.company_id.ids),
-                                                             ('country_id', '=', self.env.ref("base.cr").id)
-                                                             ], limit=1)
-                if tax_iva_id.id not in tax_total_values:
-                    tax_total_values[tax_iva_id.id] = {
+                # tax_iva_id = self.env["account.tax"].search([('code_cr', '=', tax_code),
+                #                                              ('iva_tax_rate', '=', iva_tax_rate_code),
+                #                                              ('company_id', 'parent_of', self.company_id.ids),
+                #                                              ('country_id', '=', self.env.ref("base.cr").id)
+                #                                              ], limit=1)
+                # if tax_iva_id.id not in tax_total_values:
+                if tax_code not in tax_total_values:
+                    # tax_total_values[tax_iva_id.id] = {
+                    tax_total_values[tax_code] = {
                         'tax_code': tax_code,
                         'iva_tax_rate_code': iva_tax_rate_code,
                         'amount_total': amount_total,
                     }
                 else:
-                    tax_total_values[tax_iva_id.id]['amount_total'] += amount_total
+                    # tax_total_values[tax_iva_id.id]['amount_total'] += amount_total
+                    tax_total_values[tax_code]['amount_total'] += amount_total
 
         return tax_total_values
 
