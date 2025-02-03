@@ -1,8 +1,0 @@
-lxml
-StringIO
-signxml
-base64
-gzip
-BeautifulSoup
-OpenSSL
-requests

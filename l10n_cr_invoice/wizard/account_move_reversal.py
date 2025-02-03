@@ -29,7 +29,6 @@ class AccountMoveReversal(models.TransientModel):
 
         result['tipo_doc_reference_id'] = default_doc_reference.id
         result['cod_reference_id'] = default_code_reference.id
-
         return result
 
     l10n_cr_fiscal_journal = fields.Boolean(related='journal_id.l10n_cr_fiscal_journal')
@@ -65,16 +64,18 @@ class AccountMoveReversal(models.TransientModel):
         """ Set the default document type and number in the new revsersal move taking into account the ones selected in
         the wizard """
         res = super()._prepare_default_reversal(move)
-        now_utc = datetime.now(pytz.timezone('UTC'))
-        res.update({
-            'voucher_type_id': self.voucher_type_id.id,
-            'tipo_doc_reference_id': self.tipo_doc_reference_id.id,
-            'cod_referencia_id': self.cod_reference_id.id,
-            'reason_ref': self.reason,
-            'date_issue': now_utc.strftime("%Y-%m-%d %H:%M:%S"),
-            'numero_ref': move.document_id.name,
-            'terminal_id': move.terminal_id.id,
-            'journal_pay_ids': [[6, 0, move.journal_pay_ids.ids]] if move.journal_pay_ids else [],
-            'invoice_payment_term_id': move.invoice_payment_term_id.id,
-        })
+        if self.country_code == 'CR' and move.l10n_cr_fiscal_journal:
+            now_utc = datetime.now(pytz.timezone('UTC'))
+            res.update({
+                'voucher_type_id': self.voucher_type_id.id,
+                'tipo_doc_reference_id': self.tipo_doc_reference_id.id,
+                'cod_referencia_id': self.cod_reference_id.id,
+                'reason_ref': self.reason or "Reversal of: " + move.document_id.name,
+                'date_issue': now_utc.strftime("%Y-%m-%d %H:%M:%S"),
+                'numero_ref': move.document_id.name,
+                'terminal_id': move.terminal_id.id,
+                'journal_pay_ids': [[6, 0, move.journal_pay_ids.ids]] if move.journal_pay_ids else [],
+                'invoice_payment_term_id': move.invoice_payment_term_id.id,
+            })
+
         return res

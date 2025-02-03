@@ -27,43 +27,42 @@ class AccountMove(models.Model):
          ('contingency', 'Contingencia'),
          ('no_internet', 'Sin Internet'),
          ],
-        string="Situación comprobante", required=True, default='normal')
+        string="Status Voucher", required=True, default='normal')
     terminal_id = fields.Many2one('ce.terminal', string="Terminal", copy=False,
                                   help="Terminal o punto de venta.")
-    document_id = fields.Many2one('ce.document', string="Documento", readonly=True, copy=False)
-    ind_state = fields.Selection(string="Estado Hacienda", related="document_id.ind_state", readonly=True, store=True)
+    document_id = fields.Many2one('ce.document', string="Document", readonly=True, copy=False)
+    ind_state = fields.Selection(string="Hacienda State", related="document_id.ind_state", readonly=True, store=True)
     ce_number = fields.Char(related="document_id.number", string="Consecutive", readonly=True, store=True)
 
     l10n_cr_document_number = fields.Char(string='Document Number', copy=False)
-    l10n_cr_document_name = fields.Char(string='Document Name', copy=False)
+    l10n_cr_document_name = fields.Char(string='Key numeric', copy=False)
 
     journal_pay_ids = fields.Many2many('account.journal',
                                        'invoice_journal_rel', 'invoice_id', 'journal_id',
                                        string="Medio de pago")
     payment_term_type_id = fields.Many2one("ce.payment.term.type", "Condición de venta",
                                            compute="_compute_payment_term_type_id", store=True)
-    # total_discount = fields.Monetary(string='Descuento Total', store=True, readonly=True,
-    #                                  tracking=False)  # TODO: Eliminar este campo
     amount_discount = fields.Monetary(store=True, readonly=True, compute='_compute_amount',
                                       tracking=True)
     QR_code = fields.Binary(string="QR", related="document_id.QR_code")
-    economic_activity_id = fields.Many2one('ce.economic.activity', string="Economic Activity", ondelete="restrict")
     xml_amount_total = fields.Monetary(string="Monto total de documento")
     xml_amount_tax = fields.Monetary(string="Monto total de impuestos")
-    is_exportation = fields.Boolean(string="Factura de exportación?", default=False)
-    currency_rate = fields.Float(string="Tipo de cambio", compute='_compute_currency_rate')
+    is_exportation = fields.Boolean(string="Factura de exportación?", compute="_compute_is_exportation", store=True)
+    currency_rate = fields.Float(string="Tipo de cambio", compute='_compute_currency_rate', readonly=False, store=True)
     voucher_type_id = fields.Many2one("ce.voucher.type", string="Voucher Type", compute='_compute_voucher_type',
                                       store=True, readonly=False, auto_join=True, index=True)
     l10n_cr_available_voucher_type_ids = fields.Many2many('ce.voucher.type',
                                                           compute='_compute_l10n_latam_available_document_types')
     l10n_cr_fiscal_journal = fields.Boolean(related='journal_id.l10n_cr_fiscal_journal')
-    exoneration_id = fields.Many2one('ce.exoneration', string='Documento de Exoneracion')
+    exoneration_id = fields.Many2one('ce.exoneration', string='Documento de Exoneracion', copy=False)
+    economic_activity_id = fields.Many2one('ce.economic.activity', string="Economic Activity", ondelete="restrict")
     l10n_cr_available_economic_activities_ids = fields.Many2many('ce.economic.activity',
                                                                  compute='_compute_l10n_cr_available_economic_activities')
+    xml_file = fields.Binary("XML File", related="document_id.xml_file")
 
     # Reference
     tipo_doc_reference_id = fields.Many2one('ce.reference.document',
-                                            string="Tipo de Documento Referencia",
+                                            string="Tipo de documento de referencia",
                                             copy=False,
                                             ondelete="restrict")
     cod_doc_ref = fields.Char(related="tipo_doc_reference_id.code", store=True, readonly=True, copy=False)
@@ -71,9 +70,9 @@ class AccountMove(models.Model):
                                         string="Códigos de referencia",
                                         copy=False,
                                         ondelete="restrict")
-    reason_ref = fields.Char(string="Razon Referencia", copy=False)
-    date_issue = fields.Datetime(string="Fecha y Hora de emision del documento", copy=False)
-    numero_ref = fields.Char("Clave numérica",
+    reason_ref = fields.Char(string="Razon de referencia", copy=False)
+    date_issue = fields.Datetime(string="Fecha y hora de emision del documento de referencia", copy=False)
+    numero_ref = fields.Char("Clave numérica de referencia",
                              help='Clave numérica del comprobante electrónico o consecutivo del documento de referencia',
                              copy=False)
 
@@ -91,10 +90,15 @@ class AccountMove(models.Model):
 
     # === COMPUTE METHODS ===#
 
+    @api.depends("journal_id", "voucher_type_id")
+    def _compute_is_exportation(self):
+        for rec in self.filtered(lambda x: x.journal_id and x.journal_id.l10n_cr_fiscal_journal):
+            rec.is_exportation = rec.voucher_type_id and rec.voucher_type_id.code == '09' or False
+
     @api.depends('journal_id', 'company_id')
     def _compute_l10n_cr_available_economic_activities(self):
         self.l10n_cr_available_economic_activities_ids = False
-        for rec in self.filtered(lambda x: x.journal_id and x.journal_id.l10n_cr_fiscal_journal):
+        for rec in self:
             rec.l10n_cr_available_economic_activities_ids = self.env['ce.economic.activity'].search(
                 rec._get_l10n_cr_economic_activities_domain())
 
@@ -180,6 +184,17 @@ class AccountMove(models.Model):
                 record.currency_rate = 1
 
     # === BUSINESS METHODS ===#
+
+    @api.constrains("move_type", "voucher_type_id")
+    def _check_invoice_type_voucher_type(self):
+        """Define that we are not able to use debit_note or invoice document types in an invoice refunds"""
+        for rec in self.filtered('voucher_type_id.internal_type'):
+            internal_type = rec.voucher_type_id.internal_type
+            invoice_type = rec.move_type
+            if internal_type in ['debit_note', 'invoice'] and invoice_type in ['out_refund', 'in_refund']:
+                raise ValidationError(_('You can not use a %s document type with a refund invoice', internal_type))
+            elif internal_type == 'credit_note' and invoice_type in ['out_invoice', 'in_invoice']:
+                raise ValidationError(_('You can not use a %s document type with a invoice', internal_type))
     
     def _get_invoice_report_filename(self, extension='pdf'):
         """ Get the filename of the generated invoice report with extension file. """
@@ -209,33 +224,30 @@ class AccountMove(models.Model):
 
     def _post(self, soft=True):
         for inv in self.filtered(lambda x: x.move_type not in ('entry',)):
-            company_id = inv.company_id
-            ceconfig_id = company_id.setting_id or company_id.parent_id.setting_id
+            if inv.l10n_cr_fiscal_journal:
+                company_id = inv.company_id
+                ceconfig_id = company_id.setting_id or company_id.parent_id.setting_id
 
-            if not ceconfig_id:
-                action = self.env.ref("base.action_res_company_form")
-                msg = _("Must be selected an Environment in a Company.")
-                raise RedirectWarning(msg, action.id, _("Go to Setting"))
+                if not ceconfig_id:
+                    action = self.env.ref("base.action_res_company_form")
+                    msg = _("Must be selected an Environment in a Company.")
+                    raise RedirectWarning(msg, action.id, _("Go to Setting"))
 
-            if not inv.voucher_type_id:
-                error_msg = _(
-                    "No Voucher Type could be found",
-                )
-                raise UserError(error_msg)
+                if not inv.voucher_type_id:
+                    error_msg = _(
+                        "No Voucher Type could be found",
+                    )
+                    raise UserError(error_msg)
 
-            if not inv.terminal_id:
-                # Si no hay terminal en la factura, se establece la primera terminal activa de la compañia.
-                terminal_id = self.env["ce.terminal"].search([('company_id', '=', inv.company_id.id),
-                                                              ('state', '=', 'active')], limit=1)
+                if not inv.terminal_id:
+                    # Si no hay terminal en la factura, se establece la primera terminal activa de la compañia.
+                    terminal_id = self.env["ce.terminal"].search([('company_id', '=', inv.company_id.id),
+                                                                  ('state', '=', 'active')], limit=1)
 
-                if not terminal_id:
-                    raise ValidationError(_("There is not active Terminal"))
+                    if not terminal_id:
+                        raise ValidationError(_("There is not active Terminal"))
 
-                inv.terminal_id = terminal_id
-
-            if inv.posted_before and inv.document_id and inv.document_id.ind_state == 'not_sent':
-                inv.document_id.unlink()
-                inv.create_document(terminal_id=inv.terminal_id)
+                    inv.terminal_id = terminal_id
 
         res = super(AccountMove, self)._post(soft)
 
@@ -246,7 +258,7 @@ class AccountMove(models.Model):
                         inv.l10n_cr_document_number = inv.terminal_id.gen_numeracion_consecutiva(inv.voucher_type_id)
 
                     if not inv.l10n_cr_document_name:
-                        inv.l10n_cr_document_name = self.gen_clave_numerica(inv.l10n_cr_document_number)
+                        inv.l10n_cr_document_name = self.gen_key_numeric(inv.l10n_cr_document_number)
 
                     if not inv.document_id:
                         inv.create_document(terminal_id=inv.terminal_id)
@@ -259,10 +271,11 @@ class AccountMove(models.Model):
                             "payment_reference": '%s - %s' % (inv.name, document_number),
                         }
                     )
+        # TODO: Mostrar los errornes como en el conector de RD.
 
         return res
 
-    def gen_clave_numerica(self, number):
+    def gen_key_numeric(self, number):
         partner_id = self.company_id.partner_id
         tel = partner_id.phone if partner_id.phone else partner_id.mobile
         if not tel:
@@ -292,7 +305,7 @@ class AccountMove(models.Model):
         if not self.document_id or recreate:
             if recreate:
                 self.l10n_cr_document_number = terminal_id.gen_numeracion_consecutiva(self.voucher_type_id)
-                self.l10n_cr_document_name = self.gen_clave_numerica(self.l10n_cr_document_number)
+                self.l10n_cr_document_name = self.gen_key_numeric(self.l10n_cr_document_number)
 
             Document = self.env['ce.document']
             default_data = (Document.with_context(force_economic_activity=self.economic_activity_id.id).
@@ -310,10 +323,14 @@ class AccountMove(models.Model):
                 number=self.l10n_cr_document_number,
                 name=self.l10n_cr_document_name,
             )
+            if self.env.context.get("invoice_type"):
+                default_data.update({'invoice_type': self.env.context["invoice_type"]})
+            else:
+                default_data.update({'invoice_type': self.move_type})
 
             default_data.update(self._prepare_document_additional_values())
             doc_id = Document.create(default_data)
-            doc_id.invoice_type = self.move_type
+
             if self.date_issue:
                 doc_id.date_issue = self.date_issue or None
 
@@ -381,9 +398,11 @@ class AccountMove(models.Model):
     # ===== BUTTONS =====
 
     def button_draft(self):
-        if self.ind_state in ['aceptado', 'procesando']:
+        if self.document_id and self.ind_state in ['aceptado', 'procesando', 'recibido']:
             if not self._context.get("cancelled_by_dgii", False):
-                raise UserError("No puede establecer a borrador una factura enviada y aceptada por Hacienda.")
+                raise UserError("No puede establecer a borrador una factura enviada a Hacienda.")
+        elif self.document_id and self.ind_state in ['not_sent']:
+            self.document_id.unlink()
 
         res = super(AccountMove, self).button_draft()
         return res

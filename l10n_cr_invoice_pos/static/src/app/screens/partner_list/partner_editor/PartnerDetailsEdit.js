@@ -8,12 +8,14 @@ import { useService } from "@web/core/utils/hooks";
 patch(PartnerDetailsEdit.prototype, {
     setup() {
         super.setup();
-        this.intFields = this.intFields.concat(['canton_id', 'distrito_id', 'neighborhood_id', 'identification_id']);
-        const partner = this.props.partner;
-        this.changes.identification_id = partner.identification_id ? partner.identification_id[0] : "";
-        this.changes.canton_id = partner.canton_id ? partner.canton_id[0] : "";
-        this.changes.distrito_id = partner.distrito_id ? partner.distrito_id[0] : "";
-        this.changes.neighborhood_id = partner.neighborhood_id ? partner.neighborhood_id[0] : "";
+        if (this.pos.is_cr_country()){
+            this.intFields = this.intFields.concat(['canton_id', 'distrito_id', 'neighborhood_id', 'identification_id']);
+            const partner = this.props.partner;
+            this.changes.identification_id = partner.identification_id ? partner.identification_id[0] : "";
+            this.changes.canton_id = partner.canton_id ? partner.canton_id[0] : "";
+            this.changes.distrito_id = partner.distrito_id ? partner.distrito_id[0] : "";
+            this.changes.neighborhood_id = partner.neighborhood_id ? partner.neighborhood_id[0] : "";
+        }
         this.notification = useService("pos_notification");
         this.rpc = useService("rpc");
     },

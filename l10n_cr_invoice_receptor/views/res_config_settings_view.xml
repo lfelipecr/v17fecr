@@ -5,15 +5,20 @@
         <field name="model">res.config.settings</field>
         <field name="inherit_id" ref="base.res_config_settings_view_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//block[@name='fe_setting_container']" position="inside">
-                <setting id="default_product_from_xml" string="Crear productos desde XML importado"
+            <xpath expr="//block[@name='fe_setting_container']" position="after">
+                <block title="Recepcion XML proveedor" name="fee_setting_container">
+                    <setting id="default_product_from_xml" string="Crear productos desde XML importado"
                          help="Configuración por defecto para todo el sistema">
                     <field name="create_product_from_xml"/>
-                </setting>
-                <setting id="default_activity_from_xml" string="Crear actividad de seguimiento a los XML importados"
-                         help="Configuración por defecto para todo el sistema">
-                    <field name="create_activity_from_xml"/>
-                </setting>
+                    </setting>
+                    <setting id="default_activity_from_xml" string="Crear actividad de seguimiento a los XML importados"
+                             help="Configuración por defecto para todo el sistema">
+                        <field name="create_activity_from_xml"/>
+                    </setting>
+                    <setting id="default_version_from_xml" string="Version del formato de los XML">
+                        <field name="xml_version"/>
+                    </setting>
+                </block>
             </xpath>
         </field>
     </record>

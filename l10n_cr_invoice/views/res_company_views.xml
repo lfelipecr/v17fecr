@@ -9,10 +9,15 @@
                 <field name="l10n_cr_country_code" invisible="1"/>
             </form>
             <xpath expr="//page[1]" position="after">
-                <page string="Facturación Electrónica">
-                    <group col="2">
-                        <field name="economic_activity_ids"
+                <page string="Facturación Electrónica" invisible="l10n_cr_country_code != 'CR'">
+                    <p class="oe_grey">
+                        Configure the company economic activities.
+                    </p>
+                    <div>
+                        <field name="economic_activity_ids" nolabel="1"
                                widget="many2many_tags" options="{'no_create_edit': True}" contect="{'default_order': sequence}"/>
+                    </div>
+                    <group col="2">
                         <button type="object" class="btn-link" name="action_view_economic_activity" colspan="2"
                                 context="{'search_default_company_id': active_id, 'default_company_id': active_id}" string="View Detail"/>
                         <button name="get_economic_activity" colspan="2" nolabel="1" string="Update Economic Activities desde API del MH"

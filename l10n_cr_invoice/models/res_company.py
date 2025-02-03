@@ -3,7 +3,7 @@
 from odoo import models, fields, api
 from odoo.exceptions import UserError
 import json
-from ..hacienda_api import HaciendaApi
+from ..hacienda_api import get_economic_activities
 import logging
 _logger = logging.getLogger(__name__)
 
@@ -24,8 +24,8 @@ class ResCompany(models.Model):
         if not self.vat:
             return False
 
-        hacienda_api = HaciendaApi(self.setting_id)
-        peticion, vals = hacienda_api.get_economic_activities(self.vat)
+        # hacienda_api = HaciendaApi(self.setting_id)
+        peticion, vals = get_economic_activities(self.vat)
         if peticion.status_code in (200, 202) and len(peticion._content) > 0:
             contenido = json.loads(str(peticion._content, 'utf-8'))
 
@@ -44,7 +44,6 @@ class ResCompany(models.Model):
                         activity = EconomicActivity.create({
                             'code': a['codigo'],
                             'name': a['descripcion'],
-                            # 'company_id': self.id,
                         })
                         self.economic_activity_ids = [(6, 0, activity.ids)]
         else:

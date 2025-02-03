@@ -8,11 +8,10 @@ class CRLocation(models.Model):
     _description = "Sucursal de la empresa"
 
     name = fields.Char(string="Sucursal", required=True, copy=False)
-    description = fields.Char(string="Descripcion", help="Nombre comercial en caso que difiera del nombre real.",
-                              copy=False)
-    code = fields.Char(string="Codigo", required=True, help="001 para Sede Principal, 002 para Primera Tienda, etc.",
-                       size=3, copy=False)
-    active = fields.Boolean(string="Activo", default=True)
+    description = fields.Char(help="Nombre comercial en caso que difiera del nombre real.", copy=False)
+    code = fields.Char(required=True, size=3, copy=False,
+                       help="001 para Sede Principal, 002 para Primera Tienda, etc.")
+    active = fields.Boolean(default=True)
     company_id = fields.Many2one('res.company', string="Compañia",
                                  default=lambda self: self.env.company)
 

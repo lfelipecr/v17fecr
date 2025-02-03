@@ -8,4 +8,5 @@ class ResPartner(models.Model):
 
     commercial_name = fields.Char()
     identification_id = fields.Many2one("ce.identification.type", required=False, string="Identification Type")
-    fax = fields.Char()
+    # fax = fields.Char()
+    activity_id = fields.Many2one("ce.economic.activity", string="Default Economic Activity")

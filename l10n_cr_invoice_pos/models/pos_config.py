@@ -7,7 +7,7 @@ from odoo.exceptions import UserError
 class PosConfig(models.Model):
     _inherit = 'pos.config'
 
-    terminal_id = fields.Many2one('ce.terminal', string="Terminal", help="Terminal o punto de venta.")
+    terminal_id = fields.Many2one('ce.terminal', string="Terminal", help="Terminal o Punto de venta.")
     l10n_cr_fiscal_journal = fields.Boolean(
         string='Fiscal POS',
         related='invoice_journal_id.l10n_cr_fiscal_journal',

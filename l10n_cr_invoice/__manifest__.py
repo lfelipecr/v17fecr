@@ -8,7 +8,7 @@
     "summary": "Factura Electronica Costa Rica.",
     "description":
         """
-        Factura Electrónica Costa Rica. Version 4.3
+        Factura Electrónica Costa Rica. Version 4.4
         """,
     "depends": [
         "l10n_cr",
@@ -22,7 +22,6 @@
         "security/ce_security.xml",
         "data/ce.economic.activity.csv",
         "data/ce_identification_type_data.xml",
-        "data/ce_version_data.xml",
         "data/ce_location_data.xml",
         "data/ce_terminal_data.xml",
         "data/ir_cron_data.xml",
@@ -36,12 +35,13 @@
         "views/account_move_views.xml",
         "views/ce_document_views.xml",
         "views/ce_setting_views.xml",
-        "views/ce_version_views.xml",
-        "views/ce_sucursal_views.xml",
+        "views/ce_location_views.xml",
+        "views/ce_terminal_views.xml",
         "views/ce_identification_type_views.xml",
         "views/res_partner_views.xml",
         "views/uom_views.xml",
-        "views/account_views.xml",
+        "views/account_payment_term_views.xml",
+        "views/account_tax_views.xml",
         "views/account_fiscal_position_view.xml",
         "views/ce_exoneration_views.xml",
         "views/account_journal_views.xml",
@@ -54,8 +54,10 @@
         "views/ce_economic_activity_views.xml",
         "views/res_company_views.xml",
         "views/ce_reference_information_views.xml",
+        "views/product_template_view.xml",
         "wizard/account_move_reversal_views.xml",
         "wizard/account_debit_note_views.xml",
+        "wizard/l10n_cr_terminal_validate_wizard_views.xml",
         "views/res_config_settings_view.xml",
     ],
     "assets": {

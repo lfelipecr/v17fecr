@@ -167,8 +167,8 @@
 										<xs:element name="PartidaArancelaria" minOccurs="0">
 											<xs:simpleType>
 												<xs:restriction base="xs:string">
-													<xs:maxLength value="15"/>
-													<xs:minLength value="15"/>
+													<xs:maxLength value="12"/>
+													<xs:minLength value="12"/>
 												</xs:restriction>
 											</xs:simpleType>
 										</xs:element>
@@ -216,6 +216,26 @@
 											<xs:simpleType>
 												<xs:restriction base="xs:string">
 													<xs:maxLength value="200"/>
+												</xs:restriction>
+											</xs:simpleType>
+										</xs:element>
+										<xs:element name="RegistroMedicamento" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>Se refiere al respectivo número de registro del Ministerio de Salud</xs:documentation>
+											</xs:annotation>
+											<xs:simpleType>
+												<xs:restriction base="xs:string">
+													<xs:maxLength value="100"/>
+												</xs:restriction>
+											</xs:simpleType>
+										</xs:element>
+										<xs:element name="FormaFarmaceutica" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>Código de la presentación del medicamento.</xs:documentation>
+											</xs:annotation>
+											<xs:simpleType>
+												<xs:restriction base="xs:string">
+													<xs:maxLength value="3"/>
 												</xs:restriction>
 											</xs:simpleType>
 										</xs:element>

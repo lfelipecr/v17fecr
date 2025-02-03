@@ -12,8 +12,7 @@
                             <label string="Terminal" for="terminal_id" class="col-lg-3 o_light_label"/>
                             <field name="terminal_id" required="l10n_cr_fiscal_journal"
                                    readonly="has_active_session"
-                                   domain="[('state', '=', 'active'),
-                                            ('company_id', '=', company_id)]"/>
+                                   domain="[('company_id', '=', company_id), ('state', '=', 'active')]"/>
                             <field name="company_id" invisible="1"/>
                             <field name="l10n_cr_fiscal_journal" invisible="1"/>
                         </div>

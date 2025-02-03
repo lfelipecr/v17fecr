@@ -161,6 +161,8 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_voucher_type__active
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_cr_ce_version__active
 #: model:ir.model.fields.selection,name:l10n_cr_invoice.selection__ce_terminal__state__active
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_payment_term_type__active
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_location__active
 msgid "Active"
 msgstr "Activo"
 
@@ -195,7 +197,6 @@ msgid "Activity Type Icon"
 msgstr ""
 
 #. module: l10n_cr_invoice
-#: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_location__active
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_payment_term_type__active
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_reference_code__active
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_reference_document__active
@@ -300,7 +301,7 @@ msgstr ""
 
 #. module: l10n_cr_invoice
 #: model:ir.model,name:l10n_cr_invoice.model_ce_reference
-msgid "CE Reference"
+msgid "Document Reference"
 msgstr ""
 
 #. module: l10n_cr_invoice
@@ -383,16 +384,12 @@ msgid "Clave"
 msgstr ""
 
 #. module: l10n_cr_invoice
-#: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_bank_statement_line__numero_ref
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_move__numero_ref
-#: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_payment__numero_ref
-msgid "Clave numérica"
-msgstr ""
+msgid "Clave numérica de referencia"
+msgstr "Clave numérica de referencia"
 
 #. module: l10n_cr_invoice
-#: model:ir.model.fields,help:l10n_cr_invoice.field_account_bank_statement_line__numero_ref
 #: model:ir.model.fields,help:l10n_cr_invoice.field_account_move__numero_ref
-#: model:ir.model.fields,help:l10n_cr_invoice.field_account_payment__numero_ref
 msgid ""
 "Clave numérica del comprobante electrónico o consecutivo del documento de "
 "referencia"
@@ -481,14 +478,10 @@ msgstr ""
 #. module: l10n_cr_invoice
 #: model:ir.actions.act_window,name:l10n_cr_invoice.action_payment_term_type
 #: model:ir.ui.menu,name:l10n_cr_invoice.menu_payment_term_type
-msgid "Condiciones de Venta"
-msgstr ""
-
-#. module: l10n_cr_invoice
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_payment_term_type_form
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_payment_term_type_tree
-msgid "Condiciones de venta"
-msgstr ""
+msgid "Condition Sale"
+msgstr "Condiciones de venta"
 
 #. module: l10n_cr_invoice
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_bank_statement_line__payment_term_type_id
@@ -504,7 +497,7 @@ msgstr ""
 
 #. module: l10n_cr_invoice
 #: model:ir.model,name:l10n_cr_invoice.model_cr_ce_setting
-msgid "Configuracion Comprobantes Electronicos"
+msgid "Electronic Vouchers Configuration"
 msgstr ""
 
 #. module: l10n_cr_invoice
@@ -517,13 +510,18 @@ msgstr ""
 #: model:ir.ui.menu,name:l10n_cr_invoice.menu_setting_fe
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_ce_ce_setting_tree
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_setting_form
-msgid "Configuración de Comprobante Electrónico"
-msgstr ""
+msgid "Electronic Vouchers Settings"
+msgstr "Interfaces"
 
 #. module: l10n_cr_invoice
 #: model:ir.ui.menu,name:l10n_cr_invoice.ecf_setting_main
 msgid "Configuration"
 msgstr "Configuración"
+
+#. module: l10n_cr_invoice
+#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_company_form
+msgid "Configure the company economic activities."
+msgstr "Configure las actividades economicas de la compañia."
 
 #. module: l10n_cr_invoice
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_terminal_form
@@ -732,8 +730,8 @@ msgstr ""
 
 #. module: l10n_cr_invoice
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_location__description
-msgid "Descripcion"
-msgstr ""
+msgid "Description"
+msgstr "Descripción"
 
 #. module: l10n_cr_invoice
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.ai_rollo_payment
@@ -781,11 +779,9 @@ msgid "Document Reference Type"
 msgstr "Tipo documento referencia"
 
 #. module: l10n_cr_invoice
-#: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_bank_statement_line__document_id
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_move__document_id
-#: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_payment__document_id
-msgid "Documento"
-msgstr ""
+msgid "Document"
+msgstr "Documento"
 
 #. module: l10n_cr_invoice
 #: model:ir.model,name:l10n_cr_invoice.model_ce_document
@@ -925,12 +921,10 @@ msgid "Estado Correo"
 msgstr ""
 
 #. module: l10n_cr_invoice
-#: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_bank_statement_line__ind_state
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_move__ind_state
-#: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_payment__ind_state
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_document__ind_state
-msgid "Estado Hacienda"
-msgstr ""
+msgid "Hacienda State"
+msgstr "Estado Hacienda"
 
 #. module: l10n_cr_invoice
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_move_form_inherit
@@ -1031,7 +1025,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_company_form
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_move_form_inherit
 msgid "Facturación Electrónica"
-msgstr "Facturacion electronica"
+msgstr "Facturación electronica"
 
 #. module: l10n_cr_invoice
 #: model:ir.actions.act_window,name:l10n_cr_invoice.action_invoice_exportation
@@ -1066,15 +1060,14 @@ msgstr ""
 
 #. module: l10n_cr_invoice
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_document__date_issue
-msgid "Fecha y Hora Creacion documento"
-msgstr ""
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_cr_ce_setting__issue_date
+msgid "Date Issue"
+msgstr "Fecha emisión"
 
 #. module: l10n_cr_invoice
-#: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_bank_statement_line__date_issue
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_move__date_issue
-#: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_payment__date_issue
-msgid "Fecha y Hora de emision del documento"
-msgstr ""
+msgid "Fecha y hora de emision del documento de referencia"
+msgstr "Fecha y hora de emision del documento de referencia"
 
 #. module: l10n_cr_invoice
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_bank_statement_line__l10n_cr_fiscal_journal
@@ -1325,6 +1318,51 @@ msgstr ""
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_cr_ce_setting__p12_name
 msgid "Llave Criptografica"
 msgstr ""
+
+#. module: l10n_cr_invoice
+#: model:ir.model.fields.selection,name:l10n_cr_invoice.selection__cr_ce_setting__state__valid
+msgid "Valid Signature"
+msgstr "Firma Válida"
+
+#. module: l10n_cr_invoice
+#: model:ir.model.fields.selection,name:l10n_cr_invoice.selection__cr_ce_setting__state__expired
+msgid "Unverified"
+msgstr "Sin Verificar"
+
+#. module: l10n_cr_invoice
+#: model:ir.model.fields.selection,name:l10n_cr_invoice.selection__cr_ce_setting__state__unverified
+msgid "Signature Expired"
+msgstr "Firma caducada"
+
+#. module: l10n_cr_invoice
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_cr_ce_setting__subject_common_name
+msgid "Organization(Subject)"
+msgstr "Organización (Asunto)"
+
+#. module: l10n_cr_invoice
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_cr_ce_setting__cert_serial_number
+msgid "Serial number (certificate)"
+msgstr "Número de Serie (Certificado)"
+
+#. module: l10n_cr_invoice
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_cr_ce_setting__subject_serial_number
+msgid "Serial Number(Subject)"
+msgstr "Número de Serie(Sujeto)"
+
+#. module: l10n_cr_invoice
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_cr_ce_setting__issuer_common_name
+msgid "Organization (Issuer)"
+msgstr "Organización (Emisor)"
+
+#. module: l10n_cr_invoice
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_cr_ce_setting__expire_date
+msgid "Expiration date"
+msgstr "Fecha de Expiración"
+
+#. module: l10n_cr_invoice
+#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_setting_form
+msgid "Validate Cert"
+msgstr "Validar Certificado"
 
 #. module: l10n_cr_invoice
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_location_form
@@ -1716,11 +1754,9 @@ msgid "RUT:"
 msgstr ""
 
 #. module: l10n_cr_invoice
-#: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_bank_statement_line__reason_ref
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_move__reason_ref
-#: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_payment__reason_ref
-msgid "Razon Referencia"
-msgstr ""
+msgid "Razon de referencia"
+msgstr "Razon de referencia"
 
 #. module: l10n_cr_invoice
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_move_form_inherit
@@ -1874,12 +1910,10 @@ msgid "Sin Internet"
 msgstr ""
 
 #. module: l10n_cr_invoice
-#: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_bank_statement_line__situation
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_move__situation
-#: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_payment__situation
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_document__situation
-msgid "Situación comprobante"
-msgstr ""
+msgid "Status Voucher"
+msgstr "Situación comprobante"
 
 #. module: l10n_cr_invoice
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_document__state
@@ -1994,7 +2028,7 @@ msgstr ""
 #: code:addons/l10n_cr_invoice/models/ce_document.py:0
 #, python-format
 msgid "The province of partner must be required."
-msgstr "El campo campo provincia es requerido en el cliente."
+msgstr "El campo provincia es requerido en el cliente."
 
 #. module: l10n_cr_invoice
 #. odoo-javascript
@@ -2117,8 +2151,8 @@ msgstr ""
 #. module: l10n_cr_invoice
 #: model:ir.actions.act_window,name:l10n_cr_invoice.action_voucher_type
 #: model:ir.ui.menu,name:l10n_cr_invoice.menu_voucher_type
-msgid "Tipos de comprobantes"
-msgstr ""
+msgid "Voucher Types"
+msgstr "Tipos de comprobantes"
 
 #. module: l10n_cr_invoice
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_terminal__sequence_te

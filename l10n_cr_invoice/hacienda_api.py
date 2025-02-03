@@ -15,27 +15,65 @@ except (ImportError, IOError) as err:
     logging.info(err)
 
 HACIENDA_URL_BASE = 'https://api.hacienda.go.cr'
+HACIENDA_VERSION = '4.4'
+HACIENDA_API_PROD_URL = 'https://api.comprobanteselectronicos.go.cr/recepcion/v1/'
+HACIENDA_API_STAG_URL = 'https://api-sandbox.comprobanteselectronicos.go.cr/recepcion/v1/'
+HACIENDA_TOKEN_STAG_URL = 'https://idp.comprobanteselectronicos.go.cr/auth/realms/rut-stag/protocol/openid-connect/token'
+HACIENDA_TOKEN_PROD_URL = 'https://idp.comprobanteselectronicos.go.cr/auth/realms/rut/protocol/openid-connect/token'
+HACIENDA_RESOLUTION_URL = 'https://tribunet.hacienda.go.cr/docs/esquemas/2016/v4.1/Resolucion_Comprobantes_Electronicos_DGT-R-48-2016.pdf'
+# HACIENDA_NAMESPACE_URL = 'xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ds="http://www.w3.org/2000/09/xmldsig#" xmlns="https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.3/'
+# HACIENDA_NAMESPACE_URL = 'xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ds="http://www.w3.org/2000/09/xmldsig#" xmlns="https://cdn.comprobanteselectronicos.go.cr/xml-schemas/{version}/'.format(version=HACIENDA_VERSION)
+HACIENDA_NAMESPACE_URL = 'xmlns="https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v{version}/'.format(version=HACIENDA_VERSION)
+
+
+def get_economic_activities(vat):
+    url_base = HACIENDA_URL_BASE
+    end_point = url_base + '/fe/ae?identificacion=' + str(vat)
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/png,image/svg+xml,*/*;q=0.8",
+        "Accept-Language": "es-ES,es;q=0.8,en-US;q=0.5,en;q=0.3",
+        "Accept-Encoding": "gzip, deflate, br, zstd",
+        "Connection": "keep-alive",
+        "Sec-Fetch-Site": "none",
+        "Sec-Fetch-User": "?1",
+        "Sec-GPC": "1",
+        "Host": "api.hacienda.go.cr"
+    }
+    # Petición GET a la API
+    response = requests.get(end_point, headers=headers, timeout=10)
+    _logger.info(response.status_code)
+    _logger.info(response.text)
+
+    try:
+        vals = response.text
+        _logger.debug(vals)
+    except (
+            ValueError,
+            TypeError,
+            SyntaxError,
+    ):  # could not parse a dict from response text
+        vals = {}
+
+    return response, vals
 
 
 class HaciendaApi:
     def __init__(self, ce_config):
         self.ce_config = ce_config
-        self._api_prod_url = ce_config.version_id.prod_api_url
-        self._api_stag_url = ce_config.version_id.stag_api_url
-        self._token_stag_url = ce_config.version_id.stag_token_url
-        self._token_prod_url = ce_config.version_id.prod_token_url
+        self._api_prod_url = HACIENDA_API_PROD_URL
+        self._api_stag_url = HACIENDA_API_STAG_URL
+        self._token_stag_url = HACIENDA_TOKEN_STAG_URL
+        self._token_prod_url = HACIENDA_TOKEN_PROD_URL
         self._environment = ce_config.environment
-
         self.cert = ce_config.p12_file
         self.password = ce_config.p12_pin
 
     def generate_signature(self, xml, policy_id):
         root = etree.fromstring(xml)
         signature = create_xades_epes_signature()
-
         policy = PolicyId2()
         policy.id = policy_id
-
         root.append(signature)
         ctx = XAdESContext2(policy)
         private_key, cert, additional_certs = load_key_and_certificates(base64.b64decode(self.cert), self.password.encode())
@@ -264,34 +302,3 @@ class HaciendaApi:
 
         except ImportError:
             raise Warning('Error enviando el XML al Ministerior de Hacienda')
-
-    def get_economic_activities(self, vat):
-        url_base = HACIENDA_URL_BASE
-        end_point = url_base + '/fe/ae?identificacion=' + str(vat)
-        headers = {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
-            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/png,image/svg+xml,*/*;q=0.8",
-            "Accept-Language": "es-ES,es;q=0.8,en-US;q=0.5,en;q=0.3",
-            "Accept-Encoding": "gzip, deflate, br, zstd",
-            "Connection": "keep-alive",
-            "Sec-Fetch-Site": "none",
-            "Sec-Fetch-User": "?1",
-            "Sec-GPC": "1",
-            "Host": "api.hacienda.go.cr"
-        }
-        # Petición GET a la API
-        response = requests.get(end_point, headers=headers, timeout=10)
-        _logger.info(response.status_code)
-        _logger.info(response.text)
-
-        try:
-            vals = response.text
-            _logger.debug(vals)
-        except (
-                ValueError,
-                TypeError,
-                SyntaxError,
-        ):  # could not parse a dict from response text
-            vals = {}
-
-        return response, vals

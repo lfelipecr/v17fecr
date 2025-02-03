@@ -18,3 +18,7 @@ class Document(models.Model):
 			if env.order_id:
 				env.xml_amount_total = abs(env.order_id.amount_total or 0.0)
 				env.xml_amount_tax = abs(env.order_id.amount_tax or 0.0)
+
+	def get_origin_name(self):
+		res = super().get_origin_name()
+		return self.order_id and self.order_id.name or res

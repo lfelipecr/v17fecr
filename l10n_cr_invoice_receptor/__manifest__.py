@@ -19,6 +19,7 @@
         "purchase"
     ],
     "data": [
+        "data/ir_config_parameter.xml",
         "views/account_move_views.xml",
         "views/res_config_settings_view.xml",
     ],

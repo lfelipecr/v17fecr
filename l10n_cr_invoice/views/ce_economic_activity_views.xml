@@ -21,6 +21,7 @@
                         <field name="code"/>
                         <field name="name"/>
                         <field name="sequence"/>
+                        <field name="active" widget="boolean_toggle"/>
                     </group>
                 </sheet>
             </form>
@@ -35,6 +36,7 @@
                 <field name="code"/>
                 <field name="name"/>
                 <field name="sequence" widget="handle"/>
+                <field name="active" widget="boolean_toggle"/>
             </tree>
         </field>
     </record>

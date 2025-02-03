@@ -31,7 +31,7 @@
       </field>
     </record>
     <record id="action_voucher_type" model="ir.actions.act_window">
-      <field name="name">Tipos de comprobantes</field>
+      <field name="name">Voucher Types</field>
       <field name="res_model">ce.voucher.type</field>
       <field name="type">ir.actions.act_window</field>
       <field name="view_mode">tree,form</field>

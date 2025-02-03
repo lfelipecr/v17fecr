@@ -7,7 +7,7 @@
     "license": "LGPL-3",
     "category": "Localization",
     "summary": "Facturación electronica Costa Rica POS.",
-    "description": "Factura Electronica Costa Rica. Version(es) 4.2 - 4.3",
+    "description": "Factura Electronica Costa Rica. Version 4.4",
     "depends": ["point_of_sale", "l10n_cr_invoice"],
     "data": [
         "views/pos_config_views.xml",

@@ -1,20 +1,34 @@
 # -*- coding: utf-8 -*-
 
 from odoo import models, fields, api, _
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, RedirectWarning
 
 
 class CRTerminal(models.Model):
     _name = "ce.terminal"
     _description = "Terminal o punto de venta que pertenece a una Sucursal"
+    _sql_constraints = [
+        ('code_uniq', 'unique(code, company_id, location_id)', 'Código único por Sucursal y Compañia!'),
+    ]
 
     name = fields.Char(string="Terminal", required=True, copy=False)
-    code = fields.Char(string="Codigo", required=True, size=5, copy=False)
+    code = fields.Char(required=True, size=5, copy=False, help='00001 for the first terminal')
     location_id = fields.Many2one('ce.location', string='Sucursal', required=True, copy=False)
     company_id = fields.Many2one('res.company', string="Compañia", readonly=True,
                                  default=lambda self: self.env.company)
     economic_activity_id = fields.Many2one("ce.economic.activity", "Economic Activity",
                                            help="Dejar en blanco para facturar por la actividad principal de la compañía.")
+    l10n_cr_available_economic_activities_ids = fields.Many2many('ce.economic.activity',
+                                                                 compute='_compute_l10n_cr_available_economic_activities')
+    state = fields.Selection(
+        [
+            ("draft", "Draft"),
+            ("active", "Active"),
+            ("cancelled", "Cancelled"),
+        ],
+        default="draft",
+        copy=False,
+    )
 
     # Tipos de secuencia para las facturas
     sequence_fe = fields.Many2one('ir.sequence', string="Factura electrónica")
@@ -28,22 +42,7 @@ class CRTerminal(models.Model):
     sequence_fec = fields.Many2one('ir.sequence', string="Factura electrónica de compra")
     sequence_fee = fields.Many2one('ir.sequence', string="Factura electrónica de exportación")
 
-    _sql_constraints = [
-        ('code_uniq', 'unique(code, company_id, location_id)', 'Código único por Sucursal y Compañia!'),
-    ]
-
-    state = fields.Selection(
-        [
-            ("draft", "Draft"),
-            ("active", "Active"),
-            ("cancelled", "Cancelled"),
-        ],
-        default="draft",
-        copy=False,
-    )
-
-    l10n_cr_available_economic_activities_ids = fields.Many2many('ce.economic.activity',
-                                                                 compute='_compute_l10n_cr_available_economic_activities')
+    # === COMPUTE METHODS ===#
 
     @api.depends('company_id')
     def _compute_l10n_cr_available_economic_activities(self):
@@ -52,14 +51,11 @@ class CRTerminal(models.Model):
             rec.l10n_cr_available_economic_activities_ids = self.env['ce.economic.activity'].search(
                 rec._get_l10n_cr_economic_activities_domain())
 
-    def _get_l10n_cr_economic_activities_domain(self):
-        self.ensure_one()
-        company_id = self.company_id
-        domain = [('id', 'in', company_id.economic_activity_ids.ids)]
-        return domain
+    # ===== BUTTONS =====
 
     def action_confirm(self):
         for rec in self:
+            rec._validate_vat()
             location = self.env['ce.location'].browse(rec.location_id.id)
             vals = {'code': rec.code}
             rec.sequence_fe = self._create_sequence(name="Factura electrónica", code="01", pref="fe",
@@ -85,11 +81,36 @@ class CRTerminal(models.Model):
 
             rec.state = 'active'
 
+    def action_cancel(self):
+        self.ensure_one()
+        msg = _(
+            "Are you sure want to cancel this Terminal? " "Once you cancel this Terminal cannot be used."
+        )
+        action = self.env.ref("l10n_cr_invoice.account_fiscal_sequence_validate_wizard_action").read()[0]
+        action["context"] = {
+            "default_name": msg,
+            "default_terminal_id": self.id,
+            "action": "cancel",
+        }
+        return action
+
+    # === BUSINESS METHODS ===#
+
+    def _get_l10n_cr_economic_activities_domain(self):
+        self.ensure_one()
+        company_id = self.company_id
+        domain = [('id', 'in', company_id.economic_activity_ids.ids)]
+        return domain
+
+    def _validate_vat(self):
+        if not self.company_id.vat:
+            action = self.env.ref("base.action_res_company_form")
+            msg = _("Company does not have a VAT defined")
+            raise RedirectWarning(msg, action.id, _("Go to Companies"))
+
     @api.model
     def _get_sequence_code(self, code, pref, vals, location):
         return "%s_%s_%s_%s" % (pref, location.code, vals['code'], code)
-        # code = "%s_%s_%s_%s" % (pref, location.code, vals['code'], code)
-        # return code
 
     @api.model
     def _create_sequence(self, name=None, code=None, pref=None, vals={}, location=None):
@@ -107,9 +128,27 @@ class CRTerminal(models.Model):
         seq = self.env['ir.sequence'].create(seq)
         return seq
 
-    def action_cancel(self):
-        self.ensure_one()
-        self.state = 'cancelled'
+    def _action_cancel(self):
+        for rec in self:
+            rec.state = "cancelled"
+            if rec.sequence_fe:
+                rec.sequence_fe.active = False
+            if rec.sequence_nd:
+                rec.sequence_nd.active = False
+            if rec.sequence_nc:
+                rec.sequence_nc.active = False
+            if rec.sequence_te:
+                rec.sequence_te.active = False
+            if rec.sequence_cace:
+                rec.sequence_cace.active = False
+            if rec.sequence_capce:
+                rec.sequence_capce.active = False
+            if rec.sequence_crce:
+                rec.sequence_crce.active = False
+            if rec.sequence_fec:
+                rec.sequence_fec.active = False
+            if rec.sequence_fee:
+                rec.sequence_fee.active = False
 
     def action_view_sequence(self):
         self.ensure_one()

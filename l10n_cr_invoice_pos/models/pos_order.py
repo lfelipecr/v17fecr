@@ -1,7 +1,11 @@
 # -*- coding: utf-8 -*-
 
 from odoo import models, fields, api, _
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
+from datetime import datetime, timedelta
+import pytz
+import random
+import phonenumbers
 import logging
 
 _logger = logging.getLogger(__name__)
@@ -17,13 +21,12 @@ class PosOrder(models.Model):
 
     reference_code_id = fields.Many2one("ce.reference.code", string="Código de referencia", copy=False)
     pos_order_id = fields.Many2one("pos.order", string="Documento de referencia", required=False, copy=False)
-    document_id = fields.Many2one('ce.document', string="Documento", readonly=True, copy=False)
+    document_id = fields.Many2one('ce.document', string="Document", readonly=True, copy=False)
     voucher_type_id = fields.Many2one(related="document_id.voucher_type_id", string="Tipo de documento", store=True)
-    date_issue = fields.Datetime(related="document_id.date_issue", string="Fecha y Hora Creacion documento",
-                                 store=True)
+    date_issue = fields.Datetime(related="document_id.date_issue", string="Fecha y Hora Creacion documento", store=True)
     number = fields.Char(related="document_id.number", string="Consecutive", store=True)
     clave_cr = fields.Char(related="document_id.name", string="Clave", store=True)
-    ind_state = fields.Selection(related="document_id.ind_state", string="Estado Hacienda")
+    ind_state = fields.Selection(related="document_id.ind_state", string="Hacienda State")
     reference_nc = fields.Char()
 
     # QR
@@ -62,14 +65,23 @@ class PosOrder(models.Model):
         return result
 
     def _prepare_invoice_vals(self):
-        result = super(PosOrder, self)._prepare_invoice_vals()
-        terminal_id = self.session_id.config_id.terminal_id
-        result['terminal_id'] = terminal_id.id
+        move_vals = super(PosOrder, self)._prepare_invoice_vals()
+        if self.session_id.company_id.country_id.code == 'CR' and self.config_id.invoice_journal_id.l10n_cr_fiscal_journal:
+            terminal_id = self.session_id.config_id.terminal_id
+            move_vals['terminal_id'] = terminal_id.id
 
-        if result['move_type'] == 'out_refund' and self.config_id.invoice_journal_id.l10n_cr_fiscal_journal:
-            result["numero_ref"] = self.reference_nc
+            journal_pay_ids = []
+            for pay in self.payment_ids:
+                if pay.payment_method_id.journal_id.code_cr:
+                    journal_pay_ids.append(pay.payment_method_id.journal_id.id)
 
-        return result
+            if journal_pay_ids:
+                move_vals['journal_pay_ids'] = [(6, 0, journal_pay_ids)]
+
+            if move_vals['move_type'] == 'out_refund' and move_vals.get("reversed_entry_id"):
+                move_vals["numero_ref"] = self.reference_nc
+
+        return move_vals
 
     @api.model
     def _process_order(self, order, draft, existing_order):
@@ -106,7 +118,7 @@ class PosOrder(models.Model):
         """
 
         res = super(PosOrder, self).refund()
-        ReferenceCode = self.emv["ce.reference.code"]
+        ReferenceCode = self.env["ce.reference.code"]
         order = self.browse(res['res_id'])
         payment_obj = self.env['pos.make.payment']
         default_data = payment_obj.with_context(active_ids=order.ids, active_id=order.id).default_get(
@@ -147,7 +159,6 @@ class PosOrder(models.Model):
         """
 
         res = super(PosOrder, self).create_from_ui(orders, draft)
-
         for record in res:
             order = self.browse(record['id'])
             if self.can_create_document(order):
@@ -220,6 +231,10 @@ class PosOrder(models.Model):
                 )
 
             voucher_id = self.env['ce.voucher.type'].search([('code', '=', code)])
+
+            l10n_cr_document_number = terminal_id.gen_numeracion_consecutiva(voucher_id)
+            l10n_cr_document_name = self.gen_key_numeric(l10n_cr_document_number)
+
             default_data.update(
                 order_id=self.id,
                 terminal_id=terminal_id.id,
@@ -228,10 +243,10 @@ class PosOrder(models.Model):
                 partner_id=self.partner_id.id,
                 company_id=self.company_id.id,
                 currency_id=self.currency_id.id,
+                name=l10n_cr_document_name,
+                number=l10n_cr_document_number,
             )
             doc_id = Document.create(default_data)
-            doc_id.number = terminal_id.gen_numeracion_consecutiva(voucher_id)
-            doc_id.name = doc_id.gen_clave_numerica(doc_id.number)
             doc_id.genXML(reference_nc=reference_nc)
             self.document_id = doc_id.id
             return doc_id
@@ -277,3 +292,27 @@ class PosOrder(models.Model):
                 self.document_id.write({'ref_ids': [(0, False, ref_doc_vals)], "is_ref": True})
 
             return write_status
+
+    @staticmethod
+    def limit(literal, limit):
+        return (literal[:limit - 3] + '...') if len(literal) > limit else literal
+
+    def gen_key_numeric(self, number):
+        partner_id = self.company_id.partner_id
+        tel = partner_id.phone if partner_id.phone else partner_id.mobile
+        if not tel:
+            raise ValidationError(_('Company does not have a phone defined'))
+
+        if not partner_id.vat:
+            raise ValidationError(_('Company does not have a VAT defined'))
+
+        phone = phonenumbers.parse(tel, 'CR')
+        country_code = phone.country_code or 506
+        now_utc = datetime.now(pytz.timezone('UTC'))
+        now_cr = now_utc.astimezone(pytz.timezone('America/Costa_Rica'))
+        dia_mes_anio = now_cr.strftime("%d%m%y")
+        cedula = self.env["ce.document"].NumeroCedula(self.company_id.partner_id)
+        security_code = str(random.randint(1, 99999999)).zfill(8)
+        situation = '1'  # situation == 'normal'
+
+        return "%s%s%s%s%s%s" % (country_code, dia_mes_anio, cedula, number, situation, security_code)

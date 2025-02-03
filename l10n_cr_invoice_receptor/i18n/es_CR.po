@@ -92,12 +92,18 @@ msgid "Request Trackids"
 msgstr "Consutar Trackids"
 
 #. module: l10n_cr_invoice_receptor
+#: model:ir.model.fields,field_description:l10n_cr_invoice_receptor.field_account_bank_statement_line__supplier_economic_activity_id
+#: model:ir.model.fields,field_description:l10n_cr_invoice_receptor.field_account_move__supplier_economic_activity_id
+#: model:ir.model.fields,field_description:l10n_cr_invoice_receptor.field_account_payment__supplier_economic_activity_id
+msgid "Supplier Economic Activity"
+msgstr "Actividad económica proveedor"
+
+#. module: l10n_cr_invoice_receptor
 #. odoo-python
 #: code:addons/l10n_cr_invoice_receptor/models/account_journal.py:0
 #, python-format
 msgid "The journal in which to upload the invoice is not specified."
-msgstr ""
-"No se encontró ningún diario. Debe crear un diario %is not fiscal."
+msgstr "No se encontró ningún diario. Debe crear un diario %is not fiscal."
 
 #. module: l10n_cr_invoice_receptor
 #. odoo-python

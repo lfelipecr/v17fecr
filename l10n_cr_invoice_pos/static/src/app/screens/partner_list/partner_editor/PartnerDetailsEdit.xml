@@ -2,70 +2,76 @@
 <templates id="template" xml:space="preserve">
     <t t-name="PartnerDetailsEdit" t-inherit="point_of_sale.PartnerDetailsEdit" t-inherit-mode="extension">
         <xpath expr="//input[hasclass('partner-name')]" position="before">
-            <div class='partner_hacienda_autocomplete'>
-                <button class="btn btn-primary fa fa-search" title="Autocompletar contacto dado el No. Ident."
-                        t-on-click="refreshData" t-att-disabled="!changes.vat || !changes.country_id"></button>
-            </div>
+            <t t-if="pos.is_cr_country()">
+                <div class='partner_hacienda_autocomplete'>
+                    <button class="btn btn-primary fa fa-search" title="Autocompletar contacto dado el No. Ident."
+                            t-on-click="refreshData" t-att-disabled="!changes.vat || !changes.country_id"></button>
+                </div>
+            </t>
         </xpath>
         <xpath expr="//section/div/div[hasclass('partner-details-box')]/div[hasclass('partner-detail')]/label[@for='vat']"
                position="replace">
-                <label class="form-label label" for="vat">No. Ident.</label>
-        </xpath>
-        <xpath expr="//section/div/div[hasclass('partner-details-box')]"
-               position="inside">
-            <div class='partner-detail col'>
-                <span class="label">Tipo Ident.</span>
-                <select class="detail form-select" name="identification_id"
-                        id="identification_id" t-model="changes.identification_id">
-                    <option value="">None</option>
-                    <t t-as="type_id" t-foreach="pos.identification_type" t-key="type_id.id">
-                        <option t-att-value="type_id.id">
-                            <t t-esc="type_id.name"/>
-                        </option>
-                    </t>
-                </select>
-            </div>
+                <t t-if="pos.is_cr_country()">
+                    <label class="form-label label" for="vat">No. Ident.</label>
+                </t>
+                <t t-else="">
+                    <label class="form-label label" for="vat">Tax ID</label>
+                </t>
         </xpath>
         <xpath expr="//section/div/div[hasclass('partner-details-box')]" position="inside">
-            <div class="partner-detail col">
-                <span class="label">Cantón</span>
-                <select class="detail form-select" name="canton_id" id="canton_id"
-                        t-model="changes.canton_id">
-                    <option t-if="!changes.canton_id" value="">None</option>
-                    <t t-as="county" t-foreach="pos.county" t-key="county.id">
-                        <option t-if="changes.state_id == county.state_id[0]"
-                                t-att-value="county.id">
-                            <t t-esc="county.name"/>
-                        </option>
-                    </t>
-                </select>
-            </div>
-            <div class="partner-detail col">
-                <span class="label">Distrito</span>
-                <select class="detail detail form-select" name="distrito_id" id="distrito_id"
-                        t-model="changes.distrito_id">
-                        <option t-if="!changes.distrito_id" value="">None</option>
-                        <t t-as="district" t-foreach="pos.district" t-key="district.id">
-                            <option t-if="changes.canton_id == district.county_id[0]"
-                                    t-att-value="district.id">
-                                <t t-esc="district.name"/>
+            <t t-if="pos.is_cr_country()">
+                <div class='partner-detail col'>
+                    <span class="label">Tipo Ident.</span>
+                    <select class="detail form-select" name="identification_id"
+                            id="identification_id" t-model="changes.identification_id">
+                        <option value="">None</option>
+                        <t t-as="type_id" t-foreach="pos.identification_type" t-key="type_id.id">
+                            <option t-att-value="type_id.id">
+                                <t t-esc="type_id.name"/>
                             </option>
                         </t>
                     </select>
                 </div>
-            <div class="partner-detail col">
-                <span class="label">Barrio</span>
-                <select class="detail detail form-select" name="neighborhood_id" id="neighborhood_id"
-                         t-model="changes.neighborhood_id">
-                        <option t-if="!changes.neighborhood_id" value="">None</option>
-                        <t t-as="neighborhood" t-foreach="pos.neighborhood" t-key="neighborhood.id">
-                            <option t-if="changes.distrito_id == neighborhood.district_id[0]"
-                                t-att-value="neighborhood.id">
-                            <t t-esc="neighborhood.name"/>
-                        </option>
-                    </t>
-                </select>
-            </div>
+                <div class="partner-detail col">
+                    <span class="label">Cantón</span>
+                    <select class="detail form-select" name="canton_id" id="canton_id"
+                            t-model="changes.canton_id">
+                        <option t-if="!changes.canton_id" value="">None</option>
+                        <t t-as="county" t-foreach="pos.county" t-key="county.id">
+                            <option t-if="changes.state_id == county.state_id[0]"
+                                    t-att-value="county.id">
+                                <t t-esc="county.name"/>
+                            </option>
+                        </t>
+                    </select>
+                </div>
+                <div class="partner-detail col">
+                    <span class="label">Distrito</span>
+                    <select class="detail detail form-select" name="distrito_id" id="distrito_id"
+                            t-model="changes.distrito_id">
+                            <option t-if="!changes.distrito_id" value="">None</option>
+                            <t t-as="district" t-foreach="pos.district" t-key="district.id">
+                                <option t-if="changes.canton_id == district.county_id[0]"
+                                        t-att-value="district.id">
+                                    <t t-esc="district.name"/>
+                                </option>
+                            </t>
+                        </select>
+                    </div>
+                <div class="partner-detail col">
+                    <span class="label">Barrio</span>
+                    <select class="detail detail form-select" name="neighborhood_id" id="neighborhood_id"
+                             t-model="changes.neighborhood_id">
+                            <option t-if="!changes.neighborhood_id" value="">None</option>
+                            <t t-as="neighborhood" t-foreach="pos.neighborhood" t-key="neighborhood.id">
+                                <option t-if="changes.distrito_id == neighborhood.district_id[0]"
+                                    t-att-value="neighborhood.id">
+                                <t t-esc="neighborhood.name"/>
+                            </option>
+                        </t>
+                    </select>
+                </div>
+            </t>
         </xpath>
     </t>
 </templates>

@@ -36,5 +36,12 @@
                 caracteres
             </field>
         </record>
+        <record id="Identificationtype_06" model="ce.identification.type">
+            <field name="code">06</field>
+            <field name="name">No Contribuyente</field>
+            <field name="notes">Disponible en los Datos del Emisor de la Factura Electrónica de Compra únicamente para el registro de las adquisiciones de bienes usados vendidos por un no contribuyente para los efectos
+contables que corresponda. Estará disponible únicamente cuando en el campo “Condición de la Venta” se haya seleccionado el código 13 “Ventas Bienes Usados No Contribuyentes
+            </field>
+        </record>
     </data>
 </odoo>

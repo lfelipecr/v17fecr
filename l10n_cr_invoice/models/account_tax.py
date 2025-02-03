@@ -25,17 +25,17 @@ class AccountTax(models.Model):
         """ Return the list of IVA taxes rates and codes  required by Hacienda. """
         return [
             ("01", _("01 - Tarifa 0% (Exento)")),
-            ("02", _("Tarifa reducida 1%")),
-            ("03", _("Tarifa reducida 2%")),
-            ("04", _("Tarifa reducida 4%")),
-            ("05", _("Transitorio 0%")),
-            ("06", _("Transitorio 4%")),
-            ("07", _("Transitorio 8%")),
-            ("08", _("Tarifa general 13%")),
-            ("99", _("Tarifa reducida 0.5%)")),
+            ("02", _("02 - Tarifa reducida 1%")),
+            ("03", _("03- Tarifa reducida 2%")),
+            ("04", _("04- Tarifa reducida 4%")),
+            ("05", _("05 - Transitorio 0%")),
+            ("06", _("06 - Transitorio 4%")),
+            ("07", _("07 - Transitorio 8%")),
+            ("08", _("08 - Tarifa general 13%")),
+            ("09", _("09 - Tarifa reducida 0.5%)")),
         ]
 
     code_cr = fields.Selection(string="Código de impuesto", selection="_get_l10n_cr_taxes_code")
-    code_pricelist = fields.Char(string="Código Tarifa IVA", size=2)  # TODO: Eliminar esto
-    name_pricelist = fields.Char(string="Nombre Tarifa IVA")  # TODO: Eliminar esto
-    iva_tax_rate = fields.Selection(string="VAT Tax Rate", selection="_get_l10n_cr_iva_tax_rate")
+    code_pricelist = fields.Char(string="Código Tarifa IVA", size=2)  # TODO: Eliminar esto en un futuro
+    name_pricelist = fields.Char(string="Nombre Tarifa IVA")  # TODO: Eliminar esto en un futuro
+    iva_tax_rate = fields.Selection(string="IVA Tax Rate", selection="_get_l10n_cr_iva_tax_rate")

@@ -6,9 +6,9 @@
         <field name="inherit_id" ref="point_of_sale.view_pos_pos_form"/>
         <field name="arch" type="xml">
             <field name="name" position="after">
-                <field name="clave_cr"/>
-                <field name="voucher_type_id"/>
-                <field name="number"/>
+                <field name="clave_cr" invisible="country_code != 'CR'"/>
+                <field name="voucher_type_id" invisible="country_code != 'CR'"/>
+                <field name="number" invisible="country_code != 'CR'"/>
             </field>
 <!--            <field name="date_order" position="after">-->
 <!--                <field name="date_issue"/>-->
@@ -16,12 +16,12 @@
             <field name="pricelist_id" position="after">
                 <field name="reference_code_id" readonly="1" invisible="1"/>
                 <field name="pos_order_id" invisible="not pos_order_id"/>
-                <field name="QR_code" widget="image" nolabel="1"/>
+                <field name="QR_code" widget="image" nolabel="1" invisible="country_code != 'CR'"/>
             </field>
             <xpath expr="//group[@name='order_fields']" position="inside">
-                <field name="document_id" readonly="1"/>
+                <field name="document_id" readonly="1" invisible="country_code != 'CR'"/>
                 <field name="reference_nc" readonly="1" invisible="not reference_nc"/>
-                <field name="ind_state"/>
+                <field name="ind_state" invisible="country_code != 'CR'"/>
             </xpath>
             <xpath expr="//header" position="inside">
                 <button name="action_recreate_document" type="object"
@@ -36,18 +36,18 @@
         <field name="inherit_id" ref="point_of_sale.view_pos_order_tree"/>
         <field name="arch" type="xml">
             <field name="pos_reference" position="after">
-                <field name="number"/>
+                <field name="number" optional="show"/>
                 <field name="voucher_type_id" optional="hidden"/>
             </field>
-            <field name="state" position="before">
-                <field name="ind_state" widget="badge"
+            <field name="state" position="after">
+                <field name="ind_state" widget="badge" optional="show"
                        decoration-success="ind_state == 'aceptado'"
                        decoration-danger="ind_state == 'rechazado'"
                        decoration-info="ind_state == 'procesando'"/>
             </field>
-            <field name="amount_total" position="before">
-                <field name="amount_tax" sum="Total tax" widget="monetary"/>
-            </field>
+<!--            <field name="amount_total" position="before">-->
+<!--                <field name="amount_tax" sum="Total tax" widget="monetary"/>-->
+<!--            </field>-->
         </field>
     </record>
     <record id="view_pos_order_filter_inherit" model="ir.ui.view">

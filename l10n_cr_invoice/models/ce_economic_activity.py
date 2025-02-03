@@ -11,6 +11,7 @@ class EconomicActivity(models.Model):
     code = fields.Char(required=True, help='Economic Activity Code')
     name = fields.Char('Activity', required=True, help='Economic Activity Name')
     sequence = fields.Integer()
+    active = fields.Boolean(default=True)
 
     @api.depends('code', 'name')
     def _compute_display_name(self):

@@ -2,7 +2,9 @@
 <templates id="template" xml:space="preserve">
     <t t-name="ProductInfoPopup" t-inherit="point_of_sale.ProductInfoPopup" t-inherit-mode="extension">
         <xpath expr="//div/main[hasclass('body')]/div/div" position="inside">
-            <span t-esc="props.product.cabys_code" t-if="props.product.cabys_code"/>
+            <t t-if="pos.is_cr_country()">
+                <span t-esc="props.product.cabys_code" t-if="props.product.cabys_code"/>
+            </t>
         </xpath>
     </t>
 </templates>

@@ -19,5 +19,5 @@ from . import ce_setting
 from . import ce_location
 from . import ce_terminal
 from . import uom
-from . import ce_version
 from . import ce_voucher_type
+from . import product_template

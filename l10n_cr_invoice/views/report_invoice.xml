@@ -13,11 +13,14 @@
         <xpath expr="///div[hasclass('page')]//div[@id='payment_term']//p[@name='payment_communication']" position="attributes">
             <attribute name="t-if">not is_l10n_cr_invoice</attribute>
         </xpath>
+        <xpath expr="//div[@class='row']" position="attributes">
+            <attribute name="t-if">not is_l10n_cr_invoice</attribute>
+        </xpath>
 
-        <xpath expr="//div[@class='row']" position="replace">
-            <div class="row">
+        <xpath expr="//div[@class='row']" position="before">
+            <div class="row" t-if="is_l10n_cr_invoice">
                 <!-- Show when l10n cr invoice -->
-                <div id="cr_informations" class="col-7 mt36 mb32 mr8" t-if="is_l10n_cr_invoice">
+                <div id="cr_informations" class="col-7 mt36 mb32 mr8">
 
                     <!-- Company info -->
                     <!-- Fiscal info -->
@@ -54,7 +57,6 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="col-5">
                     <div name="no_shipping">
                         <address>
@@ -102,7 +104,6 @@
                 </div>
             </div>
         </xpath>
-
         <xpath expr="//div[@id='informations']" position="inside">
             <div t-attf-class="#{'col-auto col-3 mw-100' if report_type != 'html' else 'col'} mb-2" name="payment_term"
                  t-if="is_l10n_cr_invoice">
@@ -126,9 +127,8 @@
             <div t-if="is_l10n_cr_invoice">
                 <div>
                     <img t-if="o.QR_code" t-att-src="image_data_uri(o.QR_code)" alt="Logo"
-                         style="max-height:2.5cm; max-width:100%;"/>
+                         width="150" height="150" class="media-object"/>
                 </div>
-
             </div>
         </xpath>
         <xpath expr="//div[@id='right-elements']/.." position="inside">

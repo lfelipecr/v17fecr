@@ -4,6 +4,7 @@ from odoo import models, fields, _
 from odoo.exceptions import UserError, RedirectWarning
 from odoo.addons.l10n_cr_invoice.models import MR
 from odoo.addons.l10n_cr_invoice.hacienda_api import HaciendaApi
+from odoo.addons.l10n_cr_invoice.hacienda_api import HACIENDA_RESOLUTION_URL
 import base64
 import tempfile
 import subprocess
@@ -18,6 +19,9 @@ MR_STATE_MAP = {
 
 class AccountMove(models.Model):
     _inherit = "account.move"
+
+    supplier_economic_activity_id = fields.Many2one('ce.economic.activity', string="Supplier Economic Activity",
+                                                    ondelete="restrict")
 
     # === BUSINESS METHODS ===#
     def _action_gen_xml_MR(self):
@@ -39,7 +43,7 @@ class AccountMove(models.Model):
         xml_file = xml_f.read()
         xml_encoded = bytes(xml_file)
         hacienda_api = HaciendaApi(ceconfig)
-        xml_signed = hacienda_api.generate_signature(xml_encoded, ceconfig.version_id.url)
+        xml_signed = hacienda_api.generate_signature(xml_encoded, HACIENDA_RESOLUTION_URL)
         _logger.info("##### MR FIRMADO: " + signed_filename)
         consecutivo = cedoc.get_NumeroConsecutivoReceptor()
         subprocess.call(['rm', '-f', signed_filename])
@@ -103,7 +107,6 @@ class AccountMove(models.Model):
         return mr_doc
 
     def _get_hacienda_status(self):
-        # ce_name = self.ce_name
         company_id = self.company_id
         ceconfig = company_id.setting_id or self.company_id.parent_id.setting_id
         hacienda_api = HaciendaApi(ceconfig)
@@ -178,7 +181,7 @@ class AccountMove(models.Model):
             raise UserError("Error")
 
     def create_PO(self):
-        PirchaseOrder = self.env['purchase.order']
+        PurchaseOrder = self.env['purchase.order']
         purchase_order_vals = {
             'priority': '0',
             'partner_id': self.partner_id.id,
@@ -191,7 +194,7 @@ class AccountMove(models.Model):
             'company_id': self.env.company.id,
             'picking_type_id': 1,
         }
-        order_id = PirchaseOrder.create(purchase_order_vals)
+        order_id = PurchaseOrder.create(purchase_order_vals)
 
         for r in self.invoice_line_ids:
             if not r.product_id:

@@ -25,7 +25,7 @@
                 </div>
             </xpath>
             <xpath expr="//div[@id='contacts_settings']" position="after">
-                <block title="Facturación Electrónica" name="fe_setting_container">
+                <block title="Facturación Electrónica (CR)" name="fe_setting_container">
                     <setting id="activity_setting" documentation="/applications/productivity/mail_plugins.html" help="Integrate with mail client plugins">
                         <span class="o_form_label">
                             Actividades Económicas

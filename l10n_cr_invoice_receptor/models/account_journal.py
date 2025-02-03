@@ -4,9 +4,12 @@ from odoo import models, fields, api, _
 from odoo.addons.l10n_cr_invoice.models import FE
 from odoo.addons.l10n_cr_invoice.models import NC
 from odoo.addons.l10n_cr_invoice.models import ND
-from odoo.addons.l10n_cr_invoice.hacienda_api import HaciendaApi
+from odoo.addons.l10n_cr_invoice.hacienda_api import get_economic_activities
 from odoo.exceptions import UserError, ValidationError
 from datetime import datetime, timedelta
+
+from dateutil.relativedelta import relativedelta
+
 from lxml import etree
 from odoo import SUPERUSER_ID
 import xml.etree.ElementTree as ET
@@ -66,6 +69,9 @@ class AccountJournal(models.Model):
         w_dirname_cert = '/data/xsd/'
         w_path_dir_cert = PARENT_ROOT + w_dirname_cert
 
+        ce_version = self.env['ir.config_parameter'].sudo().get_param(
+            'l10n_cr_invoice_receptor.xml_version')
+
         # As we are coming from the journal, we assume that each attachments
         # will create an invoice with a tentative to enhance with EDI / OCR..
         all_invoices = self.env['account.move']
@@ -76,9 +82,10 @@ class AccountJournal(models.Model):
             try:
                 root = ET.fromstring(attachment.raw)
                 tipo_xml = root.tag.split('}')[-1]
-                if not root.tag.split('}')[0].find('/v4.3/') >= 0:
+                # if not root.tag.split('}')[0].find('/v4.3/') >= 0:
+                if not root.tag.split('}')[0].find(f'/v{ce_version}/') >= 0:
                     # doc_version = 4.3
-                    raise ValidationError(f"Version {root.tag.split('}')[0].find('/v4.3/')} no soportada")
+                    raise ValidationError(f"Version no soportada")
             except Exception as e:
                 raise ValidationError(e)
 
@@ -279,6 +286,7 @@ class AccountJournal(models.Model):
                 'detailed_type': 'product',
                 'cabys_code': codigo_cabys,
                 'company_id': company_id.id,
+                'sale_ok': False,
             }
             if journal_type == "sale":
                 vals['list_price'] = price_unit
@@ -337,6 +345,12 @@ class AccountJournal(models.Model):
 
         return products
 
+    def get_invoice_line_account(self, type, product, fpos, company):
+        accounts = product.product_tmpl_id.get_product_accounts(fpos)
+        if type in ('out_invoice', 'out_refund'):
+            return accounts['income']
+        return accounts['expense']
+
     def create_invoice(self, docu, partner_id, tipo, voucher_type_txt):
         invoice_vals = self._prepare_invoice_model(docu, partner_id, tipo, voucher_type_txt)
         invoice_vals['journal_id'] = self.id
@@ -366,7 +380,7 @@ class AccountJournal(models.Model):
         if tipo == 'nc':
             invoice_type = 'in_refund'
 
-        payment_term_id = docu.get_PlazoCredito()
+        plazo_credito = docu.get_PlazoCredito()
         medios_pago = docu.get_MedioPago()
         medio_pago = ''
         if '01' in medios_pago:
@@ -389,10 +403,8 @@ class AccountJournal(models.Model):
         if not voucher_type_code:
             raise ValidationError(_("Voucher Type not found: " + voucher_type_code))
 
-        fecha_emision = docu.get_FechaEmision()
+        issue_date = docu.get_FechaEmision()
         condicion_venta = docu.get_CondicionVenta()
-        payment_term_id_id = self.env['account.payment.term'].search([('payment_type_id.code', '=', condicion_venta)],
-                                                                     limit=1)
 
         journal_pay_ids = []
         for mp in medios_pago:
@@ -404,8 +416,7 @@ class AccountJournal(models.Model):
         economic_activity_id = EconomicActivity.search([('code', '=', docu.get_CodigoActividad())], limit=1)
 
         if not economic_activity_id:
-            hacienda_api = HaciendaApi(company_id.setting_id)
-            response, vals = hacienda_api.get_economic_activities(partner_id.vat)
+            response, vals = get_economic_activities(partner_id.vat)
             if response.status_code in (200, 202) and len(response._content) > 0:
                 content = json.loads(str(response._content, 'utf-8'))
                 if content.get('actividades'):
@@ -436,15 +447,28 @@ class AccountJournal(models.Model):
             'ref': docu.get_NumeroConsecutivo() if invoice_type in ('in_invoice', 'in_refund') else False,
             'l10n_cr_document_number': docu.get_Clave(),
             'partner_id': partner_id.id,
-            'invoice_date': fields.Date.to_string(fecha_emision),
+            'invoice_date': fields.Date.to_string(issue_date),
             'company_id': company_id.id,
-            'narration': 'Plazo de credito %s dias. Medio de pago: %s ' % (payment_term_id, medio_pago),
-            'invoice_payment_term_id': payment_term_id_id.id,
+            'narration': 'Plazo de credito %s dias. Medio de pago: %s ' % (plazo_credito, medio_pago),
             'xml_amount_tax': float(docu.get_ResumenFactura().get_TotalImpuesto()),
             'xml_amount_total': float(docu.get_ResumenFactura().get_TotalComprobante()),
-            'economic_activity_id': economic_activity_id.id,
+            'supplier_economic_activity_id': economic_activity_id.id,
             'voucher_type_id': voucher_type_id.id,
         }
+
+        if condicion_venta == "02":
+            try:
+                credit_term = int(plazo_credito or 0)
+            except ValueError as e:
+                credit_term = 0
+
+            # invoice_date_due = issue_date + relativedelta(days=int(plazo_credito or 0))
+            invoice_date_due = issue_date + relativedelta(days=credit_term)
+            invoice_vals.update({"invoice_date_due": invoice_date_due})
+        else:
+            payment_term_id = self.env['account.payment.term'].search([('payment_type_id.code', '=', condicion_venta)],
+                                                                      limit=1)
+            invoice_vals.update({"invoice_payment_term_id": payment_term_id.id})
 
         if journal_pay_ids:
             invoice_vals['journal_pay_ids'] = [(6, 0, journal_pay_ids)]
@@ -455,9 +479,10 @@ class AccountJournal(models.Model):
 
         invoice_lines = []
         fiscal_position = False
-        detalle_servicio = docu.get_DetalleServicio()
+        service_details = docu.get_DetalleServicio()
+        other_charges = docu.get_OtrosCargos()
 
-        for l in detalle_servicio.get_LineaDetalle():
+        for l in service_details.get_LineaDetalle():
             product_name = l.get_Detalle()
             default_product_from_xml = self.env['ir.config_parameter'].sudo().get_param(
                 'l10n_cr_invoice_receptor.create_product_from_xml')
@@ -487,10 +512,10 @@ class AccountJournal(models.Model):
                         for tax_map in fpos.tax_ids:
                             if tax_map.tax_dest_id:
                                 codigo_cr = tax_map.tax_dest_id.code_cr
-                                tarifa_cr = tax_map.tax_dest_id.code_pricelist
+                                tarifa_cr = tax_map.tax_dest_id.iva_tax_rate
 
                     search_params = [('code_cr', '=', codigo_cr),
-                                     ('code_pricelist', '=', tarifa_cr),
+                                     ('iva_tax_rate', '=', tarifa_cr),
                                      ('type_tax_use', '=', 'sale' if move_type == 'out_invoice' else 'purchase'),
                                      ('company_id', '=', company_id.id),
                                      ]
@@ -523,7 +548,7 @@ class AccountJournal(models.Model):
             else:
                 # Se establece exento si no llega un impuesto.
                 search_params = [('code_cr', '=', '01'),
-                                 ('code_pricelist', '=', '01'),
+                                 ('iva_tax_rate', '=', '01'),
                                  ('active', '=', True),
                                  ('type_tax_use', '=', 'sale' if move_type == 'out_invoice' else 'purchase'),
                                  ('company_id', '=', company_id.id)
@@ -536,12 +561,16 @@ class AccountJournal(models.Model):
                 'price_unit': l.get_PrecioUnitario(),
                 'quantity': l.get_Cantidad(),
                 'tax_ids': [(6, 0, line_taxes)],
+                'account_id': self.default_account_id.id,
             }
 
             if default_product_from_xml:
                 product_id = self.create_get_product(l, partner_id, company_id, company_id.currency_id)
+                product_account = self.get_invoice_line_account(invoice_type, product_id, fpos, company_id)
                 inv_line_values.update({"product_id": product_id.id,
                                         "product_uom_id": product_id.uom_id.id,
+                                        'account_id': product_account.id if product_account else None,
+                                        # TODO change product_id.property_account_expense_id.id ,
                                         })
 
             total_amount_discount = 0
@@ -559,6 +588,14 @@ class AccountJournal(models.Model):
                 if discount_percent > 0:
                     inv_line_values['discount'] = discount_percent
 
+            invoice_lines.append([0, False, inv_line_values])
+
+        for charge in other_charges:
+            inv_line_values = {
+                'name': charge.get_Detalle(),
+                'price_unit': float(charge.get_MontoCargo()),
+                'quantity': 1,
+            }
             invoice_lines.append([0, False, inv_line_values])
 
         # FiscalPosition
@@ -580,27 +617,9 @@ class AccountJournal(models.Model):
         if not currency_id.active:
             currency_id.active = True
 
-        Rate = self.env["res.currency.rate"]
         invoice_vals["currency_id"] = currency_id.id
         if currency_id and currency_id.active:
-            rate_id = Rate.search(
-                [
-                    ("name", "=", invoice_vals["invoice_date"] or fields.Date.context_today(self)),
-                    ("currency_id", "=", currency_id.id),
-                    ("company_id", "=", invoice_vals["company_id"]),
-                ]
-            )
-            if rate_id:
-                rate_id.write({"inverse_company_rate": currency_rate})
-            else:
-                Rate.create(
-                    {
-                        "name": invoice_vals["invoice_date"] or fields.Date.context_today(self),
-                        "currency_id": currency_id.id,
-                        "inverse_company_rate": currency_rate,
-                        "company_id": invoice_vals["company_id"],
-                    }
-                )
+            invoice_vals["currency_rate"] = currency_rate
 
         return currency_id
 
@@ -609,19 +628,15 @@ class AccountJournal(models.Model):
         result = {}
         try:
             xml_doc = etree.parse(xml_file)
-            xmlschema_doc = etree.parse(xsd_file)
-            xmlschema = etree.XMLSchema(xmlschema_doc)
+            xmlschema = etree.XMLSchema(etree.parse(xsd_file))
             is_valid = xmlschema.validate(xml_doc)
 
             validation_errors = []
-
             if not is_valid:
-
                 for error in xmlschema.error_log:
                     if "Missing child element(s)" not in error.message:
-                        validation_errors.append(error.message)
+                        validation_errors.append(f"Error: {error.message} (línea {error.line})")
 
-            # Si hay errores de validación, lanzar una excepción
             if validation_errors:
                 raise etree.DocumentInvalid(", ".join(validation_errors))
 
@@ -634,6 +649,10 @@ class AccountJournal(models.Model):
 
         except etree.DocumentInvalid as e:
             result["message"] = f"Error de validación: {str(e)}"
+            result["valid"] = False
+
+        except Exception as e:
+            result["message"] = f"Error inesperado: {str(e)}"
             result["valid"] = False
 
         return result

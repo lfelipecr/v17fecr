@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<xs:schema xmlns="https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.3/facturaElectronica" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:vc="http://www.w3.org/2007/XMLSchema-versioning" xmlns:ds="http://www.w3.org/2000/09/xmldsig#" targetNamespace="https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.3/facturaElectronica" elementFormDefault="qualified" attributeFormDefault="unqualified" version="4.3" vc:minVersion="1.1">
+<xs:schema xmlns="https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.3/notaDebitoElectronica" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:vc="http://www.w3.org/2007/XMLSchema-versioning" xmlns:ds="http://www.w3.org/2000/09/xmldsig#" targetNamespace="https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.3/notaDebitoElectronica" elementFormDefault="qualified" attributeFormDefault="unqualified" version="4.3" vc:minVersion="1.1">
 	<xs:import namespace="http://www.w3.org/2000/09/xmldsig#" schemaLocation="http://www.w3.org/TR/2008/REC-xmldsig-core-20080610/xmldsig-core-schema.xsd"/>
-	<xs:element name="FacturaElectronica">
+	<xs:element name="NotaDebitoElectronica">
 		<xs:annotation>
-			<xs:documentation>Elemento Raiz de la Facturacion Electrónica</xs:documentation>
+			<xs:documentation>Elemento Raiz de la Nota de Débito</xs:documentation>
 		</xs:annotation>
 		<xs:complexType>
 			<xs:sequence>
@@ -34,7 +34,7 @@
 						<xs:documentation>Emisor del documento</xs:documentation>
 					</xs:annotation>
 				</xs:element>
-				<xs:element name="Receptor" type="ReceptorType">
+				<xs:element name="Receptor" type="ReceptorType" minOccurs="0">
 					<xs:annotation>
 						<xs:documentation>Receptor del documento</xs:documentation>
 					</xs:annotation>
@@ -164,6 +164,14 @@
 												<xs:documentation>Número de línea del detalle</xs:documentation>
 											</xs:annotation>
 										</xs:element>
+										<xs:element name="PartidaArancelaria" minOccurs="0">
+											<xs:simpleType>
+												<xs:restriction base="xs:string">
+													<xs:maxLength value="12"/>
+													<xs:minLength value="12"/>
+												</xs:restriction>
+											</xs:simpleType>
+										</xs:element>
 										<xs:element name="Codigo" minOccurs="0">
 											<xs:annotation>
 												<xs:documentation>Código de Producto/servicio </xs:documentation>
@@ -201,13 +209,33 @@
 												</xs:restriction>
 											</xs:simpleType>
 										</xs:element>
-										<xs:element name="Detalle">
+										<xs:element name="Detalle" minOccurs="0">
 											<xs:annotation>
 												<xs:documentation>Detalle de la mercancia transferida o servicio prestado</xs:documentation>
 											</xs:annotation>
 											<xs:simpleType>
 												<xs:restriction base="xs:string">
 													<xs:maxLength value="200"/>
+												</xs:restriction>
+											</xs:simpleType>
+										</xs:element>
+										<xs:element name="RegistroMedicamento" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>Se refiere al respectivo número de registro del Ministerio de Salud</xs:documentation>
+											</xs:annotation>
+											<xs:simpleType>
+												<xs:restriction base="xs:string">
+													<xs:maxLength value="100"/>
+												</xs:restriction>
+											</xs:simpleType>
+										</xs:element>
+										<xs:element name="FormaFarmaceutica" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>Código de la presentación del medicamento.</xs:documentation>
+											</xs:annotation>
+											<xs:simpleType>
+												<xs:restriction base="xs:string">
+													<xs:maxLength value="3"/>
 												</xs:restriction>
 											</xs:simpleType>
 										</xs:element>
@@ -245,9 +273,8 @@
 										<xs:element name="MontoTotalLinea" type="DecimalDineroType">
 											<xs:annotation>
 												<xs:documentation>Existe dos maneras de obtener el resultado del campo:
--	Cuando no existe exoneración, se obtiene de la sumatoria de los campos “subtotal”, “monto del impuesto” .
--	Cuando posee una exoneración, se obtiene de la sumatoria de los campos “Subtotal”, “Impuesto Neto”.
-</xs:documentation>
+-	Cuando no existe exoneración, se obtiene de la sumatoria de los campos “subtotal”, “monto del impuesto”
+-	Cuando posee una exoneración, se obtiene de la sumatoria de los campos “Subtotal”, “Impuesto Neto” </xs:documentation>
 											</xs:annotation>
 										</xs:element>
 									</xs:sequence>
@@ -570,7 +597,7 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
-			<xs:element name="Identificacion" type="IdentificacionType"/>
+			<xs:element name="Identificacion" type="IdentificacionType" minOccurs="0"/>
 			<xs:element name="IdentificacionExtranjero" minOccurs="0">
 				<xs:annotation>
 					<xs:documentation>Este campo será de condición obligatoria, cuando el cliente lo requiera</xs:documentation>
@@ -842,7 +869,7 @@
 						</xs:enumeration>
 						<xs:enumeration value="03">
 							<xs:annotation>
-								<xs:documentation>Impuesto unico a los combustivos</xs:documentation>
+								<xs:documentation>Impuesto ünico a los combustivos</xs:documentation>
 							</xs:annotation>
 						</xs:enumeration>
 						<xs:enumeration value="04">
@@ -929,6 +956,11 @@
 					<xs:documentation>Monto del impuesto</xs:documentation>
 				</xs:annotation>
 			</xs:element>
+			<xs:element name="MontoExportacion" type="DecimalDineroType" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Monto de impuesto de exportación.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
 			<xs:element name="Exoneracion" type="ExoneracionType" minOccurs="0"/>
 		</xs:sequence>
 	</xs:complexType>
@@ -968,7 +1000,7 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
-			<xs:element name="Codigo" minOccurs="0">
+			<xs:element name="Codigo">
 				<xs:annotation>
 					<xs:documentation>Código del producto o servicio</xs:documentation>
 				</xs:annotation>
