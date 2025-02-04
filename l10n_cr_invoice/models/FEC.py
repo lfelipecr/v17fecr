@@ -371,22 +371,19 @@ class FacturaElectronicaCompra(GeneratedsSuper):
             obj_.original_tagname_ = 'Otros'
 
 
-# end class FacturaElectronicaCompra
-
 
 class EmisorType(GeneratedsSuper):
     subclass = None
     superclass = None
 
     def __init__(self, Nombre, Identificacion, CorreoElectronico, Ubicacion=None, NombreComercial=None,
-                 Telefono=None, Fax=None):
+                 Telefono=None):
         self.original_tagname_ = None
         self.Nombre = Nombre
         self.Identificacion = Identificacion
         self.NombreComercial = NombreComercial
         self.Ubicacion = Ubicacion
         self.Telefono = Telefono
-        self.Fax = Fax
         self.CorreoElectronico = CorreoElectronico
 
     def factory(*args_, **kwargs_):
@@ -432,12 +429,6 @@ class EmisorType(GeneratedsSuper):
     def set_Telefono(self, Telefono):
         self.Telefono = Telefono
 
-    def get_Fax(self):
-        return self.Fax
-
-    def set_Fax(self, Fax):
-        self.Fax = Fax
-
     def get_CorreoElectronico(self):
         return self.CorreoElectronico
 
@@ -451,7 +442,6 @@ class EmisorType(GeneratedsSuper):
                 self.NombreComercial is not None or
                 self.Ubicacion is not None or
                 self.Telefono is not None or
-                self.Fax is not None or
                 self.CorreoElectronico is not None
         ):
             return True
@@ -503,8 +493,6 @@ class EmisorType(GeneratedsSuper):
             self.Ubicacion.export(outfile, level, namespace_, name_='Ubicacion', pretty_print=pretty_print)
         if self.Telefono is not None:
             self.Telefono.export(outfile, level, namespace_, name_='Telefono', pretty_print=pretty_print)
-        if self.Fax is not None:
-            self.Fax.export(outfile, level, namespace_, name_='Fax', pretty_print=pretty_print)
         if self.CorreoElectronico is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<CorreoElectronico>%s</CorreoElectronico>%s' % (
@@ -543,16 +531,9 @@ class EmisorType(GeneratedsSuper):
             obj_.build(child_)
             self.Telefono = obj_
             obj_.original_tagname_ = 'Telefono'
-        elif nodeName_ == 'Fax':
-            obj_ = TelefonoType.factory()
-            obj_.build(child_)
-            self.Fax = obj_
-            obj_.original_tagname_ = 'Fax'
         elif nodeName_ == 'CorreoElectronico':
             self.CorreoElectronico = child_.text
 
-
-# end class EmisorType
 
 
 class ReceptorType(GeneratedsSuper):
@@ -560,7 +541,7 @@ class ReceptorType(GeneratedsSuper):
     superclass = None
 
     def __init__(self, Nombre=None, Identificacion=None, IdentificacionExtranjero=None, NombreComercial=None,
-                 Ubicacion=None, OtrasSenasExtranjero=None, Telefono=None, Fax=None, CorreoElectronico=None):
+                 Ubicacion=None, OtrasSenasExtranjero=None, Telefono=None, CorreoElectronico=None):
         self.original_tagname_ = None
         self.Nombre = Nombre
         self.Identificacion = Identificacion
@@ -569,7 +550,6 @@ class ReceptorType(GeneratedsSuper):
         self.Ubicacion = Ubicacion
         self.OtrasSenasExtranjero = OtrasSenasExtranjero
         self.Telefono = Telefono
-        self.Fax = Fax
         self.CorreoElectronico = CorreoElectronico
 
     def factory(*args_, **kwargs_):
@@ -627,12 +607,6 @@ class ReceptorType(GeneratedsSuper):
     def set_Telefono(self, Telefono):
         self.Telefono = Telefono
 
-    def get_Fax(self):
-        return self.Fax
-
-    def set_Fax(self, Fax):
-        self.Fax = Fax
-
     def get_CorreoElectronico(self):
         return self.CorreoElectronico
 
@@ -648,7 +622,6 @@ class ReceptorType(GeneratedsSuper):
                 self.Ubicacion is not None or
                 self.OtrasSenasExtranjero is not None or
                 self.Telefono is not None or
-                self.Fax is not None or
                 self.CorreoElectronico is not None
         ):
             return True
@@ -711,8 +684,6 @@ class ReceptorType(GeneratedsSuper):
                                                                                         eol_)).encode()))
         if self.Telefono is not None:
             self.Telefono.export(outfile, level, namespace_, name_='Telefono', pretty_print=pretty_print)
-        if self.Fax is not None:
-            self.Fax.export(outfile, level, namespace_, name_='Fax', pretty_print=pretty_print)
         if self.CorreoElectronico is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<CorreoElectronico>%s</CorreoElectronico>%s' % (
@@ -755,16 +726,9 @@ class ReceptorType(GeneratedsSuper):
             obj_.build(child_)
             self.Telefono = obj_
             obj_.original_tagname_ = 'Telefono'
-        elif nodeName_ == 'Fax':
-            obj_ = TelefonoType.factory()
-            obj_.build(child_)
-            self.Fax = obj_
-            obj_.original_tagname_ = 'Fax'
         elif nodeName_ == 'CorreoElectronico':
             self.CorreoElectronico = child_.text
 
-
-# end class ReceptorType
 
 
 class IdentificacionType(GeneratedsSuper):
@@ -868,8 +832,6 @@ class IdentificacionType(GeneratedsSuper):
         elif nodeName_ == 'Numero':
             self.Numero = child_.text
 
-
-# end class IdentificacionType
 
 
 class UbicacionType(GeneratedsSuper):
@@ -1016,8 +978,6 @@ class UbicacionType(GeneratedsSuper):
             self.OtrasSenas = child_.text
 
 
-# end class UbicacionType
-
 
 class TelefonoType(GeneratedsSuper):
     subclass = None
@@ -1119,8 +1079,6 @@ class TelefonoType(GeneratedsSuper):
         elif nodeName_ == 'NumTelefono':
             self.NumTelefono = child_.text
 
-
-# end class TelefonoType
 
 
 class ExoneracionType(GeneratedsSuper):
@@ -1290,8 +1248,6 @@ class ExoneracionType(GeneratedsSuper):
             self.MontoExoneracion = child_.text
 
 
-# end class ExoneracionType
-
 
 class ImpuestoType(GeneratedsSuper):
     subclass = None
@@ -1452,8 +1408,6 @@ class ImpuestoType(GeneratedsSuper):
             obj_.original_tagname_ = 'Exoneracion'
 
 
-# end class ImpuestoType
-
 
 class CodigoType(GeneratedsSuper):
     subclass = None
@@ -1554,8 +1508,6 @@ class CodigoType(GeneratedsSuper):
         elif nodeName_ == 'Codigo':
             self.Codigo = child_.text
 
-
-# end class CodigoType
 
 
 class DescuentoType(GeneratedsSuper):
@@ -1659,8 +1611,6 @@ class DescuentoType(GeneratedsSuper):
         elif nodeName_ == 'NaturalezaDescuento':
             self.NaturalezaDescuento = child_.text
 
-
-# end class DescuentoType
 
 
 class OtrosCargosType(GeneratedsSuper):
@@ -1794,8 +1744,6 @@ class OtrosCargosType(GeneratedsSuper):
             self.MontoCargo = child_.text
 
 
-# end class OtrosCargosType
-
 
 class CodigoMonedaType(GeneratedsSuper):
     subclass = None
@@ -1899,8 +1847,6 @@ class CodigoMonedaType(GeneratedsSuper):
             self.TipoCambio = child_.text
 
 
-# end class CodigoMonedaType
-
 
 class DetalleServicioType(GeneratedsSuper):
     subclass = None
@@ -2002,8 +1948,6 @@ class DetalleServicioType(GeneratedsSuper):
             self.LineaDetalle.append(obj_)
             obj_.original_tagname_ = 'LineaDetalle'
 
-
-# end class DetalleServicioType
 
 
 class LineaDetalleType(GeneratedsSuper):
@@ -2360,8 +2304,6 @@ class LineaDetalleType(GeneratedsSuper):
             self.MontoTotalLinea = child_.text
 
 
-# end class LineaDetalleType
-
 
 class ResumenFacturaType(GeneratedsSuper):
     subclass = None
@@ -2668,8 +2610,6 @@ class ResumenFacturaType(GeneratedsSuper):
             self.TotalComprobante = child_.text
 
 
-# end class ResumenFacturaType
-
 
 class InformacionReferenciaType(GeneratedsSuper):
     subclass = None
@@ -2821,8 +2761,6 @@ class InformacionReferenciaType(GeneratedsSuper):
             self.Razon = child_.text
 
 
-# end class InformacionReferenciaType
-
 
 class OtrosType(GeneratedsSuper):
     subclass = None
@@ -2950,8 +2888,6 @@ class OtrosType(GeneratedsSuper):
             obj_.original_tagname_ = 'OtroContenido'
 
 
-# end class OtrosType
-
 
 class OtroTextoType(GeneratedsSuper):
     """Código opcional para facilitar la identificación del elemento."""
@@ -3046,8 +2982,6 @@ class OtroTextoType(GeneratedsSuper):
     def buildChildren(self, child_, node, nodeName_, fromsubclass_=False):
         pass
 
-
-# end class OtroTextoType
 
 
 class OtroContenidoType(GeneratedsSuper):
@@ -3149,8 +3083,6 @@ class OtroContenidoType(GeneratedsSuper):
         if obj_ is not None:
             self.set_anytypeobjs_(obj_)
 
-
-# end class OtroContenidoType
 
 
 def parseString(inString, silence=False):

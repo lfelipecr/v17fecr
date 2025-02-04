@@ -19,7 +19,7 @@
                             style="padding: 0; vertical-align: baseline;">Enviar a Hacienda ahora</button>.
                 </div>
                 <div class="alert alert-info mb-0" role="alert"
-                     invisible="ind_state != 'procesando' or state != 'posted'">
+                     invisible="ind_state not in ['recibido', 'procesando'] or state != 'posted'">
                     El comprobante aun no ha sido validado <button class="btn btn-link p-0" type="object"
                                                                    name="action_request_state_to_hacienda"
                                                                    style="padding: 0; vertical-align: baseline;">

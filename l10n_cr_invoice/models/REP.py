@@ -398,8 +398,6 @@ class ReciboElectronicoPago(GeneratedsSuper):
         #     obj_.original_tagname_ = 'Otros'
 
 
-# end class FacturaElectronica
-
 
 class EmisorType(GeneratedsSuper):
     subclass = None
@@ -568,8 +566,6 @@ class EmisorType(GeneratedsSuper):
             CorreoElectronico_ = self.gds_validate_string(CorreoElectronico_, node, 'CorreoElectronico')
             self.CorreoElectronico = CorreoElectronico_
 
-
-# end class EmisorType
 
 
 class ReceptorType(GeneratedsSuper):
@@ -776,8 +772,6 @@ class ReceptorType(GeneratedsSuper):
             self.CorreoElectronico = child_.text
 
 
-# end class ReceptorType
-
 
 class IdentificacionType(GeneratedsSuper):
     subclass = None
@@ -884,8 +878,6 @@ class IdentificacionType(GeneratedsSuper):
             Numero_ = self.gds_validate_string(Numero_, node, 'Numero')
             self.Numero = Numero_
 
-
-# end class IdentificacionType
 
 
 class UbicacionType(GeneratedsSuper):
@@ -1039,8 +1031,6 @@ class UbicacionType(GeneratedsSuper):
             self.OtrasSenas = OtrasSenas_
 
 
-# end class UbicacionType
-
 
 class TelefonoType(GeneratedsSuper):
     subclass = None
@@ -1142,8 +1132,6 @@ class TelefonoType(GeneratedsSuper):
         elif nodeName_ == 'NumTelefono':
             self.NumTelefono = child_.text
 
-
-# end class TelefonoType
 
 
 class ExoneracionType(GeneratedsSuper):
@@ -1313,8 +1301,6 @@ class ExoneracionType(GeneratedsSuper):
             self.MontoExoneracion = child_.text
 
 
-# end class ExoneracionType
-
 
 class ImpuestoType(GeneratedsSuper):
     subclass = None
@@ -1475,8 +1461,6 @@ class ImpuestoType(GeneratedsSuper):
             obj_.original_tagname_ = 'Exoneracion'
 
 
-# end class ImpuestoType
-
 
 class CodigoType(GeneratedsSuper):
     subclass = None
@@ -1577,8 +1561,6 @@ class CodigoType(GeneratedsSuper):
         elif nodeName_ == 'Codigo':
             self.Codigo = child_.text
 
-
-# end class CodigoType
 
 
 class DescuentoType(GeneratedsSuper):
@@ -1682,8 +1664,6 @@ class DescuentoType(GeneratedsSuper):
         elif nodeName_ == 'NaturalezaDescuento':
             self.NaturalezaDescuento = child_.text
 
-
-# end class DescuentoType
 
 
 class OtrosCargosType(GeneratedsSuper):
@@ -1844,8 +1824,6 @@ class OtrosCargosType(GeneratedsSuper):
             self.MontoCargo = child_.text
 
 
-# end class OtrosCargosType
-
 
 class CodigoMonedaType(GeneratedsSuper):
     subclass = None
@@ -1949,8 +1927,6 @@ class CodigoMonedaType(GeneratedsSuper):
             self.TipoCambio = child_.text
 
 
-# end class CodigoTipoMonedaType
-
 
 class DetalleServicioType(GeneratedsSuper):
     subclass = None
@@ -2052,8 +2028,6 @@ class DetalleServicioType(GeneratedsSuper):
             self.LineaDetalle.append(obj_)
             obj_.original_tagname_ = 'LineaDetalle'
 
-
-# end class DetalleServicioType
 
 
 class LineaDetalleType(GeneratedsSuper):
@@ -2410,8 +2384,6 @@ class LineaDetalleType(GeneratedsSuper):
             self.MontoTotalLinea = child_.text
 
 
-# end class LineaDetalleType
-
 
 class ResumenFacturaType(GeneratedsSuper):
     subclass = None
@@ -2732,8 +2704,6 @@ class ResumenFacturaType(GeneratedsSuper):
             self.TotalComprobante = child_.text
 
 
-# end class ResumenFacturaType
-
 
 class InformacionReferenciaType(GeneratedsSuper):
     subclass = None
@@ -2884,8 +2854,6 @@ class InformacionReferenciaType(GeneratedsSuper):
         elif nodeName_ == 'Razon':
             self.Razon = child_.text
 
-# end class InformacionReferenciaType
-
 
 class OtrosType(GeneratedsSuper):
     subclass = None
@@ -2977,8 +2945,6 @@ class OtrosType(GeneratedsSuper):
             OtroContenido_.export(outfile, level, namespace_, name_='OtroContenido', pretty_print=pretty_print)
 
 
-# end class OtrosType
-
 
 class OtroTextoType(GeneratedsSuper):
     """Código opcional para facilitar la identificación del elemento."""
@@ -3042,8 +3008,6 @@ class OtroTextoType(GeneratedsSuper):
                        pretty_print=True):
         pass
 
-
-# end class OtroTextoType
 
 
 class OtroContenidoType(GeneratedsSuper):

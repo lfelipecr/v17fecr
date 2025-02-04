@@ -263,13 +263,17 @@ class Document(models.Model):
             classdoc = NC
             emisor = self.gen_emisor(classdoc)
             cedoc = NC.NotaCreditoElectronica(Clave=self.name,
-                                              CodigoActividad=activity_code_sender,
+                                              ProveedorSistemas=provider_system,
+                                              CodigoActividadEmisor=activity_code_sender,
                                               NumeroConsecutivo=self.number,
                                               FechaEmision=now,
                                               Emisor=emisor,
                                               CondicionVenta=get_condition_sale(),
-                                              MedioPago=get_payment_way(),
+                                              # MedioPago=get_payment_way(),
                                               )
+            if get_condition_sale() in ("02", "08", "10"):
+                cedoc.set_MedioPago(get_payment_way())
+
             receptor = self.gen_receptor(classdoc)
             cedoc.set_Receptor(receptor)
             other_charges = self._gen_other_charges(classdoc)
@@ -595,8 +599,12 @@ class Document(models.Model):
                     ubicacion = classdoc.UbicacionType(Provincia=self.char_or_int(partner_id.state_id.code),
                                                        Canton=self.char_or_int(partner_id.canton_id.code),
                                                        Distrito=self.char_or_int(partner_id.distrito_id.code))
-                    if partner_id.neighborhood_id.code:
-                        ubicacion.set_Barrio(self.char_or_int(partner_id.neighborhood_id.code))
+                    # if partner_id.neighborhood_id.code:
+                    #     ubicacion.set_Barrio(self.char_or_int(partner_id.neighborhood_id.code))
+
+                    if partner_id.neighborhood_id.name:
+                        ubicacion.set_Barrio(self.limit(partner_id.neighborhood_id.name, 50))
+
                     ubicacion.set_OtrasSenas(self.limit(partner_id.street or "NA", 250))
                     receptor.set_Ubicacion(ubicacion)
             else:

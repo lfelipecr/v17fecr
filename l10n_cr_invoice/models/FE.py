@@ -55,8 +55,8 @@ class FacturaElectronica(GeneratedsSuper):
         self.original_tagname_ = None
         self.Clave = Clave
         self.ProveedorSistemas = ProveedorSistemas
-        self.CodigoActividadReceptor = CodigoActividadReceptor
         self.CodigoActividadEmisor = CodigoActividadEmisor
+        self.CodigoActividadReceptor = CodigoActividadReceptor
         self.NumeroConsecutivo = NumeroConsecutivo
         if isinstance(FechaEmision, BaseStrType_):
             initvalue_ = datetime_.datetime.strptime(FechaEmision, '%Y-%m-%dT%H:%M:%S')
@@ -102,6 +102,12 @@ class FacturaElectronica(GeneratedsSuper):
     def set_Clave(self, Clave):
         self.Clave = Clave
 
+    def get_ProveedorSistemas(self):
+        return self.ProveedorSistemas
+
+    def set_ProveedorSistemas(self, ProveedorSistemas):
+        self.ProveedorSistemas = ProveedorSistemas
+
     def get_CodigoActividadEmisor(self):
         return self.CodigoActividadEmisor
 
@@ -113,12 +119,6 @@ class FacturaElectronica(GeneratedsSuper):
 
     def set_CodigoActividadReceptor(self, CodigoActividadReceptor):
         self.CodigoActividadReceptor = CodigoActividadReceptor
-
-    def get_ProveedorSistemas(self):
-        return self.ProveedorSistemas
-
-    def set_ProveedorSistemas(self, ProveedorSistemas):
-        self.ProveedorSistemas = ProveedorSistemas
 
     def get_NumeroConsecutivo(self):
         return self.NumeroConsecutivo
@@ -222,6 +222,7 @@ class FacturaElectronica(GeneratedsSuper):
     def hasContent_(self):
         if (
                 self.Clave is not None or
+                self.ProveedorSistemas is not None or
                 self.CodigoActividadEmisor is not None or
                 self.CodigoActividadReceptor is not None or
                 self.NumeroConsecutivo is not None or

@@ -296,22 +296,19 @@ class FacturaElectronicaExportacion(GeneratedsSuper):
             self.Otros.export(outfile, level, namespace_, name_='Otros', pretty_print=pretty_print)
 
 
-# end class FacturaElectronicaExportacion
-
 
 class EmisorType(GeneratedsSuper):
     subclass = None
     superclass = None
 
     def __init__(self, Nombre, Identificacion, Ubicacion, CorreoElectronico, NombreComercial=None,
-                 Telefono=None, Fax=None):
+                 Telefono=None):
         self.original_tagname_ = None
         self.Nombre = Nombre
         self.Identificacion = Identificacion
         self.NombreComercial = NombreComercial
         self.Ubicacion = Ubicacion
         self.Telefono = Telefono
-        self.Fax = Fax
         self.CorreoElectronico = CorreoElectronico
 
     def get_Nombre(self):
@@ -344,12 +341,6 @@ class EmisorType(GeneratedsSuper):
     def set_Telefono(self, Telefono):
         self.Telefono = Telefono
 
-    def get_Fax(self):
-        return self.Fax
-
-    def set_Fax(self, Fax):
-        self.Fax = Fax
-
     def get_CorreoElectronico(self):
         return self.CorreoElectronico
 
@@ -363,7 +354,6 @@ class EmisorType(GeneratedsSuper):
                 self.NombreComercial is not None or
                 self.Ubicacion is not None or
                 self.Telefono is not None or
-                self.Fax is not None or
                 self.CorreoElectronico is not None
         ):
             return True
@@ -415,8 +405,6 @@ class EmisorType(GeneratedsSuper):
             self.Ubicacion.export(outfile, level, namespace_, name_='Ubicacion', pretty_print=pretty_print)
         if self.Telefono is not None:
             self.Telefono.export(outfile, level, namespace_, name_='Telefono', pretty_print=pretty_print)
-        if self.Fax is not None:
-            self.Fax.export(outfile, level, namespace_, name_='Fax', pretty_print=pretty_print)
         if self.CorreoElectronico is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<CorreoElectronico>%s</CorreoElectronico>%s' % (
@@ -425,15 +413,13 @@ class EmisorType(GeneratedsSuper):
                 eol_)).encode()))
 
 
-# end class EmisorType
-
 
 class ReceptorType(GeneratedsSuper):
     subclass = None
     superclass = None
 
     def __init__(self, Nombre=None, Identificacion=None, IdentificacionExtranjero=None, NombreComercial=None,
-                 OtrasSenasExtranjero=None, Telefono=None, Fax=None, CorreoElectronico=None):
+                 OtrasSenasExtranjero=None, Telefono=None, CorreoElectronico=None):
         self.original_tagname_ = None
         self.Nombre = Nombre
         self.Identificacion = Identificacion
@@ -441,7 +427,6 @@ class ReceptorType(GeneratedsSuper):
         self.NombreComercial = NombreComercial
         self.OtrasSenasExtranjero = OtrasSenasExtranjero
         self.Telefono = Telefono
-        self.Fax = Fax
         self.CorreoElectronico = CorreoElectronico
 
     def get_Nombre(self):
@@ -480,12 +465,6 @@ class ReceptorType(GeneratedsSuper):
     def set_Telefono(self, Telefono):
         self.Telefono = Telefono
 
-    def get_Fax(self):
-        return self.Fax
-
-    def set_Fax(self, Fax):
-        self.Fax = Fax
-
     def get_CorreoElectronico(self):
         return self.CorreoElectronico
 
@@ -500,7 +479,6 @@ class ReceptorType(GeneratedsSuper):
                 self.NombreComercial is not None or
                 self.OtrasSenasExtranjero is not None or
                 self.Telefono is not None or
-                self.Fax is not None or
                 self.CorreoElectronico is not None
         ):
             return True
@@ -561,8 +539,6 @@ class ReceptorType(GeneratedsSuper):
                                                                                         eol_)).encode()))
         if self.Telefono is not None:
             self.Telefono.export(outfile, level, namespace_, name_='Telefono', pretty_print=pretty_print)
-        if self.Fax is not None:
-            self.Fax.export(outfile, level, namespace_, name_='Fax', pretty_print=pretty_print)
         if self.CorreoElectronico is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<CorreoElectronico>%s</CorreoElectronico>%s' % (
@@ -570,8 +546,6 @@ class ReceptorType(GeneratedsSuper):
                     self.gds_format_string(quote_xml(self.CorreoElectronico), input_name='CorreoElectronico')),
                 eol_)).encode()))
 
-
-# end class ReceptorType
 
 
 class IdentificacionType(GeneratedsSuper):
@@ -645,8 +619,6 @@ class IdentificacionType(GeneratedsSuper):
             outfile.write(bytes(('<Numero>%s</Numero>%s' % (
                 self.gds_encode(self.gds_format_string(quote_xml(self.Numero), input_name='Numero')), eol_)).encode()))
 
-
-# end class IdentificacionType
 
 
 class UbicacionType(GeneratedsSuper):
@@ -762,8 +734,6 @@ class UbicacionType(GeneratedsSuper):
                 eol_)).encode()))
 
 
-# end class UbicacionType
-
 
 class TelefonoType(GeneratedsSuper):
     subclass = None
@@ -835,8 +805,6 @@ class TelefonoType(GeneratedsSuper):
             outfile.write(bytes(('<NumTelefono>%s</NumTelefono>%s' % (
                 self.gds_format_integer(self.NumTelefono, input_name='NumTelefono'), eol_)).encode()))
 
-
-# end class TelefonoType
 
 
 class ExoneracionType(GeneratedsSuper):
@@ -968,8 +936,6 @@ class ExoneracionType(GeneratedsSuper):
                 self.gds_format_float(self.MontoExoneracion, input_name='MontoExoneracion'), eol_)).encode()))
 
 
-# end class ExoneracionType
-
 
 class ImpuestoType(GeneratedsSuper):
     subclass = None
@@ -1093,8 +1059,6 @@ class ImpuestoType(GeneratedsSuper):
                 self.gds_format_float(self.MontoExportacion, input_name='MontoExportacion'), eol_)).encode()))
 
 
-# end class ImpuestoType
-
 
 class CodigoType(GeneratedsSuper):
     subclass = None
@@ -1165,8 +1129,6 @@ class CodigoType(GeneratedsSuper):
             outfile.write(bytes(('<Codigo>%s</Codigo>%s' % (
                 self.gds_encode(self.gds_format_string(quote_xml(self.Codigo), input_name='Codigo')), eol_)).encode()))
 
-
-# end class CodigoType
 
 
 class DescuentoType(GeneratedsSuper):
@@ -1240,8 +1202,6 @@ class DescuentoType(GeneratedsSuper):
                 self.gds_format_string(quote_xml(self.NaturalezaDescuento), input_name='NaturalezaDescuento')),
                                                                                       eol_)).encode()))
 
-
-# end class DescuentoType
 
 
 class OtrosCargosType(GeneratedsSuper):
@@ -1341,8 +1301,6 @@ class OtrosCargosType(GeneratedsSuper):
                 self.gds_format_float(self.MontoCargo, input_name='MontoCargo'), eol_)).encode()))
 
 
-# end class OtrosCargosType
-
 
 class CodigoMonedaType(GeneratedsSuper):
     subclass = None
@@ -1416,7 +1374,6 @@ class CodigoMonedaType(GeneratedsSuper):
                 self.gds_format_float(self.TipoCambio, input_name='TipoCambio'), eol_)).encode()))
 
 
-# end class CodigoMonedaType
 
 class DetalleServicioType(GeneratedsSuper):
     subclass = None
@@ -1487,8 +1444,6 @@ class DetalleServicioType(GeneratedsSuper):
         for LineaDetalle_ in self.LineaDetalle:
             LineaDetalle_.export(outfile, level, namespace_, name_='LineaDetalle', pretty_print=pretty_print)
 
-
-# end class DetalleServicioType
 
 
 class LineaDetalleType(GeneratedsSuper):
@@ -1755,8 +1710,6 @@ class LineaDetalleType(GeneratedsSuper):
                 self.gds_format_float(self.MontoTotalLinea, input_name='MontoTotalLinea'), eol_)).encode()))
 
 
-# end class LineaDetalleType
-
 
 class ResumenFacturaType(GeneratedsSuper):
     subclass = None
@@ -1966,8 +1919,6 @@ class ResumenFacturaType(GeneratedsSuper):
                 self.gds_format_float(self.TotalComprobante, input_name='TotalComprobante'), eol_)).encode()))
 
 
-# end class ResumenFacturaType
-
 
 class InformacionReferenciaType(GeneratedsSuper):
     subclass = None
@@ -2083,8 +2034,6 @@ class InformacionReferenciaType(GeneratedsSuper):
                 self.gds_encode(self.gds_format_string(quote_xml(self.Razon), input_name='Razon')), eol_)).encode()))
 
 
-# end class InformacionReferenciaType
-
 
 class OtrosType(GeneratedsSuper):
     subclass = None
@@ -2176,8 +2125,6 @@ class OtrosType(GeneratedsSuper):
             OtroContenido_.export(outfile, level, namespace_, name_='OtroContenido', pretty_print=pretty_print)
 
 
-# end class OtrosType
-
 
 class OtroTextoType(GeneratedsSuper):
     """Código opcional para facilitar la identificación del elemento."""
@@ -2241,8 +2188,6 @@ class OtroTextoType(GeneratedsSuper):
                        pretty_print=True):
         pass
 
-
-# end class OtroTextoType
 
 
 class OtroContenidoType(GeneratedsSuper):

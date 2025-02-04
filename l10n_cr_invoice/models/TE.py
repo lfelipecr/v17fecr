@@ -32,12 +32,14 @@ class TiqueteElectronico(GeneratedsSuper):
     superclass = None
 
     def __init__(self, Clave, ProveedorSistemas, CodigoActividadEmisor, NumeroConsecutivo, FechaEmision, Emisor,
-                 CondicionVenta, MedioPago=None, Receptor=None, PlazoCredito=None, DetalleServicio=None,
+                 CondicionVenta, MedioPago=None, Receptor=None, PlazoCredito=None, CodigoActividadReceptor=None,
+                 DetalleServicio=None,
                  OtrosCargos=None, ResumenFactura=None, InformacionReferencia=None, Otros=None):
         self.original_tagname_ = None
         self.Clave = Clave
         self.ProveedorSistemas = ProveedorSistemas
         self.CodigoActividadEmisor = CodigoActividadEmisor
+        self.CodigoActividadReceptor = CodigoActividadReceptor
         self.NumeroConsecutivo = NumeroConsecutivo
         if isinstance(FechaEmision, BaseStrType_):
             initvalue_ = datetime_.datetime.strptime(FechaEmision, '%Y-%m-%dT%H:%M:%S')
@@ -70,17 +72,23 @@ class TiqueteElectronico(GeneratedsSuper):
     def set_Clave(self, Clave):
         self.Clave = Clave
 
+    def get_ProveedorSistemas(self):
+        return self.ProveedorSistemas
+
+    def set_ProveedorSistemas(self, ProveedorSistemas):
+        self.ProveedorSistemas = ProveedorSistemas
+
     def get_CodigoActividadEmisor(self):
         return self.CodigoActividadEmisor
 
     def set_CodigoActividadEmisor(self, CodigoActividadEmisor):
         self.CodigoActividadEmisor = CodigoActividadEmisor
 
-    def get_ProveedorSistemas(self):
-        return self.ProveedorSistemas
+    def get_CodigoActividadReceptor(self):
+        return self.CodigoActividadReceptor
 
-    def set_ProveedorSistemas(self, ProveedorSistemas):
-        self.ProveedorSistemas = ProveedorSistemas
+    def set_CodigoActividadReceptor(self, CodigoActividadReceptor):
+        self.CodigoActividadReceptor = CodigoActividadReceptor
 
     def get_NumeroConsecutivo(self):
         return self.NumeroConsecutivo
@@ -186,6 +194,7 @@ class TiqueteElectronico(GeneratedsSuper):
                 self.Clave is not None or
                 self.ProveedorSistemas is not None or
                 self.CodigoActividadEmisor is not None or
+                self.CodigoActividadReceptor is not None or
                 self.NumeroConsecutivo is not None or
                 self.FechaEmision is not None or
                 self.Emisor is not None or
@@ -251,6 +260,12 @@ class TiqueteElectronico(GeneratedsSuper):
                 self.gds_encode(
                     self.gds_format_string(quote_xml(self.CodigoActividadEmisor), input_name='CodigoActividadEmisor')),
                 eol_)).encode()))
+        if self.CodigoActividadReceptor is not None:
+            showIndent(outfile, level, pretty_print)
+            outfile.write(bytes(('<CodigoActividadReceptor>%s</CodigoActividadReceptor>%s' % (
+                self.gds_encode(self.gds_format_string(quote_xml(self.CodigoActividadReceptor),
+                                                       input_name='CodigoActividadReceptor')),
+                eol_)).encode()))
         if self.NumeroConsecutivo is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<NumeroConsecutivo>%s</NumeroConsecutivo>%s' % (
@@ -297,14 +312,13 @@ class EmisorType(GeneratedsSuper):
     superclass = None
 
     def __init__(self, Nombre, Identificacion, Ubicacion, CorreoElectronico, NombreComercial=None,
-                 Telefono=None, Fax=None):
+                 Telefono=None):
         self.original_tagname_ = None
         self.Nombre = Nombre
         self.Identificacion = Identificacion
         self.NombreComercial = NombreComercial
         self.Ubicacion = Ubicacion
         self.Telefono = Telefono
-        self.Fax = Fax
         self.CorreoElectronico = CorreoElectronico
 
     def get_Nombre(self):
@@ -337,12 +351,6 @@ class EmisorType(GeneratedsSuper):
     def set_Telefono(self, Telefono):
         self.Telefono = Telefono
 
-    def get_Fax(self):
-        return self.Fax
-
-    def set_Fax(self, Fax):
-        self.Fax = Fax
-
     def get_CorreoElectronico(self):
         return self.CorreoElectronico
 
@@ -356,7 +364,6 @@ class EmisorType(GeneratedsSuper):
                 self.NombreComercial is not None or
                 self.Ubicacion is not None or
                 self.Telefono is not None or
-                self.Fax is not None or
                 self.CorreoElectronico is not None
         ):
             return True
@@ -408,8 +415,6 @@ class EmisorType(GeneratedsSuper):
             self.Ubicacion.export(outfile, level, namespace_, name_='Ubicacion', pretty_print=pretty_print)
         if self.Telefono is not None:
             self.Telefono.export(outfile, level, namespace_, name_='Telefono', pretty_print=pretty_print)
-        if self.Fax is not None:
-            self.Fax.export(outfile, level, namespace_, name_='Fax', pretty_print=pretty_print)
         if self.CorreoElectronico is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<CorreoElectronico>%s</CorreoElectronico>%s' % (
@@ -423,7 +428,7 @@ class ReceptorType(GeneratedsSuper):
     superclass = None
 
     def __init__(self, Nombre=None, Identificacion=None, IdentificacionExtranjero=None, NombreComercial=None,
-                 Ubicacion=None, OtrasSenasExtranjero=None, Telefono=None, Fax=None, CorreoElectronico=None):
+                 Ubicacion=None, OtrasSenasExtranjero=None, Telefono=None, CorreoElectronico=None):
         self.original_tagname_ = None
         self.Nombre = Nombre
         self.Identificacion = Identificacion
@@ -432,7 +437,6 @@ class ReceptorType(GeneratedsSuper):
         self.Ubicacion = Ubicacion
         self.OtrasSenasExtranjero = OtrasSenasExtranjero
         self.Telefono = Telefono
-        self.Fax = Fax
         self.CorreoElectronico = CorreoElectronico
 
     def get_Nombre(self):
@@ -477,12 +481,6 @@ class ReceptorType(GeneratedsSuper):
     def set_Telefono(self, Telefono):
         self.Telefono = Telefono
 
-    def get_Fax(self):
-        return self.Fax
-
-    def set_Fax(self, Fax):
-        self.Fax = Fax
-
     def get_CorreoElectronico(self):
         return self.CorreoElectronico
 
@@ -498,7 +496,6 @@ class ReceptorType(GeneratedsSuper):
                 self.Ubicacion is not None or
                 self.OtrasSenasExtranjero is not None or
                 self.Telefono is not None or
-                self.Fax is not None or
                 self.CorreoElectronico is not None
         ):
             return True
@@ -561,8 +558,6 @@ class ReceptorType(GeneratedsSuper):
                                                                                         eol_)).encode()))
         if self.Telefono is not None:
             self.Telefono.export(outfile, level, namespace_, name_='Telefono', pretty_print=pretty_print)
-        if self.Fax is not None:
-            self.Fax.export(outfile, level, namespace_, name_='Fax', pretty_print=pretty_print)
         if self.CorreoElectronico is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<CorreoElectronico>%s</CorreoElectronico>%s' % (
