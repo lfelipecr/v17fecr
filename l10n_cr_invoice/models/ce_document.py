@@ -1079,22 +1079,22 @@ class Document(models.Model):
                 iva_tax_rate_code = tax.get_CodigoTarifaIVA()
                 amount_total = tax.get_Monto()
 
-                # tax_iva_id = self.env["account.tax"].search([('code_cr', '=', tax_code),
-                #                                              ('iva_tax_rate', '=', iva_tax_rate_code),
-                #                                              ('company_id', 'parent_of', self.company_id.ids),
-                #                                              ('country_id', '=', self.env.ref("base.cr").id)
-                #                                              ], limit=1)
-                # if tax_iva_id.id not in tax_total_values:
-                if tax_code not in tax_total_values:
-                    # tax_total_values[tax_iva_id.id] = {
-                    tax_total_values[tax_code] = {
+                tax_iva_id = self.env["account.tax"].search([('code_cr', '=', tax_code),
+                                                             ('iva_tax_rate', '=', iva_tax_rate_code),
+                                                             ('company_id', 'parent_of', self.company_id.ids),
+                                                             ('country_id', '=', self.env.ref("base.cr").id)
+                                                             ], limit=1)
+                if tax_iva_id.id not in tax_total_values:
+                # if tax_code not in tax_total_values:
+                    # tax_total_values[tax_code] = {
+                    tax_total_values[tax_iva_id.id] = {
                         'tax_code': tax_code,
                         'iva_tax_rate_code': iva_tax_rate_code,
                         'amount_total': amount_total,
                     }
                 else:
-                    # tax_total_values[tax_iva_id.id]['amount_total'] += amount_total
-                    tax_total_values[tax_code]['amount_total'] += amount_total
+                    tax_total_values[tax_iva_id.id]['amount_total'] += amount_total
+                    # tax_total_values[tax_code]['amount_total'] += amount_total
 
         return tax_total_values
 
