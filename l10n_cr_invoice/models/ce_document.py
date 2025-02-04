@@ -823,9 +823,10 @@ class Document(models.Model):
                     CodigoCABYS=self.voucher_type_code in ("01", "02", "03", "04") and product_id.cabys_code or None,
                     Cantidad=abs(quantity),
                     PrecioUnitario=abs(line.price_unit),
-                    BaseImponible=0.00 if self.voucher_type_code in ["01", "02", "03", "04", "08"] else None,  #TODO: Estudiar bien
-                    ImpuestoAsumidoEmisorFabrica=0.00 if self.voucher_type_code in ["01", "04"] else None,  #TODO: Estudiar bien
                 )
+                if self.voucher_type_code in ["01", "04"]:
+                    item.set_ImpuestoAsumidoEmisorFabrica(0.00)
+
                 # if self.voucher_type_code in ("01", "02", "03", "04"):
                 #     item.set_CodigoCABYS(product_id.cabys_code)
 
@@ -886,6 +887,10 @@ class Document(models.Model):
                 subtotal_line = base_line - discount_amount
                 base_subtotal += subtotal_line
                 item.set_SubTotal(abs(subtotal_line))
+
+                if self.voucher_type_code in ["01", "02", "03", "04", "08"]:
+                    item.set_BaseImponible(item.get_SubTotal())
+
                 impuesto_neto = 0.0
                 # porcentaje_exoneracion = 0.0
 
