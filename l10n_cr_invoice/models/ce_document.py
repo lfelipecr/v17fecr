@@ -207,10 +207,9 @@ class Document(models.Model):
                                           Emisor=emisor,
                                           Receptor=receptor,
                                           CondicionVenta=get_condition_sale(),
-                                          # MedioPago=get_condition_sale(),
                                           )
-            if get_condition_sale() in ("02", "08", "10"):
-                cedoc.set_MedioPago(get_payment_way())
+            # if get_condition_sale() in ("02", "08", "10"):
+                # cedoc.set_MedioPago(get_payment_way())
 
             other_charges = self._gen_other_charges(classdoc)
             if other_charges:
@@ -230,8 +229,8 @@ class Document(models.Model):
                                           CondicionVenta=get_condition_sale(),
                                           # MedioPago=get_payment_way(),
                                           )
-            if get_condition_sale() in ("02", "08", "10"):
-                cedoc.set_MedioPago(get_payment_way())
+            # if get_condition_sale() in ("02", "08", "10"):
+            #     cedoc.set_MedioPago(get_payment_way())
 
             other_charges = self._gen_other_charges(classdoc)
             if other_charges:
@@ -271,8 +270,8 @@ class Document(models.Model):
                                               CondicionVenta=get_condition_sale(),
                                               # MedioPago=get_payment_way(),
                                               )
-            if get_condition_sale() in ("02", "08", "10"):
-                cedoc.set_MedioPago(get_payment_way())
+            # if get_condition_sale() in ("02", "08", "10"):
+            #     cedoc.set_MedioPago(get_payment_way())
 
             receptor = self.gen_receptor(classdoc)
             cedoc.set_Receptor(receptor)
@@ -308,13 +307,15 @@ class Document(models.Model):
             classdoc = FEE
             emisor = self.gen_emisor(classdoc)
             cedoc = FEE.FacturaElectronicaExportacion(Clave=self.name,
-                                                      CodigoActividad=activity_code_sender,
+                                                      ProveedorSistemas=provider_system,
+                                                      CodigoActividadEmisor=activity_code_sender,
                                                       NumeroConsecutivo=self.number,
                                                       FechaEmision=now,
                                                       Emisor=emisor,
                                                       CondicionVenta=get_condition_sale(),
-                                                      MedioPago=get_payment_way(),
+                                                      # MedioPago=get_payment_way(),
                                                       )
+
             other_charges = self._gen_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)

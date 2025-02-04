@@ -49,7 +49,7 @@ class FacturaElectronica(GeneratedsSuper):
     superclass = None
 
     def __init__(self, Clave, ProveedorSistemas, CodigoActividadEmisor, NumeroConsecutivo, FechaEmision, Emisor,
-                 Receptor, CondicionVenta, MedioPago=None, PlazoCredito=0, CodigoActividadReceptor=None,
+                 Receptor, CondicionVenta, PlazoCredito=0, CodigoActividadReceptor=None,
                  DetalleServicio=None,
                  OtrosCargos=None, ResumenFactura=None, InformacionReferencia=None, Otros=None):
         self.original_tagname_ = None
@@ -67,10 +67,6 @@ class FacturaElectronica(GeneratedsSuper):
         self.Receptor = Receptor
         self.CondicionVenta = CondicionVenta
         self.PlazoCredito = PlazoCredito
-        if MedioPago is None:
-            self.MedioPago = []
-        else:
-            self.MedioPago = MedioPago
         self.DetalleServicio = DetalleServicio
         if OtrosCargos is None:
             self.OtrosCargos = []
@@ -156,21 +152,6 @@ class FacturaElectronica(GeneratedsSuper):
     def set_PlazoCredito(self, PlazoCredito):
         self.PlazoCredito = PlazoCredito
 
-    def get_MedioPago(self):
-        return self.MedioPago
-
-    def set_MedioPago(self, MedioPago):
-        self.MedioPago = MedioPago
-
-    def add_MedioPago(self, value):
-        self.MedioPago.append(value)
-
-    def insert_MedioPago_at(self, index, value):
-        self.MedioPago.insert(index, value)
-
-    def replace_MedioPago_at(self, index, value):
-        self.MedioPago[index] = value
-
     def get_DetalleServicio(self):
         return self.DetalleServicio
 
@@ -231,7 +212,6 @@ class FacturaElectronica(GeneratedsSuper):
                 self.Receptor is not None or
                 self.CondicionVenta is not None or
                 self.PlazoCredito is not None or
-                self.MedioPago or
                 self.DetalleServicio is not None or
                 self.OtrosCargos or
                 self.ResumenFactura is not None or
@@ -319,11 +299,6 @@ class FacturaElectronica(GeneratedsSuper):
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<PlazoCredito>%s</PlazoCredito>%s' % (
                 self.gds_format_integer(self.PlazoCredito, input_name='PlazoCredito'), eol_)).encode()))
-        for MedioPago_ in self.MedioPago:
-            showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<MedioPago>%s</MedioPago>%s' % (
-                self.gds_encode(self.gds_format_string(quote_xml(MedioPago_), input_name='MedioPago')),
-                eol_)).encode()))
         if self.DetalleServicio is not None:
             self.DetalleServicio.export(outfile, level, namespace_, name_='DetalleServicio', pretty_print=pretty_print)
         for OtrosCargos_ in self.OtrosCargos:
@@ -2408,7 +2383,7 @@ class ResumenFacturaType(GeneratedsSuper):
                  TotalMercanciasGravadas=None, TotalMercanciasExentas=None, TotalMercExonerada=None, TotalGravado=0.00,
                  TotalExento=0.00, TotalExonerado=0.00, TotalVenta=None, TotalDescuentos=0.00, TotalVentaNeta=None,
                  TotalImpuesto=0.00, TotalIVADevuelto=None, TotalOtrosCargos=None, TotalComprobante=None,
-                 TotalDesgloseImpuesto=None):
+                 TotalDesgloseImpuesto=None, MedioPago=None,):
         self.original_tagname_ = None
         self.CodigoTipoMoneda = CodigoTipoMoneda
         self.TotalServGravados = TotalServGravados
@@ -2425,12 +2400,16 @@ class ResumenFacturaType(GeneratedsSuper):
         self.TotalImpuesto = TotalImpuesto
         self.TotalIVADevuelto = TotalIVADevuelto
         self.TotalOtrosCargos = TotalOtrosCargos
-        self.TotalComprobante = TotalComprobante
+        if MedioPago is None:
+            self.MedioPago = []
+        else:
+            self.MedioPago = MedioPago
         self.TotalVentaNeta = TotalVentaNeta
         if TotalDesgloseImpuesto is None:
             self.TotalDesgloseImpuesto = []
         else:
             self.TotalDesgloseImpuesto = TotalDesgloseImpuesto
+        self.TotalComprobante = TotalComprobante
 
     def factory(*args_, **kwargs_):
         if CurrentSubclassModule_ is not None:
@@ -2541,6 +2520,21 @@ class ResumenFacturaType(GeneratedsSuper):
     def set_TotalOtrosCargos(self, TotalOtrosCargos):
         self.TotalOtrosCargos = TotalOtrosCargos
 
+    def get_MedioPago(self):
+        return self.MedioPago
+
+    def set_MedioPago(self, MedioPago):
+        self.MedioPago = MedioPago
+
+    def add_MedioPago(self, value):
+        self.MedioPago.append(value)
+
+    def insert_MedioPago_at(self, index, value):
+        self.MedioPago.insert(index, value)
+
+    def replace_MedioPago_at(self, index, value):
+        self.MedioPago[index] = value
+
     def get_TotalComprobante(self):
         return self.TotalComprobante
 
@@ -2580,6 +2574,7 @@ class ResumenFacturaType(GeneratedsSuper):
                 self.TotalImpuesto is not None or
                 self.TotalIVADevuelto is not None or
                 self.TotalOtrosCargos is not None or
+                self.MedioPago or
                 self.TotalComprobante is not None or
                 self.TotalDesgloseImpuesto is not None
         ):
@@ -2687,6 +2682,11 @@ class ResumenFacturaType(GeneratedsSuper):
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<TotalOtrosCargos>%s</TotalOtrosCargos>%s' % (
                 self.gds_format_float(self.TotalOtrosCargos, input_name='TotalOtrosCargos'), eol_)).encode()))
+        for MedioPago_ in self.MedioPago:
+            showIndent(outfile, level, pretty_print)
+            outfile.write(bytes(('<MedioPago>%s</MedioPago>%s' % (
+                self.gds_encode(self.gds_format_string(quote_xml(MedioPago_), input_name='MedioPago')),
+                eol_)).encode()))
         if self.TotalComprobante is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<TotalComprobante>%s</TotalComprobante>%s' % (
