@@ -674,7 +674,7 @@ class Document(models.Model):
         return lines
 
     # def _get_item_total_vals(self, invoice_line, detailed_type):
-    def _get_item_total_vals(self, cedoc, detailed_type):
+    def _get_item_total_vals(self, cedoc, detailed_type, indicator_prod_service):
         """
         :param cedoc: .
         :param detailed_type: Mercancias o bienes.
@@ -690,7 +690,9 @@ class Document(models.Model):
         totals_exempt_vals = defaultdict(int)
         detail_lines = cedoc.get_DetalleServicio().get_LineaDetalle()
         for line in detail_lines:
-            for tax in line.get_Impuesto():
+            tax_list = list(filter(lambda t: t.indicator_prod_service == indicator_prod_service, line.get_Impuesto()))
+            # for tax in line.get_Impuesto():
+            for tax in tax_list:
                 tax_code = tax.get_Codigo()
                 iva_tax_rate_code = tax.get_CodigoTarifaIVA()
                 # amount_total = tax.get_Monto()
@@ -808,6 +810,11 @@ class Document(models.Model):
                             'Por favor configure los campos código y tarifa '
                             'para el impuesto {}'.format(tax.name)
                         )
+                    if not tax.tax_scope:
+                        raise ValidationError(
+                            'Por favor configure el campo ámbito de impuesto '
+                            'para el impuesto {}'.format(tax.name)
+                        )
 
                 if self.voucher_type_code != "10" and not product_id.cabys_code:
                     raise ValidationError(
@@ -904,7 +911,7 @@ class Document(models.Model):
                                     tax_map.tax_src_id.id in line.product_id.taxes_id.ids:
                                 imp = tax_map.tax_src_id
 
-                    impuesto = classdoc.ImpuestoType(Codigo=imp.code_cr, Tarifa=imp.amount)
+                    impuesto = classdoc.ImpuestoType(Codigo=imp.code_cr, Tarifa=imp.amount, indicator_prod_service=2 if imp.tax_scope == 'service' else 1)
                     if imp.code_cr in ['01', '07']:
                         impuesto.set_CodigoTarifaIVA(imp.iva_tax_rate or '08')
 
@@ -994,9 +1001,9 @@ class Document(models.Model):
         cedoc.set_DetalleServicio(detail)
 
         # total_service = self._get_item_total_vals(lines, ['service'])
-        total_service = self._get_item_total_vals(cedoc, ['service'])
+        total_service = self._get_item_total_vals(cedoc, ['service'], 2)
         # total_product = self._get_item_total_vals(lines, ['consu', 'product'])
-        total_product = self._get_item_total_vals(cedoc, ['consu'])
+        total_product = self._get_item_total_vals(cedoc, ['consu'], 1)
         totals_vals = {"TotalServ": total_service,
                        "TotalMercancias": total_product}
         # totals_vals = totals_vals
