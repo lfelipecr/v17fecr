@@ -23,7 +23,6 @@ try:
 except ImportError:
     GenerateDSNamespaceDefs_ = {}
 
-
 #
 # Globals
 #
@@ -296,7 +295,6 @@ class FacturaElectronicaExportacion(GeneratedsSuper):
             self.Otros.export(outfile, level, namespace_, name_='Otros', pretty_print=pretty_print)
 
 
-
 class EmisorType(GeneratedsSuper):
     subclass = None
     superclass = None
@@ -411,7 +409,6 @@ class EmisorType(GeneratedsSuper):
                 self.gds_encode(
                     self.gds_format_string(quote_xml(self.CorreoElectronico), input_name='CorreoElectronico')),
                 eol_)).encode()))
-
 
 
 class ReceptorType(GeneratedsSuper):
@@ -547,7 +544,6 @@ class ReceptorType(GeneratedsSuper):
                 eol_)).encode()))
 
 
-
 class IdentificacionType(GeneratedsSuper):
     subclass = None
     superclass = None
@@ -618,7 +614,6 @@ class IdentificacionType(GeneratedsSuper):
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<Numero>%s</Numero>%s' % (
                 self.gds_encode(self.gds_format_string(quote_xml(self.Numero), input_name='Numero')), eol_)).encode()))
-
 
 
 class UbicacionType(GeneratedsSuper):
@@ -734,7 +729,6 @@ class UbicacionType(GeneratedsSuper):
                 eol_)).encode()))
 
 
-
 class TelefonoType(GeneratedsSuper):
     subclass = None
     superclass = None
@@ -804,7 +798,6 @@ class TelefonoType(GeneratedsSuper):
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<NumTelefono>%s</NumTelefono>%s' % (
                 self.gds_format_integer(self.NumTelefono, input_name='NumTelefono'), eol_)).encode()))
-
 
 
 class ExoneracionType(GeneratedsSuper):
@@ -936,7 +929,6 @@ class ExoneracionType(GeneratedsSuper):
                 self.gds_format_float(self.MontoExoneracion, input_name='MontoExoneracion'), eol_)).encode()))
 
 
-
 class ImpuestoType(GeneratedsSuper):
     subclass = None
     superclass = None
@@ -1043,7 +1035,7 @@ class ImpuestoType(GeneratedsSuper):
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(
                 ('<Tarifa>%s</Tarifa>%s' % (
-                self.gds_format_float(self.Tarifa, input_name='Tarifa', digits=2), eol_)).encode()))
+                    self.gds_format_float(self.Tarifa, input_name='Tarifa', digits=2), eol_)).encode()))
         if self.FactorIVA is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes((
@@ -1057,7 +1049,6 @@ class ImpuestoType(GeneratedsSuper):
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<MontoExportacion>%s</MontoExportacion>%s' % (
                 self.gds_format_float(self.MontoExportacion, input_name='MontoExportacion'), eol_)).encode()))
-
 
 
 class CodigoType(GeneratedsSuper):
@@ -1130,7 +1121,6 @@ class CodigoType(GeneratedsSuper):
                 self.gds_encode(self.gds_format_string(quote_xml(self.Codigo), input_name='Codigo')), eol_)).encode()))
 
 
-
 class DescuentoType(GeneratedsSuper):
     subclass = None
     superclass = None
@@ -1201,7 +1191,6 @@ class DescuentoType(GeneratedsSuper):
             outfile.write(bytes(('<NaturalezaDescuento>%s</NaturalezaDescuento>%s' % (self.gds_encode(
                 self.gds_format_string(quote_xml(self.NaturalezaDescuento), input_name='NaturalezaDescuento')),
                                                                                       eol_)).encode()))
-
 
 
 class OtrosCargosType(GeneratedsSuper):
@@ -1301,7 +1290,6 @@ class OtrosCargosType(GeneratedsSuper):
                 self.gds_format_float(self.MontoCargo, input_name='MontoCargo'), eol_)).encode()))
 
 
-
 class CodigoMonedaType(GeneratedsSuper):
     subclass = None
     superclass = None
@@ -1374,7 +1362,6 @@ class CodigoMonedaType(GeneratedsSuper):
                 self.gds_format_float(self.TipoCambio, input_name='TipoCambio'), eol_)).encode()))
 
 
-
 class DetalleServicioType(GeneratedsSuper):
     subclass = None
     superclass = None
@@ -1443,7 +1430,6 @@ class DetalleServicioType(GeneratedsSuper):
             eol_ = ''
         for LineaDetalle_ in self.LineaDetalle:
             LineaDetalle_.export(outfile, level, namespace_, name_='LineaDetalle', pretty_print=pretty_print)
-
 
 
 class LineaDetalleType(GeneratedsSuper):
@@ -1710,7 +1696,6 @@ class LineaDetalleType(GeneratedsSuper):
                 self.gds_format_float(self.MontoTotalLinea, input_name='MontoTotalLinea'), eol_)).encode()))
 
 
-
 class ResumenFacturaType(GeneratedsSuper):
     subclass = None
     superclass = None
@@ -1919,7 +1904,6 @@ class ResumenFacturaType(GeneratedsSuper):
                 self.gds_format_float(self.TotalComprobante, input_name='TotalComprobante'), eol_)).encode()))
 
 
-
 class InformacionReferenciaType(GeneratedsSuper):
     subclass = None
     superclass = None
@@ -2034,7 +2018,6 @@ class InformacionReferenciaType(GeneratedsSuper):
                 self.gds_encode(self.gds_format_string(quote_xml(self.Razon), input_name='Razon')), eol_)).encode()))
 
 
-
 class OtrosType(GeneratedsSuper):
     subclass = None
     superclass = None
@@ -2125,7 +2108,6 @@ class OtrosType(GeneratedsSuper):
             OtroContenido_.export(outfile, level, namespace_, name_='OtroContenido', pretty_print=pretty_print)
 
 
-
 class OtroTextoType(GeneratedsSuper):
     """Código opcional para facilitar la identificación del elemento."""
     subclass = None
@@ -2187,7 +2169,6 @@ class OtroTextoType(GeneratedsSuper):
     def exportChildren(self, outfile, level, namespace_='', name_='OtroTextoType', fromsubclass_=False,
                        pretty_print=True):
         pass
-
 
 
 class OtroContenidoType(GeneratedsSuper):

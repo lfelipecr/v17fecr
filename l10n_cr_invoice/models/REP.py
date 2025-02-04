@@ -37,6 +37,7 @@ CDATA_pattern_ = re_.compile(r"<!\[CDATA\[.*?\]\]>", re_.DOTALL)
 # specific subclass module.
 CurrentSubclassModule_ = None
 
+
 #
 # Data representation classes.
 #
@@ -48,7 +49,8 @@ class ReciboElectronicoPago(GeneratedsSuper):
     superclass = None
 
     def __init__(self, Clave, ProveedorSistemas, CodigoActividadEmisor, NumeroConsecutivo, FechaEmision, Emisor,
-                 Receptor, CondicionVenta, MedioPago, PlazoCredito=0, CodigoActividadReceptor=None,DetalleServicio=None,
+                 Receptor, CondicionVenta, MedioPago, PlazoCredito=0, CodigoActividadReceptor=None,
+                 DetalleServicio=None,
                  OtrosCargos=None, ResumenFactura=None, InformacionReferencia=None, Otros=None):
         self.original_tagname_ = None
         self.Clave = Clave
@@ -278,16 +280,20 @@ class ReciboElectronicoPago(GeneratedsSuper):
         if self.ProveedorSistemas is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<ProveedorSistemas>%s</ProveedorSistemas>%s' % (
-                self.gds_encode(self.gds_format_string(quote_xml(self.ProveedorSistemas), input_name='ProveedorSistemas')), eol_)).encode()))
+                self.gds_encode(
+                    self.gds_format_string(quote_xml(self.ProveedorSistemas), input_name='ProveedorSistemas')),
+                eol_)).encode()))
         if self.CodigoActividadEmisor is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<CodigoActividadEmisor>%s</CodigoActividadEmisor>%s' % (
-                self.gds_encode(self.gds_format_string(quote_xml(self.CodigoActividadEmisor), input_name='CodigoActividadEmisor')),
+                self.gds_encode(
+                    self.gds_format_string(quote_xml(self.CodigoActividadEmisor), input_name='CodigoActividadEmisor')),
                 eol_)).encode()))
         if self.CodigoActividadReceptor is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<CodigoActividadReceptor>%s</CodigoActividadReceptor>%s' % (
-                self.gds_encode(self.gds_format_string(quote_xml(self.CodigoActividadReceptor), input_name='CodigoActividadReceptor')),
+                self.gds_encode(self.gds_format_string(quote_xml(self.CodigoActividadReceptor),
+                                                       input_name='CodigoActividadReceptor')),
                 eol_)).encode()))
         if self.NumeroConsecutivo is not None:
             showIndent(outfile, level, pretty_print)
@@ -396,7 +402,6 @@ class ReciboElectronicoPago(GeneratedsSuper):
         #     obj_.build(child_)
         #     self.Otros = obj_
         #     obj_.original_tagname_ = 'Otros'
-
 
 
 class EmisorType(GeneratedsSuper):
@@ -565,7 +570,6 @@ class EmisorType(GeneratedsSuper):
             CorreoElectronico_ = child_.text
             CorreoElectronico_ = self.gds_validate_string(CorreoElectronico_, node, 'CorreoElectronico')
             self.CorreoElectronico = CorreoElectronico_
-
 
 
 class ReceptorType(GeneratedsSuper):
@@ -772,7 +776,6 @@ class ReceptorType(GeneratedsSuper):
             self.CorreoElectronico = child_.text
 
 
-
 class IdentificacionType(GeneratedsSuper):
     subclass = None
     superclass = None
@@ -877,7 +880,6 @@ class IdentificacionType(GeneratedsSuper):
             Numero_ = child_.text
             Numero_ = self.gds_validate_string(Numero_, node, 'Numero')
             self.Numero = Numero_
-
 
 
 class UbicacionType(GeneratedsSuper):
@@ -1031,7 +1033,6 @@ class UbicacionType(GeneratedsSuper):
             self.OtrasSenas = OtrasSenas_
 
 
-
 class TelefonoType(GeneratedsSuper):
     subclass = None
     superclass = None
@@ -1131,7 +1132,6 @@ class TelefonoType(GeneratedsSuper):
             self.CodigoPais = child_.text
         elif nodeName_ == 'NumTelefono':
             self.NumTelefono = child_.text
-
 
 
 class ExoneracionType(GeneratedsSuper):
@@ -1301,7 +1301,6 @@ class ExoneracionType(GeneratedsSuper):
             self.MontoExoneracion = child_.text
 
 
-
 class ImpuestoType(GeneratedsSuper):
     subclass = None
     superclass = None
@@ -1461,7 +1460,6 @@ class ImpuestoType(GeneratedsSuper):
             obj_.original_tagname_ = 'Exoneracion'
 
 
-
 class CodigoType(GeneratedsSuper):
     subclass = None
     superclass = None
@@ -1560,7 +1558,6 @@ class CodigoType(GeneratedsSuper):
             self.Tipo = child_.text
         elif nodeName_ == 'Codigo':
             self.Codigo = child_.text
-
 
 
 class DescuentoType(GeneratedsSuper):
@@ -1663,7 +1660,6 @@ class DescuentoType(GeneratedsSuper):
             self.MontoDescuento = float(child_.text)
         elif nodeName_ == 'NaturalezaDescuento':
             self.NaturalezaDescuento = child_.text
-
 
 
 class OtrosCargosType(GeneratedsSuper):
@@ -1824,7 +1820,6 @@ class OtrosCargosType(GeneratedsSuper):
             self.MontoCargo = child_.text
 
 
-
 class CodigoMonedaType(GeneratedsSuper):
     subclass = None
     superclass = None
@@ -1927,7 +1922,6 @@ class CodigoMonedaType(GeneratedsSuper):
             self.TipoCambio = child_.text
 
 
-
 class DetalleServicioType(GeneratedsSuper):
     subclass = None
     superclass = None
@@ -2027,7 +2021,6 @@ class DetalleServicioType(GeneratedsSuper):
             obj_.build(child_)
             self.LineaDetalle.append(obj_)
             obj_.original_tagname_ = 'LineaDetalle'
-
 
 
 class LineaDetalleType(GeneratedsSuper):
@@ -2295,12 +2288,14 @@ class LineaDetalleType(GeneratedsSuper):
         if self.RegistroMedicamento is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<RegistroMedicamento>%s</RegistroMedicamento>%s' % (
-                self.gds_encode(self.gds_format_string(quote_xml(self.RegistroMedicamento), input_name='RegistroMedicamento')),
+                self.gds_encode(
+                    self.gds_format_string(quote_xml(self.RegistroMedicamento), input_name='RegistroMedicamento')),
                 eol_)).encode()))
         if self.FormaFarmaceutica is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<FormaFarmaceutica>%s</FormaFarmaceutica>%s' % (
-                self.gds_encode(self.gds_format_string(quote_xml(self.FormaFarmaceutica), input_name='FormaFarmaceutica')),
+                self.gds_encode(
+                    self.gds_format_string(quote_xml(self.FormaFarmaceutica), input_name='FormaFarmaceutica')),
                 eol_)).encode()))
         if self.PrecioUnitario is not None:
             showIndent(outfile, level, pretty_print)
@@ -2382,7 +2377,6 @@ class LineaDetalleType(GeneratedsSuper):
             self.ImpuestoNeto = child_.text
         elif nodeName_ == 'MontoTotalLinea':
             self.MontoTotalLinea = child_.text
-
 
 
 class ResumenFacturaType(GeneratedsSuper):
@@ -2704,7 +2698,6 @@ class ResumenFacturaType(GeneratedsSuper):
             self.TotalComprobante = child_.text
 
 
-
 class InformacionReferenciaType(GeneratedsSuper):
     subclass = None
     superclass = None
@@ -2945,7 +2938,6 @@ class OtrosType(GeneratedsSuper):
             OtroContenido_.export(outfile, level, namespace_, name_='OtroContenido', pretty_print=pretty_print)
 
 
-
 class OtroTextoType(GeneratedsSuper):
     """Código opcional para facilitar la identificación del elemento."""
     subclass = None
@@ -3007,7 +2999,6 @@ class OtroTextoType(GeneratedsSuper):
     def exportChildren(self, outfile, level, namespace_='', name_='OtroTextoType', fromsubclass_=False,
                        pretty_print=True):
         pass
-
 
 
 class OtroContenidoType(GeneratedsSuper):
@@ -3076,6 +3067,7 @@ class OtroContenidoType(GeneratedsSuper):
             eol_ = ''
         if self.anytypeobjs_ is not None:
             self.anytypeobjs_.export(outfile, level, namespace_, pretty_print=pretty_print)
+
 
 # end class OtroContenidoType
 

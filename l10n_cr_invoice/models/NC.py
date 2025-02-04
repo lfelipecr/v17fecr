@@ -18,7 +18,6 @@ if sys.version_info.major == 2:
 else:
     BaseStrType_ = str
 
-
 try:
     from generatedsnamespaces import GenerateDSNamespaceDefs as GenerateDSNamespaceDefs_
 except ImportError:
@@ -50,7 +49,8 @@ class NotaCreditoElectronica(GeneratedsSuper):
     superclass = None
 
     def __init__(self, Clave, ProveedorSistemas, CodigoActividadEmisor, NumeroConsecutivo, FechaEmision, Emisor,
-                 CondicionVenta, Receptor=None, PlazoCredito=0, CodigoActividadReceptor=None, MedioPago=None, DetalleServicio=None,
+                 CondicionVenta, Receptor=None, PlazoCredito=0, CodigoActividadReceptor=None, MedioPago=None,
+                 DetalleServicio=None,
                  OtrosCargos=None, ResumenFactura=None, InformacionReferencia=None, Normativa=None, Otros=None):
         self.original_tagname_ = None
         self.Clave = Clave
@@ -94,6 +94,7 @@ class NotaCreditoElectronica(GeneratedsSuper):
             return NotaCreditoElectronica.subclass(*args_, **kwargs_)
         else:
             return NotaCreditoElectronica(*args_, **kwargs_)
+
     factory = staticmethod(factory)
 
     def get_Clave(self):
@@ -295,7 +296,8 @@ class NotaCreditoElectronica(GeneratedsSuper):
         if self.CodigoActividadEmisor is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<CodigoActividadEmisor>%s</CodigoActividadEmisor>%s' % (
-                self.gds_encode(self.gds_format_string(quote_xml(self.CodigoActividadEmisor), input_name='CodigoActividadEmisor')),
+                self.gds_encode(
+                    self.gds_format_string(quote_xml(self.CodigoActividadEmisor), input_name='CodigoActividadEmisor')),
                 eol_)).encode()))
         if self.CodigoActividadReceptor is not None:
             showIndent(outfile, level, pretty_print)
@@ -403,7 +405,6 @@ class NotaCreditoElectronica(GeneratedsSuper):
             obj_.build(child_)
             self.InformacionReferencia.append(obj_)
             obj_.original_tagname_ = 'InformacionReferencia'
-
 
 
 class EmisorType(GeneratedsSuper):
@@ -567,7 +568,6 @@ class EmisorType(GeneratedsSuper):
             obj_.original_tagname_ = 'Telefono'
         elif nodeName_ == 'CorreoElectronico':
             self.CorreoElectronico = child_.text
-
 
 
 class ReceptorType(GeneratedsSuper):
@@ -864,7 +864,6 @@ class IdentificacionType(GeneratedsSuper):
             self.Tipo = child_.text
         elif nodeName_ == 'Numero':
             self.Numero = child_.text
-
 
 
 class UbicacionType(GeneratedsSuper):
@@ -1288,7 +1287,8 @@ class ImpuestoType(GeneratedsSuper):
     subclass = None
     superclass = None
 
-    def __init__(self, Codigo=None, CodigoTarifaIVA=None, Tarifa=None, FactorIVA=None, Monto=None, MontoExportacion=None,
+    def __init__(self, Codigo=None, CodigoTarifaIVA=None, Tarifa=None, FactorIVA=None, Monto=None,
+                 MontoExportacion=None,
                  Exoneracion=None):
         self.original_tagname_ = None
         self.Codigo = Codigo
@@ -2288,7 +2288,8 @@ class LineaDetalleType(GeneratedsSuper):
         if self.CodigoCABYS is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<CodigoCABYS>%s</CodigoCABYS>%s' % (
-                self.gds_encode(self.gds_format_string(quote_xml(self.CodigoCABYS), input_name='CodigoCABYS')), eol_)).encode()))
+                self.gds_encode(self.gds_format_string(quote_xml(self.CodigoCABYS), input_name='CodigoCABYS')),
+                eol_)).encode()))
         for CodigoComercial_ in self.CodigoComercial:
             CodigoComercial_.export(outfile, level, namespace_, name_='CodigoComercial', pretty_print=pretty_print)
         if self.Cantidad is not None:
@@ -2313,12 +2314,14 @@ class LineaDetalleType(GeneratedsSuper):
         if self.RegistroMedicamento is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<RegistroMedicamento>%s</RegistroMedicamento>%s' % (
-                self.gds_encode(self.gds_format_string(quote_xml(self.RegistroMedicamento), input_name='RegistroMedicamento')),
+                self.gds_encode(
+                    self.gds_format_string(quote_xml(self.RegistroMedicamento), input_name='RegistroMedicamento')),
                 eol_)).encode()))
         if self.FormaFarmaceutica is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<FormaFarmaceutica>%s</FormaFarmaceutica>%s' % (
-                self.gds_encode(self.gds_format_string(quote_xml(self.FormaFarmaceutica), input_name='FormaFarmaceutica')),
+                self.gds_encode(
+                    self.gds_format_string(quote_xml(self.FormaFarmaceutica), input_name='FormaFarmaceutica')),
                 eol_)).encode()))
         if self.PrecioUnitario is not None:
             showIndent(outfile, level, pretty_print)
@@ -2890,6 +2893,7 @@ class InformacionReferenciaType(GeneratedsSuper):
             return InformacionReferenciaType.subclass(*args_, **kwargs_)
         else:
             return InformacionReferenciaType(*args_, **kwargs_)
+
     factory = staticmethod(factory)
 
     def get_TipoDoc(self):
@@ -3087,7 +3091,6 @@ class NormativaType(GeneratedsSuper):
                 eol_)).encode()))
 
 
-
 class OtrosType(GeneratedsSuper):
     subclass = None
     superclass = None
@@ -3178,7 +3181,6 @@ class OtrosType(GeneratedsSuper):
             OtroContenido_.export(outfile, level, namespace_, name_='OtroContenido', pretty_print=pretty_print)
 
 
-
 class OtroTextoType(GeneratedsSuper):
     """Código opcional para facilitar la identificación del elemento."""
     subclass = None
@@ -3240,7 +3242,6 @@ class OtroTextoType(GeneratedsSuper):
     def exportChildren(self, outfile, level, namespace_='', name_='OtroTextoType', fromsubclass_=False,
                        pretty_print=True):
         pass
-
 
 
 class OtroContenidoType(GeneratedsSuper):
@@ -3309,6 +3310,7 @@ class OtroContenidoType(GeneratedsSuper):
             eol_ = ''
         if self.anytypeobjs_ is not None:
             self.anytypeobjs_.export(outfile, level, namespace_, pretty_print=pretty_print)
+
 
 # end class OtroContenidoType
 
