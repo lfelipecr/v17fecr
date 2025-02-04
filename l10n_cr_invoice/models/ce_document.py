@@ -572,8 +572,8 @@ class Document(models.Model):
                 raise ValidationError(_('Debe especificar VAT.'))
             receptor_name = self.limit(partner_id.name, 80)
             receptor = classdoc.ReceptorType(Nombre=receptor_name, Identificacion=None)
-            receptor.set_IdentificacionExtranjero(self.limit(partner_id.vat, 20))
-            receptor.set_OtrasSenasExtranjero(partner_id.street or "NA")
+            # receptor.set_IdentificacionExtranjero(self.limit(partner_id.vat, 20))
+            # receptor.set_OtrasSenasExtranjero(partner_id.street or "NA")
             if partner_id.fax and partner_id.country_id:
                 if isinstance(partner_id.fax, str):
                     fax = int(partner_id.fax.replace('-', ''))
@@ -820,15 +820,15 @@ class Document(models.Model):
 
                 item = classdoc.LineaDetalleType(
                     NumeroLinea=i,
-                    CodigoCABYS=self.voucher_type_code in ("01", "02", "03", "04") and product_id.cabys_code or None,
+                    # CodigoCABYS=self.voucher_type_code not in ("01", "02", "03", "04") and product_id.cabys_code or None,
                     Cantidad=abs(quantity),
                     PrecioUnitario=abs(line.price_unit),
                 )
                 if self.voucher_type_code in ["01", "04"]:
                     item.set_ImpuestoAsumidoEmisorFabrica(0.00)
 
-                # if self.voucher_type_code in ("01", "02", "03", "04"):
-                #     item.set_CodigoCABYS(product_id.cabys_code)
+                if self.voucher_type_code not in ["10"]:
+                    item.set_CodigoCABYS(product_id.cabys_code)
 
                 self.set_item_additional_vals(line, item, cedoc, classdoc)
 
@@ -955,6 +955,8 @@ class Document(models.Model):
                                               else
                                               impuesto.get_Monto() - impuesto.get_Exoneracion().get_MontoExoneracion()
                                           ))
+                    else:
+                        impuesto_neto = impuesto.get_Monto()
 
                     # if imp.amount:
                     #     item.add_Impuesto(impuesto)
@@ -979,7 +981,8 @@ class Document(models.Model):
 
                 monto_total_linea = impuesto_neto + abs(subtotal_line)
                 total_impuestos += impuesto_neto
-                item.set_ImpuestoNeto(abs(impuesto_neto))
+                if self.voucher_type_id.code != '09':
+                    item.set_ImpuestoNeto(abs(impuesto_neto))
                 item.set_MontoTotalLinea(abs(monto_total_linea))
                 detail.add_LineaDetalle(item)
 

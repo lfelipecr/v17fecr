@@ -2029,7 +2029,7 @@ class LineaDetalleType(GeneratedsSuper):
     subclass = None
     superclass = None
 
-    def __init__(self, NumeroLinea, CodigoCABYS, Cantidad, BaseImponible=None, ImpuestoAsumidoEmisorFabrica=None,
+    def __init__(self, NumeroLinea, Cantidad, CodigoCABYS=None, BaseImponible=None, ImpuestoAsumidoEmisorFabrica=None,
                  PartidaArancelaria=None, CodigoComercial=None,
                  UnidadMedida=None, UnidadMedidaComercial=None, Detalle=None, RegistroMedicamento=None,
                  FormaFarmaceutica=None, PrecioUnitario=None, MontoTotal=None,

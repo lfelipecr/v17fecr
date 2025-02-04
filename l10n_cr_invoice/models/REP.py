@@ -2027,13 +2027,12 @@ class LineaDetalleType(GeneratedsSuper):
     subclass = None
     superclass = None
 
-    def __init__(self, NumeroLinea, Codigo, Cantidad, CodigoComercial=None, UnidadMedida=None,
+    def __init__(self, NumeroLinea, Cantidad, CodigoComercial=None, UnidadMedida=None,
                  UnidadMedidaComercial=None, Detalle=None, RegistroMedicamento=None, FormaFarmaceutica=None,
                  PrecioUnitario=None, MontoTotal=0.00, Descuento=None, SubTotal=None, BaseImponible=None,
                  Impuesto=None, ImpuestoNeto=None, MontoTotalLinea=None):
         self.original_tagname_ = None
         self.NumeroLinea = NumeroLinea
-        self.Codigo = Codigo
         if CodigoComercial is None:
             self.CodigoComercial = []
         else:
@@ -2077,12 +2076,6 @@ class LineaDetalleType(GeneratedsSuper):
 
     def set_NumeroLinea(self, NumeroLinea):
         self.NumeroLinea = NumeroLinea
-
-    def get_Codigo(self):
-        return self.Codigo
-
-    def set_Codigo(self, Codigo):
-        self.Codigo = Codigo
 
     def get_CodigoComercial(self):
         return self.CodigoComercial
@@ -2204,7 +2197,6 @@ class LineaDetalleType(GeneratedsSuper):
     def hasContent_(self):
         if (
                 self.NumeroLinea is not None or
-                self.Codigo is not None or
                 self.CodigoComercial or
                 self.Cantidad is not None or
                 self.UnidadMedida is not None or
@@ -2260,10 +2252,6 @@ class LineaDetalleType(GeneratedsSuper):
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<NumeroLinea>%s</NumeroLinea>%s' % (
                 self.gds_format_integer(self.NumeroLinea, input_name='NumeroLinea'), eol_)).encode()))
-        if self.Codigo is not None:
-            showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<Codigo>%s</Codigo>%s' % (
-                self.gds_encode(self.gds_format_string(quote_xml(self.Codigo), input_name='Codigo')), eol_)).encode()))
         for CodigoComercial_ in self.CodigoComercial:
             CodigoComercial_.export(outfile, level, namespace_, name_='CodigoComercial', pretty_print=pretty_print)
         if self.Cantidad is not None:
