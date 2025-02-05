@@ -1649,14 +1649,14 @@ class OtrosCargosType(GeneratedsSuper):
     subclass = None
     superclass = None
 
-    def __init__(self, TipoDocumento, MontoCargo, NumeroIdentidadTercero=None, NombreTercero=None, Detalle=None,
-                 Porcentaje=None):
+    def __init__(self, TipoDocumentoOC, MontoCargo, NumeroIdentidadTercero=None, NombreTercero=None, Detalle=None,
+                 PorcentajeOC=None):
         self.original_tagname_ = None
-        self.TipoDocumento = TipoDocumento
+        self.TipoDocumentoOC = TipoDocumentoOC
         self.NumeroIdentidadTercero = NumeroIdentidadTercero
         self.NombreTercero = NombreTercero
         self.Detalle = Detalle
-        self.Porcentaje = Porcentaje
+        self.PorcentajeOC = PorcentajeOC
         self.MontoCargo = MontoCargo
 
     def factory(*args_, **kwargs_):
@@ -1672,11 +1672,11 @@ class OtrosCargosType(GeneratedsSuper):
 
     factory = staticmethod(factory)
 
-    def get_TipoDocumento(self):
-        return self.TipoDocumento
+    def get_TipoDocumentoOC(self):
+        return self.TipoDocumentoOC
 
-    def set_TipoDocumento(self, TipoDocumento):
-        self.TipoDocumento = TipoDocumento
+    def set_TipoDocumentoOC(self, TipoDocumentoOC):
+        self.TipoDocumentoOC = TipoDocumentoOC
 
     def get_NumeroIdentidadTercero(self):
         return self.NumeroIdentidadTercero
@@ -1696,11 +1696,11 @@ class OtrosCargosType(GeneratedsSuper):
     def set_Detalle(self, Detalle):
         self.Detalle = Detalle
 
-    def get_Porcentaje(self):
+    def get_PorcentajeOC(self):
         return self.Porcentaje
 
-    def set_Porcentaje(self, Porcentaje):
-        self.Porcentaje = Porcentaje
+    def set_PorcentajeOC(self, PorcentajeOC):
+        self.PorcentajeOC = PorcentajeOC
 
     def get_MontoCargo(self):
         return self.MontoCargo
@@ -1710,11 +1710,11 @@ class OtrosCargosType(GeneratedsSuper):
 
     def hasContent_(self):
         if (
-                self.TipoDocumento is not None or
+                self.TipoDocumentoOC is not None or
                 self.NumeroIdentidadTercero is not None or
                 self.NombreTercero is not None or
                 self.Detalle is not None or
-                self.Porcentaje is not None or
+                self.PorcentajeOC is not None or
                 self.MontoCargo is not None
         ):
             return True
@@ -1752,10 +1752,10 @@ class OtrosCargosType(GeneratedsSuper):
             eol_ = '\n'
         else:
             eol_ = ''
-        if self.TipoDocumento is not None:
+        if self.TipoDocumentoOC is not None:
             showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<TipoDocumento>%s</TipoDocumento>%s' % (
-                self.gds_encode(self.gds_format_string(quote_xml(self.TipoDocumento), input_name='TipoDocumento')),
+            outfile.write(bytes(('<TipoDocumentoOC>%s</TipoDocumentoOC>%s' % (
+                self.gds_encode(self.gds_format_string(quote_xml(self.TipoDocumentoOC), input_name='TipoDocumentoOC')),
                 eol_)).encode()))
         if self.NumeroIdentidadTercero is not None:
             showIndent(outfile, level, pretty_print)
@@ -1772,10 +1772,10 @@ class OtrosCargosType(GeneratedsSuper):
             outfile.write(bytes(('<Detalle>%s</Detalle>%s' % (
                 self.gds_encode(self.gds_format_string(quote_xml(self.Detalle), input_name='Detalle')),
                 eol_)).encode()))
-        if self.Porcentaje is not None:
+        if self.PorcentajeOC is not None:
             showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<Porcentaje>%s</Porcentaje>%s' % (
-                self.gds_format_float(self.Porcentaje, input_name='Porcentaje'), eol_)).encode()))
+            outfile.write(bytes(('<PorcentajeOC>%s</PorcentajeOC>%s' % (
+                self.gds_format_float(self.PorcentajeOC, input_name='PorcentajeOC'), eol_)).encode()))
         if self.MontoCargo is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<MontoCargo>%s</MontoCargo>%s' % (

@@ -208,9 +208,6 @@ class Document(models.Model):
                                           Receptor=receptor,
                                           CondicionVenta=get_condition_sale(),
                                           )
-            # if get_condition_sale() in ("02", "08", "10"):
-                # cedoc.set_MedioPago(get_payment_way())
-
             other_charges = self._gen_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
@@ -227,11 +224,7 @@ class Document(models.Model):
                                           FechaEmision=now,
                                           Emisor=emisor,
                                           CondicionVenta=get_condition_sale(),
-                                          # MedioPago=get_payment_way(),
                                           )
-            # if get_condition_sale() in ("02", "08", "10"):
-            #     cedoc.set_MedioPago(get_payment_way())
-
             other_charges = self._gen_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
@@ -247,7 +240,7 @@ class Document(models.Model):
                                              FechaEmision=now,
                                              Emisor=emisor,
                                              CondicionVenta=get_condition_sale(),
-                                             MedioPago=get_payment_way(),
+                                             # MedioPago=get_payment_way(),
                                              )
             receptor = self.gen_receptor(classdoc)
             cedoc.set_Receptor(receptor)
@@ -268,11 +261,7 @@ class Document(models.Model):
                                               FechaEmision=now,
                                               Emisor=emisor,
                                               CondicionVenta=get_condition_sale(),
-                                              # MedioPago=get_payment_way(),
                                               )
-            # if get_condition_sale() in ("02", "08", "10"):
-            #     cedoc.set_MedioPago(get_payment_way())
-
             receptor = self.gen_receptor(classdoc)
             cedoc.set_Receptor(receptor)
             other_charges = self._gen_other_charges(classdoc)
@@ -295,7 +284,7 @@ class Document(models.Model):
                                                  Emisor=emisor,
                                                  Receptor=receptor,
                                                  CondicionVenta=get_condition_sale(),
-                                                 MedioPago=get_payment_way(),
+                                                 # MedioPago=get_payment_way(),
                                                  )
             other_charges = self._gen_other_charges(classdoc)
             if other_charges:
@@ -313,7 +302,6 @@ class Document(models.Model):
                                                       FechaEmision=now,
                                                       Emisor=emisor,
                                                       CondicionVenta=get_condition_sale(),
-                                                      # MedioPago=get_payment_way(),
                                                       )
 
             other_charges = self._gen_other_charges(classdoc)
@@ -333,7 +321,7 @@ class Document(models.Model):
                                               FechaEmision=now,
                                               Emisor=emisor,
                                               CondicionVenta=get_condition_sale(),
-                                              MedioPago=get_payment_way(),
+                                              # MedioPago=get_payment_way(),
                                               )
             other_charges = self._gen_other_charges(classdoc)
             if other_charges:
@@ -629,6 +617,46 @@ class Document(models.Model):
 
             return receptor
 
+    # def _gen_other_charges(self, classdoc):
+    #     """ Otros cargos que forman parte del costo total de la línea de detalle.
+    #
+    #         :param object classdoc: Clase del tipo de documento.
+    #         :returns: list
+    #         """
+    #
+    #     other_charges = []
+    #     other_group_id = self.env["account.tax.group"].search(
+    #         [("name", '=', 'Impuesto de servicio 10%'),
+    #          ('company_id', 'parent_of', self.company_id.ids),
+    #          ('country_id', '=', self.env.ref("base.cr").id)], limit=1)
+    #     if self.invoice_id:
+    #         lines = self.invoice_id.invoice_line_ids
+    #     else:
+    #         if 'order_id' in self._fields:
+    #             order_id = self.order_id
+    #             lines = order_id.lines
+    #
+    #     for i, line in enumerate(self._iterable_products_xml(lines),  1):
+    #         display_type = False
+    #         if self.invoice_id:
+    #             if line.display_type != 'product':
+    #                 display_type = True
+    #
+    #         if not display_type:
+    #             if self.invoice_id:
+    #                 taxes = line.tax_ids
+    #             else:
+    #                 taxes = line.tax_ids_after_fiscal_position
+    #
+    #             for t in taxes.filtered(lambda l: l.tax_group_id.id == other_group_id.id):
+    #                 charges = classdoc.OtrosCargosType(TipoDocumento="06",
+    #                                                    MontoCargo=abs(line.price_subtotal * (t.amount / 100)),
+    #                                                    Porcentaje=t.amount,
+    #                                                    Detalle=t.name,
+    #                                                    )
+    #                 other_charges.append(charges)
+    #
+    #     return other_charges
     def _gen_other_charges(self, classdoc):
         """ Otros cargos que forman parte del costo total de la línea de detalle.
 
@@ -661,14 +689,32 @@ class Document(models.Model):
                     taxes = line.tax_ids_after_fiscal_position
 
                 for t in taxes.filtered(lambda l: l.tax_group_id.id == other_group_id.id):
-                    charges = classdoc.OtrosCargosType(TipoDocumento="06",
-                                                       MontoCargo=abs(line.price_subtotal * (t.amount / 100)),
-                                                       Porcentaje=t.amount,
-                                                       Detalle=t.name,
-                                                       )
+                    charges = {"document_type": "06", "charge_amount": abs(line.price_subtotal * (t.amount / 100)), "percent": t.amount, "detail": t.name}
                     other_charges.append(charges)
 
-        return other_charges
+        # Usamos defaultdict para agrupar los cargos por tipo de documento y porcentaje
+        grupos = defaultdict(lambda: {"detail": "", "charge_amount": 0})
+        for item in other_charges:
+            clave = (item["document_type"], item["percent"])
+            grupos[clave]["detail"] = item["detail"]  # Asigna el detalle
+            grupos[clave]["charge_amount"] += item["charge_amount"]  # Suma el monto
+
+        # Convertimos el resultado a una lista de diccionarios
+        resultado = [
+            {"document_type": k[0], "percent": k[1], "detail": v["detail"], "charge_amount": v["charge_amount"]}
+            for k, v in grupos.items()
+        ]
+
+        other_charges_obj = []
+        for r in resultado:
+            charges = classdoc.OtrosCargosType(TipoDocumentoOC=r["document_type"],
+                                               MontoCargo=r["charge_amount"],
+                                               PorcentajeOC=r["percent"],
+                                               Detalle=r["detail"],
+                                               )
+            other_charges_obj.append(charges)
+
+        return other_charges_obj
 
     def _iterable_products_xml(self, lines):
         return lines
@@ -810,11 +856,11 @@ class Document(models.Model):
                             'Por favor configure los campos código y tarifa '
                             'para el impuesto {}'.format(tax.name)
                         )
-                    if not tax.tax_scope:
-                        raise ValidationError(
-                            'Por favor configure el campo ámbito de impuesto '
-                            'para el impuesto {}'.format(tax.name)
-                        )
+                    # if not tax.tax_scope:
+                    #     raise ValidationError(
+                    #         'Por favor configure el campo ámbito de impuesto '
+                    #         'para el impuesto {}'.format(tax.name)
+                    #     )
 
                 if self.voucher_type_code != "10" and not product_id.cabys_code:
                     raise ValidationError(
@@ -827,7 +873,6 @@ class Document(models.Model):
 
                 item = classdoc.LineaDetalleType(
                     NumeroLinea=i,
-                    # CodigoCABYS=self.voucher_type_code not in ("01", "02", "03", "04") and product_id.cabys_code or None,
                     Cantidad=abs(quantity),
                     PrecioUnitario=abs(line.price_unit),
                 )
