@@ -693,20 +693,20 @@ class Document(models.Model):
                     other_charges.append(charges)
 
         # Usamos defaultdict para agrupar los cargos por tipo de documento y porcentaje
-        grupos = defaultdict(lambda: {"detail": "", "charge_amount": 0})
+        group_charge = defaultdict(lambda: {"detail": "", "charge_amount": 0})
         for item in other_charges:
             clave = (item["document_type"], item["percent"])
-            grupos[clave]["detail"] = item["detail"]  # Asigna el detalle
-            grupos[clave]["charge_amount"] += item["charge_amount"]  # Suma el monto
+            group_charge[clave]["detail"] = item["detail"]
+            group_charge[clave]["charge_amount"] += item["charge_amount"]
 
         # Convertimos el resultado a una lista de diccionarios
-        resultado = [
+        result = [
             {"document_type": k[0], "percent": k[1], "detail": v["detail"], "charge_amount": v["charge_amount"]}
-            for k, v in grupos.items()
+            for k, v in group_charge.items()
         ]
 
         other_charges_obj = []
-        for r in resultado:
+        for r in result:
             charges = classdoc.OtrosCargosType(TipoDocumentoOC=r["document_type"],
                                                MontoCargo=r["charge_amount"],
                                                PorcentajeOC=r["percent"],
@@ -981,21 +981,6 @@ class Document(models.Model):
                                 impuesto.set_Exoneracion(exoneration)
                                 break
 
-                    # if t.amount:
-                    #     if product_id.detailed_type == 'service':
-                    #         totalServExonerado += round(base_line * porcentaje_exoneracion, 5)
-                    #         total_servicio_gravado += base_line * (1 - porcentaje_exoneracion)
-                    #     else:
-                    #         total_mercaderia_exonerado += base_line * porcentaje_exoneracion
-                    #         total_mercaderia_gravado += base_line * (1 - porcentaje_exoneracion)
-                    # else:
-                    #     if product_id.detailed_type == 'service':
-                    #         totalServExonerado += round(base_line * porcentaje_exoneracion, 5)
-                    #         total_servicio_exento += subtotal_line
-                    #     else:
-                    #         total_mercaderia_exonerado += base_line * porcentaje_exoneracion
-                    #         total_mercaderia_exento += subtotal_line
-
                     monto_impuesto = float(subtotal_line * imp.amount) / 100
                     impuesto.set_Monto(abs(monto_impuesto))
                     if self.voucher_type_id.code != '09':
@@ -1014,22 +999,6 @@ class Document(models.Model):
                     #     item.add_Impuesto(impuesto)
 
                     item.add_Impuesto(impuesto)
-
-                # # total_service = self._get_item_total_vals(lines, ['service'])
-                # total_service = self._get_item_total_vals(cedoc, ['service'])
-                # # total_product = self._get_item_total_vals(lines, ['consu', 'product'])
-                # total_product = self._get_item_total_vals(cedoc, ['consu'])
-                # totals_vals = {"TotalServ": total_service,
-                #                "TotalMercancias": total_product}
-                # # totals_vals = totals_vals
-                # if totals_vals["TotalServ"]:
-                #     total_servicio_gravado = totals_vals["TotalServ"]['total_taxable']
-                #     total_servicio_exento = totals_vals["TotalServ"]['total_exempt']
-                #     totalServExonerado = totals_vals["TotalServ"]['total_exonerado']
-                # if totals_vals["TotalMercancias"]:
-                #     total_mercaderia_gravado = totals_vals["TotalMercancias"]['total_taxable']
-                #     total_mercaderia_exento = totals_vals["TotalMercancias"]['total_exempt']
-                #     total_mercaderia_exonerado = totals_vals["TotalMercancias"]['total_exonerado']
 
                 monto_total_linea = impuesto_neto + abs(subtotal_line)
                 total_impuestos += impuesto_neto
@@ -1140,8 +1109,6 @@ class Document(models.Model):
                                                              ('country_id', '=', self.env.ref("base.cr").id)
                                                              ], limit=1)
                 if tax_iva_id.id not in tax_total_values:
-                # if tax_code not in tax_total_values:
-                    # tax_total_values[tax_code] = {
                     tax_total_values[tax_iva_id.id] = {
                         'tax_code': tax_code,
                         'iva_tax_rate_code': iva_tax_rate_code,
@@ -1149,7 +1116,6 @@ class Document(models.Model):
                     }
                 else:
                     tax_total_values[tax_iva_id.id]['amount_total'] += amount_total
-                    # tax_total_values[tax_code]['amount_total'] += amount_total
 
         return tax_total_values
 
