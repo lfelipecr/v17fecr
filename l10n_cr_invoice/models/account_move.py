@@ -398,11 +398,12 @@ class AccountMove(models.Model):
     # ===== BUTTONS =====
 
     def button_draft(self):
-        if self.document_id and self.ind_state in ['aceptado', 'procesando', 'recibido']:
-            if not self._context.get("cancelled_by_dgii", False):
-                raise UserError("No puede establecer a borrador una factura enviada a Hacienda.")
-        elif self.document_id and self.ind_state in ['not_sent']:
-            self.document_id.unlink()
+        if self.l10n_cr_fiscal_journal and self.country_code == 'CR':
+            if self.document_id and self.ind_state in ['aceptado', 'procesando', 'recibido']:
+                if not self._context.get("cancelled_by_dgii", False):
+                    raise UserError("No puede establecer a borrador una factura enviada a Hacienda.")
+            elif self.document_id and self.ind_state in ['not_sent']:
+                self.document_id.unlink()
 
         res = super(AccountMove, self).button_draft()
         return res
