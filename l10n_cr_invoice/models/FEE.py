@@ -936,7 +936,8 @@ class ImpuestoType(GeneratedsSuper):
     subclass = None
     superclass = None
 
-    def __init__(self, Codigo=None, CodigoTarifaIVA=None, Tarifa=None, FactorIVA=None, Monto=None, MontoExportacion=None):
+    def __init__(self, Codigo=None, CodigoTarifaIVA=None, Tarifa=None, FactorIVA=None, Monto=None,
+                 MontoExportacion=None, indicator_prod_service=None):
         self.original_tagname_ = None
         self.Codigo = Codigo
         self.CodigoTarifaIVA = CodigoTarifaIVA
@@ -944,6 +945,7 @@ class ImpuestoType(GeneratedsSuper):
         self.FactorIVA = FactorIVA
         self.Monto = Monto
         self.MontoExportacion = MontoExportacion
+        self.indicator_prod_service = indicator_prod_service
 
     def get_Codigo(self):
         return self.Codigo

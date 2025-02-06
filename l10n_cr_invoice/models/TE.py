@@ -955,7 +955,8 @@ class ImpuestoType(GeneratedsSuper):
     subclass = None
     superclass = None
 
-    def __init__(self, Codigo=None, CodigoTarifaIVA=None, Tarifa=None, FactorIVA=None, Monto=None, Exoneracion=None):
+    def __init__(self, Codigo=None, CodigoTarifaIVA=None, Tarifa=None, FactorIVA=None, Monto=None, Exoneracion=None,
+                 indicator_prod_service=None):
         self.original_tagname_ = None
         self.Codigo = Codigo
         self.CodigoTarifaIVA = CodigoTarifaIVA
@@ -963,6 +964,7 @@ class ImpuestoType(GeneratedsSuper):
         self.FactorIVA = FactorIVA
         self.Monto = Monto
         self.Exoneracion = Exoneracion
+        self.indicator_prod_service = indicator_prod_service
 
     def get_Codigo(self):
         return self.Codigo
@@ -1524,7 +1526,7 @@ class LineaDetalleType(GeneratedsSuper):
     def get_CodigoCABYS(self):
         return self.Codigo
 
-    def set_CodigoCABYS(self, Codigo):
+    def set_CodigoCABYS(self, CodigoCABYS):
         self.CodigoCABYS = CodigoCABYS
 
     def get_CodigoComercial(self):

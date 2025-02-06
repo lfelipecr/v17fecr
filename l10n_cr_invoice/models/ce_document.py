@@ -423,10 +423,6 @@ class Document(models.Model):
                 (partner_id.distrito_id.code is False)):
             raise ValidationError(_('Your Company is missing some address required values (State, Canton or Distrito)'))
 
-        # emisor = classdoc.EmisorType(Nombre=emisor_name,
-        #                              Identificacion=identificacion,
-        #                              # Ubicacion=ubicacion,
-        #                              CorreoElectronico=partner_id.email)
         if voucher_type_code == '10':
             emisor = classdoc.EmisorType(Nombre=emisor_name,
                                          Identificacion=identificacion,
@@ -457,11 +453,6 @@ class Document(models.Model):
             phone = phonenumbers.parse(tel, 'CR')
             emisor.set_Telefono(classdoc.TelefonoType(CodigoPais=phone.country_code,
                                                       NumTelefono=phone.national_number))
-        # if partner_id.fax and partner_id.country_id:
-        #     if isinstance(partner_id.fax, str):
-        #         fax = int(partner_id.fax.replace('-', ''))
-        #         emisor.set_Fax(classdoc.TelefonoType(CodigoPais=partner_id.country_id.phone_code,
-        #                                              NumTelefono=fax))
 
         return emisor
 
@@ -617,46 +608,6 @@ class Document(models.Model):
 
             return receptor
 
-    # def _gen_other_charges(self, classdoc):
-    #     """ Otros cargos que forman parte del costo total de la línea de detalle.
-    #
-    #         :param object classdoc: Clase del tipo de documento.
-    #         :returns: list
-    #         """
-    #
-    #     other_charges = []
-    #     other_group_id = self.env["account.tax.group"].search(
-    #         [("name", '=', 'Impuesto de servicio 10%'),
-    #          ('company_id', 'parent_of', self.company_id.ids),
-    #          ('country_id', '=', self.env.ref("base.cr").id)], limit=1)
-    #     if self.invoice_id:
-    #         lines = self.invoice_id.invoice_line_ids
-    #     else:
-    #         if 'order_id' in self._fields:
-    #             order_id = self.order_id
-    #             lines = order_id.lines
-    #
-    #     for i, line in enumerate(self._iterable_products_xml(lines),  1):
-    #         display_type = False
-    #         if self.invoice_id:
-    #             if line.display_type != 'product':
-    #                 display_type = True
-    #
-    #         if not display_type:
-    #             if self.invoice_id:
-    #                 taxes = line.tax_ids
-    #             else:
-    #                 taxes = line.tax_ids_after_fiscal_position
-    #
-    #             for t in taxes.filtered(lambda l: l.tax_group_id.id == other_group_id.id):
-    #                 charges = classdoc.OtrosCargosType(TipoDocumento="06",
-    #                                                    MontoCargo=abs(line.price_subtotal * (t.amount / 100)),
-    #                                                    Porcentaje=t.amount,
-    #                                                    Detalle=t.name,
-    #                                                    )
-    #                 other_charges.append(charges)
-    #
-    #     return other_charges
     def _gen_other_charges(self, classdoc):
         """ Otros cargos que forman parte del costo total de la línea de detalle.
 

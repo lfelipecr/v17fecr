@@ -1252,7 +1252,7 @@ class ImpuestoType(GeneratedsSuper):
     superclass = None
 
     def __init__(self, Codigo=None, CodigoTarifa=None, Tarifa=None, FactorIVA=None, Monto=None, MontoExportacion=None,
-                 Exoneracion=None):
+                 Exoneracion=None, indicator_prod_service=None):
         self.original_tagname_ = None
         self.Codigo = Codigo
         self.CodigoTarifa = CodigoTarifa
@@ -1261,6 +1261,7 @@ class ImpuestoType(GeneratedsSuper):
         self.Monto = Monto
         self.MontoExportacion = MontoExportacion
         self.Exoneracion = Exoneracion
+        self.indicator_prod_service = indicator_prod_service
 
     def factory(*args_, **kwargs_):
         if CurrentSubclassModule_ is not None:

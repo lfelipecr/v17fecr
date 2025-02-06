@@ -21,8 +21,6 @@ HACIENDA_API_STAG_URL = 'https://api-sandbox.comprobanteselectronicos.go.cr/rece
 HACIENDA_TOKEN_STAG_URL = 'https://idp.comprobanteselectronicos.go.cr/auth/realms/rut-stag/protocol/openid-connect/token'
 HACIENDA_TOKEN_PROD_URL = 'https://idp.comprobanteselectronicos.go.cr/auth/realms/rut/protocol/openid-connect/token'
 HACIENDA_RESOLUTION_URL = 'https://tribunet.hacienda.go.cr/docs/esquemas/2016/v4.1/Resolucion_Comprobantes_Electronicos_DGT-R-48-2016.pdf'
-# HACIENDA_NAMESPACE_URL = 'xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ds="http://www.w3.org/2000/09/xmldsig#" xmlns="https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.3/'
-# HACIENDA_NAMESPACE_URL = 'xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ds="http://www.w3.org/2000/09/xmldsig#" xmlns="https://cdn.comprobanteselectronicos.go.cr/xml-schemas/{version}/'.format(version=HACIENDA_VERSION)
 HACIENDA_NAMESPACE_URL = 'xmlns="https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v{version}/'.format(version=HACIENDA_VERSION)
 
 
