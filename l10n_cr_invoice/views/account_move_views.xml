@@ -26,6 +26,13 @@
                     Consultar estado Hacienda ahora</button>.
                 </div>
             </xpath>
+            <xpath expr="//h1/span/.." position="after">
+                <h4 invisible="state != 'cancel'">
+                    Cancellation Reason:
+                    <br/>
+                    <field name="l10n_cr_cancellation_type" readonly="1"/>
+                </h4>
+            </xpath>
             <xpath expr="//group[@id='header_left_group']" position="inside">
                 <field name="situation" readonly="1" invisible="move_type == 'entry' or not l10n_cr_fiscal_journal"/>
                 <field name="terminal_id"

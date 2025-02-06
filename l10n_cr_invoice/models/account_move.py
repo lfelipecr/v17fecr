@@ -22,6 +22,22 @@ class AccountMove(models.Model):
         result['economic_activity_id'] = economic_activity_ids and economic_activity_ids[0].id or False
         return result
 
+    def _get_l10n_cr_cancellation_type(self):
+        """ Return the list of cancellation types required. """
+        return [
+            ("01", _("01 - Pre-printed Invoice Impairment")),
+            ("02", _("02 - Printing Errors (Pre-printed Invoice)")),
+            ("03", _("03 - Defective Printing")),
+            ("04", _("04 - Correction of Product Information")),
+            ("05", _("05 - Product Change")),
+            ("06", _("06 - Product Return")),
+            ("07", _("07 - Product Omission")),
+            ("08", _("08 - NCF Sequence Errors")),
+            ("09", _("09 - For Cessation of Operations")),
+            ("10", _("10 - Lossing or Hurting Of Counterfoil")),
+            ("11", _("11 - Cancelled by Hacienda")),
+        ]
+
     situation = fields.Selection(
         [('normal', 'Normal'),
          ('contingency', 'Contingencia'),
@@ -60,6 +76,11 @@ class AccountMove(models.Model):
                                                                  compute='_compute_l10n_cr_available_economic_activities')
     xml_file = fields.Binary("XML File", related="document_id.xml_file")
 
+    l10n_cr_cancellation_type = fields.Selection(
+        selection="_get_l10n_cr_cancellation_type",
+        string="Cancellation Type",
+        copy=False,
+    )
     # Reference
     tipo_doc_reference_id = fields.Many2one('ce.reference.document',
                                             string="Tipo de documento de referencia",
@@ -393,7 +414,7 @@ class AccountMove(models.Model):
         if 'pos_order_ids' in self._fields and self.pos_order_ids:
             return
 
-        self.write({'state': 'cancel'})
+        self.write({'state': 'cancel', 'l10n_cr_cancellation_type': "11"})
 
     # ===== BUTTONS =====
 
