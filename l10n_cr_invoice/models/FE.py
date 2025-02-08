@@ -2385,7 +2385,7 @@ class ResumenFacturaType(GeneratedsSuper):
                  TotalMercanciasGravadas=None, TotalMercanciasExentas=None, TotalMercExonerada=None, TotalGravado=0.00,
                  TotalExento=0.00, TotalExonerado=0.00, TotalVenta=None, TotalDescuentos=0.00, TotalVentaNeta=None,
                  TotalImpuesto=0.00, TotalIVADevuelto=None, TotalOtrosCargos=None, TotalComprobante=None,
-                 TotalDesgloseImpuesto=None, MedioPago=None,):
+                 TotalDesgloseImpuesto=None, MedioPago=None):
         self.original_tagname_ = None
         self.CodigoTipoMoneda = CodigoTipoMoneda
         self.TotalServGravados = TotalServGravados

@@ -277,20 +277,21 @@ class Document(models.Model):
             emisor = self.gen_emisor(classdoc)
             receptor = self.gen_receptor(classdoc)
             cedoc = FEC.FacturaElectronicaCompra(Clave=self.name,
-                                                 CodigoActividad=activity_code_sender,
+                                                 ProveedorSistemas=provider_system,
+                                                 # CodigoActividad=activity_code_sender,
                                                  CodigoActividadReceptor=activity_code_buyer,
                                                  NumeroConsecutivo=self.number,
                                                  FechaEmision=now,
                                                  Emisor=emisor,
                                                  Receptor=receptor,
                                                  CondicionVenta=get_condition_sale(),
-                                                 # MedioPago=get_payment_way(),
                                                  )
             other_charges = self._gen_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
 
-            cedoc = self._gen_detalle_and_resumen(cedoc, classdoc)
+            cedoc = self._gen_detail_and_resumen(cedoc, classdoc)
+            self._add_informacion_referencia(cedoc, classdoc)
         if voucher_type_code == '09':
             rootTag = 'FacturaElectronicaExportacion'
             classdoc = FEE
