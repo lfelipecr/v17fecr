@@ -25,14 +25,7 @@ class Document(models.Model):
         return self.order_id and self.order_id.name or res
 
     def _add_informacion_referencia(self, cedoc, classdoc, reference_nc):
-        """Informacion Referencia
-
-                :param object cedoc: Instancia del Elemento raiz.
-                :param object classdoc: Clase del tipo de documento.
-                :param char reference_nc: Origen.
-
-                :returns: object cedoc
-                """
+        # EXTENDS 'l10n_cr_invoice'
 
         info_reference = classdoc.InformacionReferenciaType()
         if self.order_id and not self.invoice_id:
@@ -42,12 +35,10 @@ class Document(models.Model):
             else:
                 numero_ref = self.order_id.pos_order_id.clave_cr
             info_reference.set_Numero(numero_ref)
-
             date_issue = self.GetTimeNow()
             info_reference.set_FechaEmision(date_issue)
             info_reference.set_Codigo(self.order_id.reference_code_id.code)
             info_reference.set_Razon("Anulacion")
-
             cedoc.add_InformacionReferencia(info_reference)
         else:
             super()._add_informacion_referencia(cedoc, classdoc, reference_nc)
