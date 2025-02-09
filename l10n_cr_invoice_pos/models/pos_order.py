@@ -19,7 +19,7 @@ VOUCHER_TYPE_MAP = {
 class PosOrder(models.Model):
     _inherit = "pos.order"
 
-    reference_code_id = fields.Many2one("ce.reference.code", string="Código de referencia", copy=False)
+    reference_code_id = fields.Many2one("ce.reference.code", string="Reference Code", copy=False)
     pos_order_id = fields.Many2one("pos.order", string="Documento de referencia", required=False, copy=False)
     document_id = fields.Many2one('ce.document', string="Document", readonly=True, copy=False)
     voucher_type_id = fields.Many2one(related="document_id.voucher_type_id", string="Tipo de documento", store=True)

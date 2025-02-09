@@ -233,7 +233,7 @@ msgstr ""
 #. module: l10n_cr_invoice_pos
 #: model:ir.model.fields,field_description:l10n_cr_invoice_pos.field_pos_order__reference_code_id
 msgid "Código de referencia"
-msgstr ""
+msgstr "Código de referencia"
 
 #. module: l10n_cr_invoice_pos
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice_pos.report_ticket_pos
