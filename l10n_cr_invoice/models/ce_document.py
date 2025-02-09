@@ -174,8 +174,11 @@ class Document(models.Model):
         voucher_type_code = self.voucher_type_code
 
         def get_condition_sale():
+            # condition_sale = (self.invoice_id
+            #                   and self.invoice_id.invoice_payment_term_id.payment_type_id.code
+            #                   or "01")
             condition_sale = (self.invoice_id
-                              and self.invoice_id.invoice_payment_term_id.payment_type_id.code
+                              and self.invoice_id.payment_term_type_id.code
                               or "01")
             return condition_sale
 
@@ -730,6 +733,23 @@ class Document(models.Model):
 
             :returns: object cedoc
             """
+
+        def get_payment_way():
+            payment_methods = []
+            if not (self.invoice_id and self.invoice_id.journal_pay_ids):
+                payment_methods.append('01')
+            else:
+                exist_pay_code = self.invoice_id.journal_pay_ids.filtered(lambda pay: pay.code_cr)
+                if not exist_pay_code:
+                    raise UserError(_('There are payment methods without a Hacienda code.'))
+
+                for i, pay in enumerate(self.invoice_id.journal_pay_ids, 1):
+                    payment_methods.append(pay.code_cr)
+                    if i >= 4:
+                        break
+
+            return payment_methods
+
         condicion_venta = cedoc.get_CondicionVenta()
 
         if condicion_venta != '01':  # es a credito u otros
@@ -1035,6 +1055,9 @@ class Document(models.Model):
         if cedoc.get_OtrosCargos():
             total_other_charges = sum([other.get_MontoCargo() for other in cedoc.get_OtrosCargos()])
             resumen.set_TotalOtrosCargos(total_other_charges)
+
+        if self.voucher_type_code == '10':
+            resumen.set_MedioPago(get_payment_way())
 
         cedoc.set_ResumenFactura(resumen)
         return cedoc

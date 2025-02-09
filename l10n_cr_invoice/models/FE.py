@@ -350,9 +350,9 @@ class FacturaElectronica(GeneratedsSuper):
         elif nodeName_ == 'PlazoCredito':
             PlazoCredito_ = child_.text
             self.PlazoCredito = PlazoCredito_
-        elif nodeName_ == 'MedioPago':
-            MedioPago_ = child_.text
-            self.MedioPago.append(MedioPago_)
+        # elif nodeName_ == 'MedioPago':
+        #     MedioPago_ = child_.text
+        #     self.MedioPago.append(MedioPago_)
         elif nodeName_ == 'DetalleServicio':
             obj_ = DetalleServicioType.factory()
             obj_.build(child_)
