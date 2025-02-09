@@ -2420,7 +2420,7 @@ class ResumenFacturaType(GeneratedsSuper):
                  TotalMercanciasGravadas=None, TotalMercanciasExentas=None, TotalMercExonerada=None, TotalGravado=0.00,
                  TotalExento=0.00, TotalExonerado=0.00, TotalVenta=None, TotalDescuentos=0.00, TotalVentaNeta=None,
                  TotalImpuesto=0.00, TotalIVADevuelto=None, TotalOtrosCargos=None, TotalComprobante=None,
-                 TotalDesgloseImpuesto=None):
+                 TotalDesgloseImpuesto=None, MedioPago=None):
         self.original_tagname_ = None
         self.CodigoTipoMoneda = CodigoTipoMoneda
         self.TotalServGravados = TotalServGravados
@@ -2438,6 +2438,10 @@ class ResumenFacturaType(GeneratedsSuper):
         self.TotalImpuesto = TotalImpuesto
         self.TotalIVADevuelto = TotalIVADevuelto
         self.TotalOtrosCargos = TotalOtrosCargos
+        if MedioPago is None:
+            self.MedioPago = []
+        else:
+            self.MedioPago = MedioPago
         self.TotalComprobante = TotalComprobante
         if TotalDesgloseImpuesto is None:
             self.TotalDesgloseImpuesto = []
@@ -2553,6 +2557,21 @@ class ResumenFacturaType(GeneratedsSuper):
     def set_TotalOtrosCargos(self, TotalOtrosCargos):
         self.TotalOtrosCargos = TotalOtrosCargos
 
+    def get_MedioPago(self):
+        return self.MedioPago
+
+    def set_MedioPago(self, MedioPago):
+        self.MedioPago = MedioPago
+
+    def add_MedioPago(self, value):
+        self.MedioPago.append(value)
+
+    def insert_MedioPago_at(self, index, value):
+        self.MedioPago.insert(index, value)
+
+    def replace_MedioPago_at(self, index, value):
+        self.MedioPago[index] = value
+
     def get_TotalComprobante(self):
         return self.TotalComprobante
 
@@ -2592,6 +2611,7 @@ class ResumenFacturaType(GeneratedsSuper):
                 self.TotalImpuesto is not None or
                 self.TotalIVADevuelto is not None or
                 self.TotalOtrosCargos is not None or
+                self.MedioPago or
                 self.TotalComprobante is not None or
                 self.TotalDesgloseImpuesto is not None
         ):
@@ -2699,6 +2719,9 @@ class ResumenFacturaType(GeneratedsSuper):
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<TotalOtrosCargos>%s</TotalOtrosCargos>%s' % (
                 self.gds_format_float(self.TotalOtrosCargos, input_name='TotalOtrosCargos'), eol_)).encode()))
+        for MedioPago_ in self.MedioPago:
+            MedioPago_.export(outfile, level, namespace_, name_='MedioPago',
+                              pretty_print=pretty_print)
         if self.TotalComprobante is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<TotalComprobante>%s</TotalComprobante>%s' % (
@@ -2851,6 +2874,105 @@ class TotalDesgloseImpuesto(GeneratedsSuper):
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<TotalMontoImpuesto>%s</TotalMontoImpuesto>%s' % (
                 self.gds_format_float(self.TotalMontoImpuesto, input_name='TotalMontoImpuesto'), eol_)).encode()))
+
+    def build(self, node):
+        already_processed = set()
+        self.buildAttributes(node, node.attrib, already_processed)
+        for child in node:
+            nodeName_ = Tag_pattern_.match(child.tag).groups()[-1]
+            self.buildChildren(child, node, nodeName_)
+        return self
+
+    def buildAttributes(self, node, attrs, already_processed):
+        pass
+
+    def buildChildren(self, child_, node, nodeName_, fromsubclass_=False):
+        pass
+
+
+class MedioPago(GeneratedsSuper):
+    subclass = None
+    superclass = None
+
+    def __init__(self, TipoMedioPago=None, TotalMedioPago=None):
+        self.original_tagname_ = None
+        self.TipoMedioPago = TipoMedioPago
+        self.TotalMedioPago = TotalMedioPago
+
+    def factory(*args_, **kwargs_):
+        if CurrentSubclassModule_ is not None:
+            subclass = getSubclassFromModule_(
+                CurrentSubclassModule_, ResumenFacturaType)
+            if subclass is not None:
+                return subclass(*args_, **kwargs_)
+        if ResumenFacturaType.subclass:
+            return ResumenFacturaType.subclass(*args_, **kwargs_)
+        else:
+            return ResumenFacturaType(*args_, **kwargs_)
+
+    factory = staticmethod(factory)
+
+    def get_TipoMedioPago(self):
+        return self.TipoMedioPago
+
+    def set_TipoMedioPago(self, TipoMedioPago):
+        self.TipoMedioPago = TipoMedioPago
+
+    def get_TotalMedioPago(self):
+        return self.TotalMedioPago
+
+    def set_TotalMedioPago(self, TotalMedioPago):
+        self.TotalMedioPago = TotalMedioPago
+
+    def hasContent_(self):
+        if (
+                self.TipoMedioPago is not None or
+                self.TotalMedioPago is not None
+        ):
+            return True
+        else:
+            return False
+
+    def export(self, outfile, level, namespace_='', name_='ResumenFacturaType', namespacedef_='', pretty_print=True):
+        imported_ns_def_ = GenerateDSNamespaceDefs_.get('ResumenFacturaType')
+        if imported_ns_def_ is not None:
+            namespacedef_ = imported_ns_def_
+        if pretty_print:
+            eol_ = '\n'
+        else:
+            eol_ = ''
+        if self.original_tagname_ is not None:
+            name_ = self.original_tagname_
+        showIndent(outfile, level, pretty_print)
+        outfile.write(bytes(('<%s%s%s' % (namespace_, name_, namespacedef_ and ' ' + namespacedef_ or '',)).encode()))
+        already_processed = set()
+        self.exportAttributes(outfile, level, already_processed, namespace_, name_='ResumenFacturaType')
+        if self.hasContent_():
+            outfile.write(bytes(('>%s' % (eol_,)).encode()))
+            self.exportChildren(outfile, level + 1, namespace_='', name_='ResumenFacturaType',
+                                pretty_print=pretty_print)
+            showIndent(outfile, level, pretty_print)
+            outfile.write(bytes(('</%s%s>%s' % (namespace_, name_, eol_)).encode()))
+        else:
+            outfile.write(bytes(('/>%s' % (eol_,)).encode()))
+
+    def exportAttributes(self, outfile, level, already_processed, namespace_='', name_='ResumenFacturaType'):
+        pass
+
+    def exportChildren(self, outfile, level, namespace_='', name_='ResumenFacturaType', fromsubclass_=False,
+                       pretty_print=True):
+        if pretty_print:
+            eol_ = '\n'
+        else:
+            eol_ = ''
+        if self.TipoMedioPago is not None:
+            showIndent(outfile, level, pretty_print)
+            outfile.write(bytes(('<TipoMedioPago>%s</TipoMedioPago>%s' % (
+                self.gds_encode(self.gds_format_string(quote_xml(self.TipoMedioPago), input_name='TipoMedioPago')), eol_)).encode()))
+        if self.TotalMedioPago is not None:
+            showIndent(outfile, level, pretty_print)
+            outfile.write(bytes(('<TotalMedioPago>%s</TotalMedioPago>%s' % (
+                self.gds_format_float(self.TotalMedioPago, input_name='TotalMedioPago'), eol_)).encode()))
 
     def build(self, node):
         already_processed = set()

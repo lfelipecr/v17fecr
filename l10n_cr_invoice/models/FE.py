@@ -2684,11 +2684,6 @@ class ResumenFacturaType(GeneratedsSuper):
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<TotalOtrosCargos>%s</TotalOtrosCargos>%s' % (
                 self.gds_format_float(self.TotalOtrosCargos, input_name='TotalOtrosCargos'), eol_)).encode()))
-        # for MedioPago_ in self.MedioPago:
-        #     showIndent(outfile, level, pretty_print)
-        #     outfile.write(bytes(('<MedioPago>%s</MedioPago>%s' % (
-        #         self.gds_encode(self.gds_format_string(quote_xml(MedioPago_), input_name='MedioPago')),
-        #         eol_)).encode()))
         for MedioPago_ in self.MedioPago:
             MedioPago_.export(outfile, level, namespace_, name_='MedioPago',
                               pretty_print=pretty_print)
@@ -2939,11 +2934,6 @@ class MedioPago(GeneratedsSuper):
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<TipoMedioPago>%s</TipoMedioPago>%s' % (
                 self.gds_encode(self.gds_format_string(quote_xml(self.TipoMedioPago), input_name='TipoMedioPago')), eol_)).encode()))
-        # if self.CodigoTarifaIVA is not None:
-        #     showIndent(outfile, level, pretty_print)
-        #     outfile.write(bytes(('<CodigoTarifaIVA>%s</CodigoTarifaIVA>%s' % (
-        #         self.gds_encode(self.gds_format_string(quote_xml(self.CodigoTarifaIVA), input_name='CodigoTarifaIVA')),
-        #         eol_)).encode()))
         if self.TotalMedioPago is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<TotalMedioPago>%s</TotalMedioPago>%s' % (

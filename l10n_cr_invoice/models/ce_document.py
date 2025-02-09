@@ -1056,8 +1056,8 @@ class Document(models.Model):
             total_other_charges = sum([other.get_MontoCargo() for other in cedoc.get_OtrosCargos()])
             resumen.set_TotalOtrosCargos(total_other_charges)
 
-        if self.voucher_type_code == '10':
-            resumen.set_MedioPago(self.get_payment_way(cedoc, classdoc))
+        # if self.voucher_type_code == '10':
+        resumen.set_MedioPago(self.get_payment_way(cedoc, classdoc))
 
         cedoc.set_ResumenFactura(resumen)
         return cedoc
