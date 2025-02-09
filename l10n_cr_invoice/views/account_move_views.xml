@@ -10,6 +10,7 @@
                 <field name="l10n_cr_fiscal_journal" invisible="1"/>
                 <field name="l10n_cr_available_voucher_type_ids" invisible="1"/>
                 <field name="l10n_cr_available_economic_activities_ids" invisible="1"/>
+                <field name="l10n_cr_buyer_activity_id" invisible="1"/>
             </form>
             <xpath expr="//header" position="after">
                 <div class="alert alert-info mb-0" role="alert"

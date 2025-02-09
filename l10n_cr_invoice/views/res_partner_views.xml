@@ -15,11 +15,9 @@
             <field name="state_id" position="attributes">
                 <attribute name="options">{"no_open": True, "no_create": 1, "no_create_edit": 1}</attribute>
             </field>
-<!--            <field name="lang" position="before">-->
-<!--                <field name="fax" widget="phone"/>-->
-<!--            </field>-->
             <field name="vat" position="before">
                 <field name="identification_id" options="{'no_open': 1,'no_create': 1, 'no_create_edit': 1}"/>
+                <field name="l10n_cr_activity_id" options="{'no_open': 1,'no_create': 1, 'no_create_edit': 1}"/>
             </field>
             <field name="vat" position="attributes">
                 <attribute name="required">identification_id != False</attribute>
