@@ -49,10 +49,8 @@ class AccountMove(models.Model):
     document_id = fields.Many2one('ce.document', string="Document", readonly=True, copy=False)
     ind_state = fields.Selection(string="Hacienda State", related="document_id.ind_state", readonly=True, store=True)
     ce_number = fields.Char(related="document_id.number", string="Consecutive", readonly=True, store=True)
-
     l10n_cr_document_number = fields.Char(string='Document Number', copy=False)
     l10n_cr_document_name = fields.Char(string='Key numeric', copy=False)
-
     journal_pay_ids = fields.Many2many('account.journal',
                                        'invoice_journal_rel', 'invoice_id', 'journal_id',
                                        string="Medio de pago")
@@ -77,7 +75,6 @@ class AccountMove(models.Model):
     l10n_cr_available_economic_activities_ids = fields.Many2many('ce.economic.activity',
                                                                  compute='_compute_l10n_cr_available_economic_activities')
     xml_file = fields.Binary("XML File", related="document_id.xml_file")
-
     l10n_cr_cancellation_type = fields.Selection(
         selection="_get_l10n_cr_cancellation_type",
         string="Cancellation Type",
