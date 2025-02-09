@@ -3,22 +3,51 @@
 from odoo import models, fields, api, _
 
 import logging
+
 _logger = logging.getLogger(__name__)
 
 
 class Document(models.Model):
-	_inherit = "ce.document"
+    _inherit = "ce.document"
 
-	order_id = fields.Many2one('pos.order', string="Order POS", readonly=True)
+    order_id = fields.Many2one('pos.order', string="Order POS", readonly=True)
 
-	@api.depends('invoice_id', 'order_id')
-	def _amount_total(self):
-		super(Document, self)._amount_total()
-		for env in self:
-			if env.order_id:
-				env.xml_amount_total = abs(env.order_id.amount_total or 0.0)
-				env.xml_amount_tax = abs(env.order_id.amount_tax or 0.0)
+    @api.depends('invoice_id', 'order_id')
+    def _amount_total(self):
+        super(Document, self)._amount_total()
+        for env in self:
+            if env.order_id:
+                env.xml_amount_total = abs(env.order_id.amount_total or 0.0)
+                env.xml_amount_tax = abs(env.order_id.amount_tax or 0.0)
 
-	def get_origin_name(self):
-		res = super().get_origin_name()
-		return self.order_id and self.order_id.name or res
+    def get_origin_name(self):
+        res = super().get_origin_name()
+        return self.order_id and self.order_id.name or res
+
+    def _add_informacion_referencia(self, cedoc, classdoc, reference_nc):
+        """Informacion Referencia
+
+                :param object cedoc: Instancia del Elemento raiz.
+                :param object classdoc: Clase del tipo de documento.
+                :param char reference_nc: Origen.
+
+                :returns: object cedoc
+                """
+
+        info_reference = classdoc.InformacionReferenciaType()
+        if self.order_id and not self.invoice_id:
+            info_reference.set_TipoDoc("04")
+            if reference_nc:
+                numero_ref = reference_nc
+            else:
+                numero_ref = self.order_id.pos_order_id.clave_cr
+            info_reference.set_Numero(numero_ref)
+
+            date_issue = self.GetTimeNow()
+            info_reference.set_FechaEmision(date_issue)
+            info_reference.set_Codigo(self.order_id.reference_code_id.code)
+            info_reference.set_Razon("Anulacion")
+
+            cedoc.add_InformacionReferencia(info_reference)
+        else:
+            super()._add_informacion_referencia(cedoc, classdoc, reference_nc)

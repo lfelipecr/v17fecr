@@ -101,6 +101,7 @@ class Document(models.Model):
                                   readonly=True, copy=False)
     company_id = fields.Many2one('res.company', string="Compañia", readonly=True, copy=False)
     economic_activity_id = fields.Many2one('ce.economic.activity', string="Economic Activity", ondelete="restrict")
+    l10n_cr_buyer_activity_id = fields.Many2one('ce.economic.activity', string="Buyer Activity", ondelete="restrict")
     voucher_type_id = fields.Many2one("ce.voucher.type", string="Voucher Type",
                                       copy=False, readonly=True,
                                       ondelete="restrict")
@@ -178,21 +179,21 @@ class Document(models.Model):
                               or "01")
             return condition_sale
 
-        def get_payment_way():
-            payment_methods = []
-            if not (self.invoice_id and self.invoice_id.journal_pay_ids):
-                payment_methods.append('01')
-            else:
-                exist_pay_code = self.invoice_id.journal_pay_ids.filtered(lambda pay: pay.code_cr)
-                if not exist_pay_code:
-                    raise UserError(_('There are payment methods without a Hacienda code.'))
-
-                for i, pay in enumerate(self.invoice_id.journal_pay_ids, 1):
-                    payment_methods.append(pay.code_cr)
-                    if i >= 4:
-                        break
-
-            return payment_methods
+        # def get_payment_way():
+        #     payment_methods = []
+        #     if not (self.invoice_id and self.invoice_id.journal_pay_ids):
+        #         payment_methods.append('01')
+        #     else:
+        #         exist_pay_code = self.invoice_id.journal_pay_ids.filtered(lambda pay: pay.code_cr)
+        #         if not exist_pay_code:
+        #             raise UserError(_('There are payment methods without a Hacienda code.'))
+        #
+        #         for i, pay in enumerate(self.invoice_id.journal_pay_ids, 1):
+        #             payment_methods.append(pay.code_cr)
+        #             if i >= 4:
+        #                 break
+        #
+        #     return payment_methods
 
         if voucher_type_code == '01':
             rootTag = 'FacturaElectronica'
@@ -208,6 +209,9 @@ class Document(models.Model):
                                           Receptor=receptor,
                                           CondicionVenta=get_condition_sale(),
                                           )
+            if self.l10n_cr_buyer_activity_id:
+                cedoc.set_CodigoActividadReceptor(self.l10n_cr_buyer_activity_id.code)
+
             other_charges = self._gen_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
@@ -240,7 +244,6 @@ class Document(models.Model):
                                              FechaEmision=now,
                                              Emisor=emisor,
                                              CondicionVenta=get_condition_sale(),
-                                             # MedioPago=get_payment_way(),
                                              )
             receptor = self.gen_receptor(classdoc)
             cedoc.set_Receptor(receptor)
@@ -322,7 +325,6 @@ class Document(models.Model):
                                               FechaEmision=now,
                                               Emisor=emisor,
                                               CondicionVenta=get_condition_sale(),
-                                              # MedioPago=get_payment_way(),
                                               )
             other_charges = self._gen_other_charges(classdoc)
             if other_charges:
@@ -1109,13 +1111,7 @@ class Document(models.Model):
             if not numero_ref:
                 raise UserError(_("There is not Clave numerica to modifier."))
             info_reference.set_Numero(numero_ref)
-        elif 'order_id' in self._fields and self.order_id:
-            info_reference.set_TipoDoc("04")
-            if reference_nc:
-                numero_ref = reference_nc
-            else:
-                numero_ref = self.order_id.pos_order_id.clave_cr
-            info_reference.set_Numero(numero_ref)
+
         if self.invoice_id.cod_doc_ref == '08':
             date_issue = self.date_issue
         else:
@@ -1124,9 +1120,6 @@ class Document(models.Model):
         if self.invoice_id and self.invoice_id.cod_doc_ref != '13':
             info_reference.set_Codigo(self.invoice_id.cod_referencia_id.code or "01")
             info_reference.set_Razon(self.invoice_id.reason_ref or "Anulacion")
-        elif 'order_id' in self._fields and self.order_id:
-            info_reference.set_Codigo(self.order_id.reference_code_id.code)
-            info_reference.set_Razon("Anulacion")
 
         cedoc.add_InformacionReferencia(info_reference)
 
@@ -1264,7 +1257,6 @@ class Document(models.Model):
         if not self.xml_file:
             self.write({
                 "xml_file": base64.b64encode(xml_signed),
-                # "xml_file_name": "%s_%s.xml" % (VOUCHER_TYPE_ABBR[self.voucher_type_code], self.number),
                 "xml_file_name": "%s_%s.xml" % (VOUCHER_TYPE_ABBR[self.voucher_type_code], self.name),
             })
         self.generate_qr_code(self.name)
