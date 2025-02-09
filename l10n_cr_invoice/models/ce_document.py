@@ -734,21 +734,21 @@ class Document(models.Model):
             :returns: object cedoc
             """
 
-        def get_payment_way():
-            payment_methods = []
-            if not (self.invoice_id and self.invoice_id.journal_pay_ids):
-                payment_methods.append('01')
-            else:
-                exist_pay_code = self.invoice_id.journal_pay_ids.filtered(lambda pay: pay.code_cr)
-                if not exist_pay_code:
-                    raise UserError(_('There are payment methods without a Hacienda code.'))
-
-                for i, pay in enumerate(self.invoice_id.journal_pay_ids, 1):
-                    payment_methods.append(pay.code_cr)
-                    if i >= 4:
-                        break
-
-            return payment_methods
+        # def get_payment_way():
+        #     payment_methods = []
+        #     if not (self.invoice_id and self.invoice_id.journal_pay_ids):
+        #         payment_methods.append('01')
+        #     else:
+        #         exist_pay_code = self.invoice_id.journal_pay_ids.filtered(lambda pay: pay.code_cr)
+        #         if not exist_pay_code:
+        #             raise UserError(_('There are payment methods without a Hacienda code.'))
+        #
+        #         for i, pay in enumerate(self.invoice_id.journal_pay_ids, 1):
+        #             payment_methods.append(pay.code_cr)
+        #             if i >= 4:
+        #                 break
+        #
+        #     return payment_methods
 
         condicion_venta = cedoc.get_CondicionVenta()
 
@@ -1057,7 +1057,7 @@ class Document(models.Model):
             resumen.set_TotalOtrosCargos(total_other_charges)
 
         if self.voucher_type_code == '10':
-            resumen.set_MedioPago(get_payment_way())
+            resumen.set_MedioPago(self.get_payment_way(cedoc, classdoc))
 
         cedoc.set_ResumenFactura(resumen)
         return cedoc
@@ -1095,6 +1095,24 @@ class Document(models.Model):
                     tax_total_values[tax_iva_id.id]['amount_total'] += amount_total
 
         return tax_total_values
+
+    def get_payment_way(self, cedoc=None, classdoc=None):
+        payment_methods = []
+        # if self.invoice_id and not self.invoice_id.journal_pay_ids:
+        if self.invoice_id:
+            # payment_methods.append('01')
+            payment_methods.append(classdoc.MedioPago(TipoMedioPago="01", TotalMedioPago=abs(self.xml_amount_total)))
+        # else:
+        #     exist_pay_code = self.invoice_id.journal_pay_ids.filtered(lambda pay: pay.code_cr)
+        #     if not exist_pay_code:
+        #         raise UserError(_('There are payment methods without a Hacienda code.'))
+        #
+        #     for i, pay in enumerate(self.invoice_id.journal_pay_ids, 1):
+        #         payment_methods.append(pay.code_cr)
+        #         if i >= 4:
+        #             break
+
+        return payment_methods
 
     def set_item_additional_vals(self, line, item, cedoc, classdoc):
         """Set additional values to the item.

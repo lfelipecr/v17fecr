@@ -42,3 +42,18 @@ class Document(models.Model):
             cedoc.add_InformacionReferencia(info_reference)
         else:
             super()._add_informacion_referencia(cedoc, classdoc, reference_nc)
+
+    def get_payment_way(self, cedoc=None, classdoc=None):
+
+        if self.order_id:
+            payment_methods = []
+            for pay in self.order_id.payment_ids:
+                if pay.payment_method_id.journal_id.code_cr:
+                    payment_way = classdoc.MedioPago(TipoMedioPago=pay.payment_method_id.journal_id.code_cr,
+                                                     TotalMedioPago=pay.amount)
+                    payment_methods.append(payment_way)
+
+            return payment_methods
+        else:
+            return super().get_payment_way(cedoc, classdoc)
+
