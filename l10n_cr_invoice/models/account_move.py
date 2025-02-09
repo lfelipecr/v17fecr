@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-from odoo import models, fields, api, _
+from odoo import models, fields, api, _, Command
 from odoo.exceptions import UserError, ValidationError, RedirectWarning
 from lxml import etree
 from datetime import datetime
@@ -72,6 +72,8 @@ class AccountMove(models.Model):
     l10n_cr_fiscal_journal = fields.Boolean(related='journal_id.l10n_cr_fiscal_journal')
     exoneration_id = fields.Many2one('ce.exoneration', string='Documento de Exoneracion', copy=False)
     economic_activity_id = fields.Many2one('ce.economic.activity', string="Economic Activity", ondelete="restrict")
+    l10n_cr_buyer_activity_id = fields.Many2one('ce.economic.activity', string="Buyer Economic Activity",
+                                                ondelete="restrict", compute="_compute_l10n_cr_buyer_activity_id")
     l10n_cr_available_economic_activities_ids = fields.Many2many('ce.economic.activity',
                                                                  compute='_compute_l10n_cr_available_economic_activities')
     xml_file = fields.Binary("XML File", related="document_id.xml_file")
@@ -163,6 +165,12 @@ class AccountMove(models.Model):
 
             voucher_type_id = self.env['ce.voucher.type'].search([('code', '=', code)])
             rec.voucher_type_id = voucher_type_id and voucher_type_id[0].id or False
+
+    @api.depends('partner_id')
+    def _compute_l10n_cr_buyer_activity_id(self):
+        # for rec in self.filtered(lambda x: x.state == 'draft'):
+        for rec in self:
+            rec.l10n_cr_buyer_activity_id = rec.partner_id.l10n_cr_activity_id and rec.partner_id.l10n_cr_activity_id.id or False
 
     def _compute_amount(self):
         super(AccountMove, self)._compute_amount()
@@ -349,6 +357,9 @@ class AccountMove(models.Model):
             else:
                 default_data.update({'invoice_type': self.move_type})
 
+            if self.l10n_cr_buyer_activity_id:
+                default_data.update({'l10n_cr_buyer_activity_id': self.l10n_cr_buyer_activity_id.id})
+
             default_data.update(self._prepare_document_additional_values())
             doc_id = Document.create(default_data)
 
@@ -395,7 +406,8 @@ class AccountMove(models.Model):
                 write_status = self.create_document(terminal_id=self.terminal_id, recreate=True)
 
             if write_status:
-                self.document_id.write({'ref_ids': [(0, False, ref_doc_vals)], "is_ref": True})
+                # self.document_id.write({'ref_ids': [(0, False, ref_doc_vals)], "is_ref": True})
+                self.document_id.write({'ref_ids': [Command.create(ref_doc_vals)], "is_ref": True})
 
             return write_status
 

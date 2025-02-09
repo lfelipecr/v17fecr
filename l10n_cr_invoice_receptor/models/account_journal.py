@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-from odoo import models, fields, api, _
+from odoo import models, fields, api, _, Command
 from odoo.addons.l10n_cr_invoice.models import FE
 from odoo.addons.l10n_cr_invoice.models import NC
 from odoo.addons.l10n_cr_invoice.models import ND
@@ -327,7 +327,8 @@ class AccountJournal(models.Model):
                 # TODO also check if purchases are being used in the system and add the product to the supplier
 
             if len(supplier_taxes_id) > 0:
-                vals['supplier_taxes_id'] = [(6, 0, supplier_taxes_id)]
+                # vals['supplier_taxes_id'] = [(6, 0, supplier_taxes_id)]
+                vals['supplier_taxes_id'] = [Command.set(supplier_taxes_id)]
 
             supplierinfo = {
                 'partner_id': partner_id.id,
@@ -340,7 +341,8 @@ class AccountJournal(models.Model):
             if product_code:
                 supplierinfo['product_code'] = product_code
 
-            vals['seller_ids'] = [(0, 0, supplierinfo)]
+            # vals['seller_ids'] = [(0, 0, supplierinfo)]
+            vals['seller_ids'] = [Command.create(supplierinfo)]
             products = ProductProduct.create(vals)
 
         return products

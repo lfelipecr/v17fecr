@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-from odoo import models, fields, api, _
+from odoo import models, fields, api, _, Command
 from odoo.exceptions import UserError, ValidationError
 from datetime import datetime, timedelta
 import pytz
@@ -76,7 +76,8 @@ class PosOrder(models.Model):
                     journal_pay_ids.append(pay.payment_method_id.journal_id.id)
 
             if journal_pay_ids:
-                move_vals['journal_pay_ids'] = [(6, 0, journal_pay_ids)]
+                # move_vals['journal_pay_ids'] = [(6, 0, journal_pay_ids)]
+                move_vals['journal_pay_ids'] = [Command.set(journal_pay_ids)]
 
             if move_vals['move_type'] == 'out_refund' and move_vals.get("reversed_entry_id"):
                 move_vals["numero_ref"] = self.reference_nc
@@ -289,7 +290,8 @@ class PosOrder(models.Model):
                                                     recreate=True,
                                                     )
             if write_status:
-                self.document_id.write({'ref_ids': [(0, False, ref_doc_vals)], "is_ref": True})
+                # self.document_id.write({'ref_ids': [(0, False, ref_doc_vals)], "is_ref": True})
+                self.document_id.write({'ref_ids': [Command.create(ref_doc_vals)], "is_ref": True})
 
             return write_status
 
