@@ -48,7 +48,7 @@
                             <field name="voucher_type_id"/>
                             <field name="invoice_type"/>
                             <field name="partner_id" invisible="not partner_id"/>
-                            <field name="create_date"/>
+                            <field name="date_issue"/>
                             <field name="payment_term_type_id" readonly="1"/>
                             <field name="QR_code" widget="image" nolabel="1"/>
                         </group>
@@ -110,7 +110,7 @@
             <tree string="Documentos" create="0" delete="0" duplicate="0">
                 <field name="name"/>
                 <field name="number"/>
-                <field name="create_date"/>
+                <field name="create_date" optional="hide"/>
                 <field name="date_issue"/>
                 <field name="voucher_type_id"/>
                 <field name="partner_id"/>
