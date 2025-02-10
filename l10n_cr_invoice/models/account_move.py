@@ -91,7 +91,7 @@ class AccountMove(models.Model):
                                         copy=False,
                                         ondelete="restrict")
     reason_ref = fields.Char(string="Razon de referencia", copy=False)
-    date_issue = fields.Datetime(string="Fecha y hora de emision del documento de referencia", copy=False)
+    date_issue_ref = fields.Datetime(string="Fecha y hora de emision del documento de referencia", copy=False)
     numero_ref = fields.Char("Clave numérica de referencia",
                              help='Clave numérica del comprobante electrónico o consecutivo del documento de referencia',
                              copy=False)
@@ -345,7 +345,8 @@ class AccountMove(models.Model):
                 company_id=self.company_id.id,
                 currency_id=self.currency_id.id,
                 situation=self.situation,
-                date_issue=self.date_issue or None,
+                # date_issue=self.date_issue or None,
+                # date_issue_ref=self.date_issue_ref or None,
                 number=self.l10n_cr_document_number,
                 name=self.l10n_cr_document_name,
                 payment_term_type_id=self.payment_term_type_id.id,
@@ -361,8 +362,8 @@ class AccountMove(models.Model):
             default_data.update(self._prepare_document_additional_values())
             doc_id = Document.create(default_data)
 
-            if self.date_issue:
-                doc_id.date_issue = self.date_issue or None
+            if self.date_issue_ref:
+                doc_id.date_issue_ref = self.date_issue_ref or None
 
             self.document_id = doc_id.id
             doc_id.genXML(reference_nc)

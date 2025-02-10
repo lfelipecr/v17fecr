@@ -100,7 +100,7 @@
                             <field name="numero_ref"
                                    required="situation == 'contingency' and move_type == 'out_invoice' and cod_doc_ref not in ['13', False, None]"
                                    readonly="document_id != False"/>
-                            <field name="date_issue"
+                            <field name="date_issue_ref"
                                    required="situation == 'contingency' and move_type == 'out_invoice' and tipo_doc_reference_id != False"
                                    readonly="document_id != False"/>
                             <field name="reason_ref"
