@@ -408,7 +408,7 @@ class Document(models.Model):
             raise ValidationError(_('Your company has not defined a Tax Identification Number Type'))
         identificacion = classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
                                                      Numero=partner_id.vat.replace('-', ''))
-        if not partner_id.email:
+        if self.voucher_type_code != '08' and not partner_id.email:
             raise ValidationError(_('Your company has not defined an email which is mandatory'))
         if ((partner_id.state_id.code is False) or
                 (partner_id.canton_id.code is False) or
