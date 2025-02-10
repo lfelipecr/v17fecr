@@ -50,7 +50,7 @@ class Document(models.Model):
             for pay in self.order_id.payment_ids:
                 if pay.payment_method_id.journal_id.code_cr:
                     payment_way = classdoc.MedioPago(TipoMedioPago=pay.payment_method_id.journal_id.code_cr,
-                                                     TotalMedioPago=pay.amount)
+                                                     TotalMedioPago=abs(pay.amount))
                     payment_methods.append(payment_way)
 
             return payment_methods
