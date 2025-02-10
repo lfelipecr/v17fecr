@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "Facturas de proveedor - Costa Rica",
+    'countries': ['cr'],
     "version": "17.0.1.0.0",
     "author": "SEGU",
     "license": "LGPL-3",

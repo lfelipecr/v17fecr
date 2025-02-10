@@ -2,6 +2,7 @@
 
 {
     "name": "FE - Costa Rica POS",
+    'countries': ['cr'],
     "version": "17.0.0.1.0",
     "author": "SEGU",
     "license": "LGPL-3",
