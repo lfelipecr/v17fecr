@@ -49,6 +49,7 @@
                             <field name="invoice_type"/>
                             <field name="partner_id"/>
                             <field name="create_date"/>
+                            <field name="payment_term_type_id" readonly="1"/>
                             <field name="QR_code" widget="image" nolabel="1"/>
                         </group>
                         <group>
@@ -110,7 +111,7 @@
                 <field name="name"/>
                 <field name="number"/>
                 <field name="create_date"/>
-                <field name="date_issue" optional="hide"/>
+                <field name="date_issue"/>
                 <field name="voucher_type_id"/>
                 <field name="partner_id"/>
                 <field name="company_id" groups="base.group_multi_company"/>
@@ -212,6 +213,7 @@
                 <filter string="Create Date" name="create_date" date="create_date"/>
                 <group expand="0" string="Group By">
                     <filter string="Voucher Type" name="filter_voucher_type_id" context="{'group_by': 'voucher_type_id'}"/>
+                    <filter string="Condition Sale" name="filter_payment_term_type_id" context="{'group_by': 'payment_term_type_id'}"/>
                     <filter string="State" name="filter_ind_state" context="{'group_by': 'ind_state'}"/>
                 </group>
             </search>

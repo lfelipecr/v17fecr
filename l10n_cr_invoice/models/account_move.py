@@ -54,7 +54,7 @@ class AccountMove(models.Model):
     journal_pay_ids = fields.Many2many('account.journal',
                                        'invoice_journal_rel', 'invoice_id', 'journal_id',
                                        string="Medio de pago")
-    payment_term_type_id = fields.Many2one("ce.payment.term.type", "Condición de venta",
+    payment_term_type_id = fields.Many2one("ce.payment.term.type", "Condition Sale",
                                            compute="_compute_payment_term_type_id", store=True)
     amount_discount = fields.Monetary(store=True, readonly=True, compute='_compute_amount',
                                       tracking=True)
@@ -348,6 +348,7 @@ class AccountMove(models.Model):
                 date_issue=self.date_issue or None,
                 number=self.l10n_cr_document_number,
                 name=self.l10n_cr_document_name,
+                payment_term_type_id=self.payment_term_type_id.id,
             )
             if self.env.context.get("invoice_type"):
                 default_data.update({'invoice_type': self.env.context["invoice_type"]})
