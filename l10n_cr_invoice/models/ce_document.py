@@ -107,6 +107,7 @@ class Document(models.Model):
                                       ondelete="restrict")
     voucher_type_code = fields.Char(related="voucher_type_id.code", string="Código del Tipo de documento", copy=False)
     currency_id = fields.Many2one('res.currency', readonly=True, string='Currency')
+    payment_term_type_id = fields.Many2one("ce.payment.term.type", "Condición de venta")
     xml_amount_tax = fields.Monetary(string="Impuesto", compute='_amount_total', store=True,
                                      copy=False, currency_field='currency_id')
     xml_amount_total = fields.Monetary(string="Importe total", compute='_amount_total', store=True,
@@ -121,6 +122,7 @@ class Document(models.Model):
     xml_mr_file = fields.Binary(string="Archivo XML MR", attachment=True, copy=False)
     xml_mr_file_name = fields.Char(string="Nombre Archivo XML MR", copy=False)
     date_issue = fields.Datetime(copy=False)
+    date_issue_ref = fields.Datetime(copy=False)
     ind_state = fields.Selection(selection=[
         ('not_sent', "No Enviado"),
         ('recibido', "Recibido"),
@@ -174,29 +176,10 @@ class Document(models.Model):
         voucher_type_code = self.voucher_type_code
 
         def get_condition_sale():
-            # condition_sale = (self.invoice_id
-            #                   and self.invoice_id.invoice_payment_term_id.payment_type_id.code
-            #                   or "01")
             condition_sale = (self.invoice_id
                               and self.invoice_id.payment_term_type_id.code
                               or "01")
             return condition_sale
-
-        # def get_payment_way():
-        #     payment_methods = []
-        #     if not (self.invoice_id and self.invoice_id.journal_pay_ids):
-        #         payment_methods.append('01')
-        #     else:
-        #         exist_pay_code = self.invoice_id.journal_pay_ids.filtered(lambda pay: pay.code_cr)
-        #         if not exist_pay_code:
-        #             raise UserError(_('There are payment methods without a Hacienda code.'))
-        #
-        #         for i, pay in enumerate(self.invoice_id.journal_pay_ids, 1):
-        #             payment_methods.append(pay.code_cr)
-        #             if i >= 4:
-        #                 break
-        #
-        #     return payment_methods
 
         if voucher_type_code == '01':
             rootTag = 'FacturaElectronica'
@@ -343,6 +326,10 @@ class Document(models.Model):
         cedoc.export(file, 0, name_=rootTag, namespacedef_=ns, pretty_print=True)
         file.write(b'\n')
         file.close()
+        now = now.strftime("%Y-%m-%d %H:%M:%S")
+        self.write({
+            "date_issue": now,
+        })
         return self.sign_doc(file.name, ceconfig_id)
 
     def action_send_to_hacienda(self):
@@ -1154,7 +1141,8 @@ class Document(models.Model):
             info_reference.set_Numero(numero_ref)
 
         if self.invoice_id.cod_doc_ref == '08':
-            date_issue = self.date_issue
+            # date_issue = self.date_issue
+            date_issue = self.date_issue_ref
         else:
             date_issue = self.GetTimeNow()
         info_reference.set_FechaEmision(date_issue)
