@@ -480,15 +480,10 @@ msgstr ""
 #: model:ir.ui.menu,name:l10n_cr_invoice.menu_payment_term_type
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_payment_term_type_form
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_payment_term_type_tree
-msgid "Condition Sale"
-msgstr "Condiciones de venta"
-
-#. module: l10n_cr_invoice
-#: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_bank_statement_line__payment_term_type_id
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_move__payment_term_type_id
-#: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_payment__payment_term_type_id
-msgid "Condición de venta"
-msgstr ""
+msgid "Condition Sale"
+msgstr "Condición de venta"
+
 
 #. module: l10n_cr_invoice
 #: model:ir.model,name:l10n_cr_invoice.model_res_config_settings
