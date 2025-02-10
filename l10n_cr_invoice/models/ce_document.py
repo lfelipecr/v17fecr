@@ -353,7 +353,6 @@ class Document(models.Model):
             msg = _("Must be selected an Environment in a Company.")
             raise RedirectWarning(msg, action.id, _("Go to Setting"))
 
-        # return self._enviarMH()
         return self._send_request_to_MH()
 
     def action_send_mail(self):
@@ -426,11 +425,8 @@ class Document(models.Model):
                                                Distrito=self.char_or_int(partner_id.distrito_id.code),
                                                OtrasSenas=self.limit(partner_id.street, 250),
                                                )
-            # ubicacion.set_OtrasSenas(self.limit(partner_id.street or "NA", 250))
-            # emisor.set_Ubicacion(ubicacion)
 
             if partner_id.neighborhood_id.name:
-                # ubicacion.set_Barrio(self.char_or_int(partner_id.neighborhood_id.code))
                 ubicacion.set_Barrio(self.limit(partner_id.neighborhood_id.name, 50))
 
             emisor = classdoc.EmisorType(Nombre=emisor_name,
@@ -509,13 +505,9 @@ class Document(models.Model):
                                                        Distrito=self.char_or_int(partner_id.distrito_id.code),
                                                        OtrasSenas=self.limit(partner_id.street, 250),
                                                        )
-                    # if partner_id.neighborhood_id.code:
-                    #     ubicacion.set_Barrio(self.char_or_int(partner_id.neighborhood_id.code))
-
                     if partner_id.neighborhood_id.name:
                         ubicacion.set_Barrio(self.limit(partner_id.neighborhood_id.name, 50))
 
-                    # ubicacion.set_OtrasSenas(self.limit(partner_id.street or "NA", 250))
                     receptor.set_Ubicacion(ubicacion)
 
             if partner_id.phone or partner_id.mobile:
@@ -524,12 +516,6 @@ class Document(models.Model):
                 receptor.set_Telefono(
                     classdoc.TelefonoType(CodigoPais=phone.country_code,
                                           NumTelefono=phone.national_number))
-            # if partner_id.fax and partner_id.country_id:
-            #     if isinstance(partner_id.fax, str):
-            #         fax = int(partner_id.fax.replace('-', ''))
-            #         receptor.set_Fax(
-            #             classdoc.TelefonoType(CodigoPais=partner_id.country_id.phone_code,
-            #                                   NumTelefono=fax))
             if partner_id.email:
                 receptor.set_CorreoElectronico(partner_id.email)
 
@@ -544,13 +530,6 @@ class Document(models.Model):
                 raise ValidationError(_('Debe especificar VAT.'))
             receptor_name = self.limit(partner_id.name, 80)
             receptor = classdoc.ReceptorType(Nombre=receptor_name, Identificacion=None)
-            # receptor.set_IdentificacionExtranjero(self.limit(partner_id.vat, 20))
-            # receptor.set_OtrasSenasExtranjero(partner_id.street or "NA")
-            # if partner_id.fax and partner_id.country_id:
-            #     if isinstance(partner_id.fax, str):
-            #         fax = int(partner_id.fax.replace('-', ''))
-            #         receptor.set_Fax(classdoc.TelefonoType(CodigoPais=partner_id.country_id.phone_code,
-            #                                                NumTelefono=fax))
             if partner_id.email:
                 receptor.set_CorreoElectronico(partner_id.email)
 
@@ -572,9 +551,6 @@ class Document(models.Model):
                     ubicacion = classdoc.UbicacionType(Provincia=self.char_or_int(partner_id.state_id.code),
                                                        Canton=self.char_or_int(partner_id.canton_id.code),
                                                        Distrito=self.char_or_int(partner_id.distrito_id.code))
-                    # if partner_id.neighborhood_id.code:
-                    #     ubicacion.set_Barrio(self.char_or_int(partner_id.neighborhood_id.code))
-
                     if partner_id.neighborhood_id.name:
                         ubicacion.set_Barrio(self.limit(partner_id.neighborhood_id.name, 50))
 
@@ -590,12 +566,6 @@ class Document(models.Model):
                 receptor.set_Telefono(
                     classdoc.TelefonoType(CodigoPais=phone.country_code,
                                           NumTelefono=phone.national_number))
-            # if partner_id.fax and partner_id.country_id:
-            #     if isinstance(partner_id.fax, str):
-            #         fax = int(partner_id.fax.replace('-', ''))
-            #         receptor.set_Fax(
-            #             classdoc.TelefonoType(CodigoPais=partner_id.country_id.phone_code,
-            #                                   NumTelefono=fax))
             if partner_id.email:
                 receptor.set_CorreoElectronico(partner_id.email)
 
@@ -720,22 +690,6 @@ class Document(models.Model):
 
             :returns: object cedoc
             """
-
-        # def get_payment_way():
-        #     payment_methods = []
-        #     if not (self.invoice_id and self.invoice_id.journal_pay_ids):
-        #         payment_methods.append('01')
-        #     else:
-        #         exist_pay_code = self.invoice_id.journal_pay_ids.filtered(lambda pay: pay.code_cr)
-        #         if not exist_pay_code:
-        #             raise UserError(_('There are payment methods without a Hacienda code.'))
-        #
-        #         for i, pay in enumerate(self.invoice_id.journal_pay_ids, 1):
-        #             payment_methods.append(pay.code_cr)
-        #             if i >= 4:
-        #                 break
-        #
-        #     return payment_methods
 
         condicion_venta = cedoc.get_CondicionVenta()
 
@@ -1084,20 +1038,15 @@ class Document(models.Model):
         return tax_total_values
 
     def get_payment_way(self, cedoc=None, classdoc=None):
+        """ Medios de pagos usados.
+
+                    :param object classdoc: Clase del tipo de documento.
+                    :returns: list
+                    """
+
         payment_methods = []
-        # if self.invoice_id and not self.invoice_id.journal_pay_ids:
         if self.invoice_id:
-            # payment_methods.append('01')
             payment_methods.append(classdoc.MedioPago(TipoMedioPago="01", TotalMedioPago=abs(self.xml_amount_total)))
-        # else:
-        #     exist_pay_code = self.invoice_id.journal_pay_ids.filtered(lambda pay: pay.code_cr)
-        #     if not exist_pay_code:
-        #         raise UserError(_('There are payment methods without a Hacienda code.'))
-        #
-        #     for i, pay in enumerate(self.invoice_id.journal_pay_ids, 1):
-        #         payment_methods.append(pay.code_cr)
-        #         if i >= 4:
-        #             break
 
         return payment_methods
 
@@ -1141,7 +1090,6 @@ class Document(models.Model):
             info_reference.set_Numero(numero_ref)
 
         if self.invoice_id.cod_doc_ref == '08':
-            # date_issue = self.date_issue
             date_issue = self.date_issue_ref
         else:
             date_issue = self.GetTimeNow()
@@ -1316,7 +1264,6 @@ class Document(models.Model):
         return cedula_emisor
 
     @api.model
-    # def _sendXMLtoMH(self, max_doc=10):
     def _send_xml_to_MH(self, max_doc=10):
         if self:
             documents = self
@@ -1364,7 +1311,6 @@ class Document(models.Model):
                     doc.state_mail = 'not_mail'
 
     @api.model
-    # def _enviarMH(self, max_doc=10, max_dias=1, tipo=None):
     def _send_request_to_MH(self, max_doc=10, max_dias=1, tipo=None):
         """Consultar Facturas Hacienda"""
 

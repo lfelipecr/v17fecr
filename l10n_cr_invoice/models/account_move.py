@@ -345,8 +345,6 @@ class AccountMove(models.Model):
                 company_id=self.company_id.id,
                 currency_id=self.currency_id.id,
                 situation=self.situation,
-                # date_issue=self.date_issue or None,
-                # date_issue_ref=self.date_issue_ref or None,
                 number=self.l10n_cr_document_number,
                 name=self.l10n_cr_document_name,
                 payment_term_type_id=self.payment_term_type_id.id,
@@ -405,7 +403,6 @@ class AccountMove(models.Model):
                 write_status = self.create_document(terminal_id=self.terminal_id, recreate=True)
 
             if write_status:
-                # self.document_id.write({'ref_ids': [(0, False, ref_doc_vals)], "is_ref": True})
                 self.document_id.write({'ref_ids': [Command.create(ref_doc_vals)], "is_ref": True})
 
             return write_status
