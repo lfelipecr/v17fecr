@@ -524,12 +524,12 @@ class Document(models.Model):
                 receptor.set_Telefono(
                     classdoc.TelefonoType(CodigoPais=phone.country_code,
                                           NumTelefono=phone.national_number))
-            if partner_id.fax and partner_id.country_id:
-                if isinstance(partner_id.fax, str):
-                    fax = int(partner_id.fax.replace('-', ''))
-                    receptor.set_Fax(
-                        classdoc.TelefonoType(CodigoPais=partner_id.country_id.phone_code,
-                                              NumTelefono=fax))
+            # if partner_id.fax and partner_id.country_id:
+            #     if isinstance(partner_id.fax, str):
+            #         fax = int(partner_id.fax.replace('-', ''))
+            #         receptor.set_Fax(
+            #             classdoc.TelefonoType(CodigoPais=partner_id.country_id.phone_code,
+            #                                   NumTelefono=fax))
             if partner_id.email:
                 receptor.set_CorreoElectronico(partner_id.email)
 
@@ -546,11 +546,11 @@ class Document(models.Model):
             receptor = classdoc.ReceptorType(Nombre=receptor_name, Identificacion=None)
             # receptor.set_IdentificacionExtranjero(self.limit(partner_id.vat, 20))
             # receptor.set_OtrasSenasExtranjero(partner_id.street or "NA")
-            if partner_id.fax and partner_id.country_id:
-                if isinstance(partner_id.fax, str):
-                    fax = int(partner_id.fax.replace('-', ''))
-                    receptor.set_Fax(classdoc.TelefonoType(CodigoPais=partner_id.country_id.phone_code,
-                                                           NumTelefono=fax))
+            # if partner_id.fax and partner_id.country_id:
+            #     if isinstance(partner_id.fax, str):
+            #         fax = int(partner_id.fax.replace('-', ''))
+            #         receptor.set_Fax(classdoc.TelefonoType(CodigoPais=partner_id.country_id.phone_code,
+            #                                                NumTelefono=fax))
             if partner_id.email:
                 receptor.set_CorreoElectronico(partner_id.email)
 
@@ -590,12 +590,12 @@ class Document(models.Model):
                 receptor.set_Telefono(
                     classdoc.TelefonoType(CodigoPais=phone.country_code,
                                           NumTelefono=phone.national_number))
-            if partner_id.fax and partner_id.country_id:
-                if isinstance(partner_id.fax, str):
-                    fax = int(partner_id.fax.replace('-', ''))
-                    receptor.set_Fax(
-                        classdoc.TelefonoType(CodigoPais=partner_id.country_id.phone_code,
-                                              NumTelefono=fax))
+            # if partner_id.fax and partner_id.country_id:
+            #     if isinstance(partner_id.fax, str):
+            #         fax = int(partner_id.fax.replace('-', ''))
+            #         receptor.set_Fax(
+            #             classdoc.TelefonoType(CodigoPais=partner_id.country_id.phone_code,
+            #                                   NumTelefono=fax))
             if partner_id.email:
                 receptor.set_CorreoElectronico(partner_id.email)
 

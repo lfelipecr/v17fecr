@@ -212,7 +212,7 @@ class AccountJournal(models.Model):
             'vat': cedula,
             'phone': str(partner.get_Telefono().get_NumTelefono()) if partner.get_Telefono() else '',
             'email': partner.get_CorreoElectronico(),
-            'fax': str(partner.get_Fax().get_NumTelefono()) if partner.Fax else '',
+            # 'fax': str(partner.get_Fax().get_NumTelefono()) if partner.Fax else '',
             'street': otras_senas if otras_senas else '',
             'country_id': country_id.id,
             'state_id': state_id.id if state_id else None,
