@@ -10,7 +10,7 @@
     ],
     'assets': {
         'point_of_sale._assets_pos': [
-            'pos_invoice_print_without_download/static/src/js/Screens/PaymentScreen/PaymentScreen.js',
+            'l10n_cr_pos_invoice_print_without_download/static/src/js/Screens/PaymentScreen/PaymentScreen.js',
         ],
     },
 }
