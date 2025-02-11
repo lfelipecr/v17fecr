@@ -280,7 +280,7 @@ class Document(models.Model):
                 cedoc.set_OtrosCargos(other_charges)
 
             cedoc = self._gen_detail_and_resumen(cedoc, classdoc)
-            self._add_informacion_referencia(cedoc, classdoc)
+            self._add_informacion_referencia(cedoc, classdoc, None)
         if voucher_type_code == '09':
             rootTag = 'FacturaElectronicaExportacion'
             classdoc = FEE
@@ -432,7 +432,7 @@ class Document(models.Model):
             emisor = classdoc.EmisorType(Nombre=emisor_name,
                                          Identificacion=identificacion,
                                          Ubicacion=ubicacion,
-                                         CorreoElectronico=partner_id.email)
+                                         CorreoElectronico=self.voucher_type_code != '08' and partner_id.email or None)
 
         if voucher_type_code != '10' and partner_id.commercial_name:
             emisor_commercial_name = partner_id.commercial_name.replace('&', ' ')
@@ -1097,6 +1097,13 @@ class Document(models.Model):
         if self.invoice_id and self.invoice_id.cod_doc_ref != '13':
             info_reference.set_Codigo(self.invoice_id.cod_referencia_id.code or "01")
             info_reference.set_Razon(self.invoice_id.reason_ref or "Anulacion")
+
+        if self.invoice_id and self.voucher_type_code == '08':
+            info_reference.set_TipoDoc("16")
+            info_reference.set_Numero(None)
+            info_reference.set_FechaEmision(self.GetTimeNow())
+            info_reference.set_Codigo(None)
+            info_reference.set_Razon(None)
 
         cedoc.add_InformacionReferencia(info_reference)
 

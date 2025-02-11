@@ -377,7 +377,7 @@ class EmisorType(GeneratedsSuper):
     subclass = None
     superclass = None
 
-    def __init__(self, Nombre, Identificacion, CorreoElectronico, Ubicacion=None, NombreComercial=None,
+    def __init__(self, Nombre, Identificacion, CorreoElectronico=None, Ubicacion=None, NombreComercial=None,
                  Telefono=None):
         self.original_tagname_ = None
         self.Nombre = Nombre
@@ -2599,10 +2599,8 @@ class ResumenFacturaType(GeneratedsSuper):
             outfile.write(bytes(('<TotalOtrosCargos>%s</TotalOtrosCargos>%s' % (
                 self.gds_format_float(self.TotalOtrosCargos, input_name='TotalOtrosCargos'), eol_)).encode()))
         for MedioPago_ in self.MedioPago:
-            showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<MedioPago>%s</MedioPago>%s' % (
-                self.gds_encode(self.gds_format_string(quote_xml(MedioPago_), input_name='MedioPago')),
-                eol_)).encode()))
+            MedioPago_.export(outfile, level, namespace_, name_='MedioPago',
+                              pretty_print=pretty_print)
         if self.TotalComprobante is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<TotalComprobante>%s</TotalComprobante>%s' % (
@@ -2974,8 +2972,8 @@ class InformacionReferenciaType(GeneratedsSuper):
             eol_ = ''
         if self.TipoDoc is not None:
             showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<TipoDoc>%s</TipoDoc>%s' % (
-                self.gds_encode(self.gds_format_string(quote_xml(self.TipoDoc), input_name='TipoDoc')),
+            outfile.write(bytes(('<TipoDocIR>%s</TipoDocIR>%s' % (
+                self.gds_encode(self.gds_format_string(quote_xml(self.TipoDoc), input_name='TipoDocIR')),
                 eol_)).encode()))
         if self.Numero is not None:
             showIndent(outfile, level, pretty_print)
@@ -2983,8 +2981,8 @@ class InformacionReferenciaType(GeneratedsSuper):
                 self.gds_encode(self.gds_format_string(quote_xml(self.Numero), input_name='Numero')), eol_)).encode()))
         if self.FechaEmision is not None:
             showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<FechaEmision>%s</FechaEmision>%s' % (
-                self.gds_format_datetime(self.FechaEmision, input_name='FechaEmision'), eol_)).encode()))
+            outfile.write(bytes(('<FechaEmisionIR>%s</FechaEmisionIR>%s' % (
+                self.gds_format_datetime(self.FechaEmision, input_name='FechaEmisionIR'), eol_)).encode()))
         if self.Codigo is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<Codigo>%s</Codigo>%s' % (
