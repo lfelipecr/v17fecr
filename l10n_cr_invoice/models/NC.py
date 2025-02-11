@@ -50,8 +50,8 @@ class NotaCreditoElectronica(GeneratedsSuper):
 
     def __init__(self, Clave, ProveedorSistemas, CodigoActividadEmisor, NumeroConsecutivo, FechaEmision, Emisor,
                  CondicionVenta, Receptor=None, PlazoCredito=0, CodigoActividadReceptor=None, MedioPago=None,
-                 DetalleServicio=None,
-                 OtrosCargos=None, ResumenFactura=None, InformacionReferencia=None, Normativa=None, Otros=None):
+                 DetalleServicio=None, OtrosCargos=None, ResumenFactura=None, InformacionReferencia=None,
+                 Normativa=None, Otros=None):
         self.original_tagname_ = None
         self.Clave = Clave
         self.ProveedorSistemas = ProveedorSistemas
