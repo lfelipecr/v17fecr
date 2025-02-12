@@ -71,11 +71,9 @@ class AccountMoveReversal(models.TransientModel):
                 'tipo_doc_reference_id': self.tipo_doc_reference_id.id,
                 'cod_referencia_id': self.cod_reference_id.id,
                 'reason_ref': self.reason or "Reversal of: " + move.document_id.name,
-                # 'date_issue': now_utc.strftime("%Y-%m-%d %H:%M:%S"),
                 'date_issue_ref': now_utc.strftime("%Y-%m-%d %H:%M:%S"),
                 'numero_ref': move.document_id.name,
                 'terminal_id': move.terminal_id.id,
-                # 'journal_pay_ids': [[6, 0, move.journal_pay_ids.ids]] if move.journal_pay_ids else [],
                 'journal_pay_ids': [Command.set(move.journal_pay_ids.ids)] if move.journal_pay_ids else [],
                 'invoice_payment_term_id': move.invoice_payment_term_id.id,
             })
