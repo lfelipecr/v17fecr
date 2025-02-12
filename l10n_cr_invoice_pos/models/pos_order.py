@@ -290,7 +290,6 @@ class PosOrder(models.Model):
                                                     recreate=True,
                                                     )
             if write_status:
-                # self.document_id.write({'ref_ids': [(0, False, ref_doc_vals)], "is_ref": True})
                 self.document_id.write({'ref_ids': [Command.create(ref_doc_vals)], "is_ref": True})
 
             return write_status
