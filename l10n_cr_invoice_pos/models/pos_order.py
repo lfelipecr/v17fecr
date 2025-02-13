@@ -328,7 +328,7 @@ class PosOrder(models.Model):
         :return: An action to open the wizard.
         """
         return {
-            'name': _("Create Global Invoice"),
+            'name': _("Recreate Orders"),
             'type': 'ir.actions.act_window',
             'view_type': 'form',
             'view_mode': 'form',
