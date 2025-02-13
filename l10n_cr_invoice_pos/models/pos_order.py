@@ -265,6 +265,10 @@ class PosOrder(models.Model):
                y hace referencia al documento actual rechazado"""
 
             company_id = self.company_id.id
+            terminal_id = self.session_id.config_id.terminal_id
+            if not terminal_id:
+                raise UserError(_("Not found terminal for this TPV."))
+
             ref_type = self.env['ce.reference.document'].search([('code', '=', '10')], limit=1)
             ref_code = self.env['ce.reference.code'].search([('code', '=', '01')], limit=1)
 
@@ -277,7 +281,7 @@ class PosOrder(models.Model):
                 'ref_reason': 'Sustituye factura rechazada por MH',
                 'company_id': company_id,
             }
-            terminal_id = self.session_id.config_id.terminal_id
+
             if self.reference_nc:
                 write_status = self.create_document(terminal_id=terminal_id,
                                                     code=VOUCHER_TYPE_MAP['NC'],
@@ -317,3 +321,28 @@ class PosOrder(models.Model):
         situation = '1'  # situation == 'normal'
 
         return "%s%s%s%s%s%s" % (country_code, dia_mes_anio, cedula, number, situation, security_code)
+
+    def l10n_cr_invoice_pos_recreate_wizard(self):
+        """ Action to open the wizard allowing to create a global invoice CFDI document for the
+        selected pos orders.
+
+        :return: An action to open the wizard.
+        """
+        return {
+            'name': _("Create Global Invoice"),
+            'type': 'ir.actions.act_window',
+            'view_type': 'form',
+            'view_mode': 'form',
+            'res_model': 'l10n_cr_invoice_pos.recreate.wizard',
+            'target': 'new',
+            'context': {'default_pos_order_ids': [Command.set(self.ids)]},
+        }
+
+    def _l10n_cr_invoice_pos_recreate_try(self):
+        orders = self.filtered(lambda o: o.document_id and o.document_id.ind_state == 'rechazado')
+
+        if len(orders.company_id) != 1:
+            raise UserError(_("You can only process orders sharing the same company."))
+
+        for order in orders:
+            order.action_recreate_document()

@@ -11,9 +11,11 @@
     "description": "Factura Electronica Costa Rica. Version 4.4",
     "depends": ["point_of_sale", "l10n_cr_invoice"],
     "data": [
+        "security/ir.model.access.csv",
         "views/pos_config_views.xml",
         "views/pos_order_views.xml",
         "views/ce_document_view.xml",
+        "wizard/l10n_ce_invoice_pos_recreate_wizard_views.xml",
         "report/report_ticket_pos.xml",
         "report/pos_actions.xml",
     ],
