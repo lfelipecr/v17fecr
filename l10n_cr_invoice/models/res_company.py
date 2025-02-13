@@ -38,14 +38,12 @@ class ResCompany(models.Model):
                     search_ae = EconomicActivity.search([('code', '=', a['codigo'])])
 
                     if search_ae:
-                        # self.economic_activity_ids = [(6, 0, search_ae.ids)]
                         self.economic_activity_ids = [Command.set(search_ae.ids)]
                     else:
                         activity = EconomicActivity.create({
                             'code': a['codigo'],
                             'name': a['descripcion'],
                         })
-                        # self.economic_activity_ids = [(6, 0, activity.ids)]
                         self.economic_activity_ids = [Command.set(activity.ids)]
         else:
             output = 'Codigo: ' + str(
