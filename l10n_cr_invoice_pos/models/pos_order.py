@@ -232,7 +232,6 @@ class PosOrder(models.Model):
                 )
 
             voucher_id = self.env['ce.voucher.type'].search([('code', '=', code)])
-
             l10n_cr_document_number = terminal_id.gen_numeracion_consecutiva(voucher_id)
             l10n_cr_document_name = self.gen_key_numeric(l10n_cr_document_number)
 
