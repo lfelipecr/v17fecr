@@ -410,7 +410,8 @@ class Document(models.Model):
                                                      Numero=partner_id.vat.replace('-', ''))
         if self.voucher_type_code != '08' and not partner_id.email:
             raise ValidationError(_('Your company has not defined an email which is mandatory'))
-        if ((partner_id.state_id.code is False) or
+
+        if self.voucher_type_code != '08' and ((partner_id.state_id.code is False) or
                 (partner_id.canton_id.code is False) or
                 (partner_id.distrito_id.code is False)):
             raise ValidationError(_('Your Company is missing some address required values (State, Canton or Distrito)'))
@@ -423,7 +424,7 @@ class Document(models.Model):
             ubicacion = classdoc.UbicacionType(Provincia=self.char_or_int(partner_id.state_id.code),
                                                Canton=self.char_or_int(partner_id.canton_id.code),
                                                Distrito=self.char_or_int(partner_id.distrito_id.code),
-                                               OtrasSenas=self.limit(partner_id.street, 250),
+                                               OtrasSenas=self.limit(partner_id.street or '', 250),
                                                )
 
             if partner_id.neighborhood_id.name:
@@ -431,7 +432,7 @@ class Document(models.Model):
 
             emisor = classdoc.EmisorType(Nombre=emisor_name,
                                          Identificacion=identificacion,
-                                         Ubicacion=ubicacion,
+                                         Ubicacion=ubicacion if self.voucher_type_code != '08' else None,
                                          CorreoElectronico=self.voucher_type_code != '08' and partner_id.email or None)
 
         if voucher_type_code != '10' and partner_id.commercial_name:

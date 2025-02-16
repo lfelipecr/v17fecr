@@ -10,14 +10,17 @@
                 <field class="oe_edit_only" name="company_type" options="{'horizontal': true}" widget="radio"/>
             </xpath>
             <field name="name" position="after">
-                <field name="commercial_name" help="Si difiere de la razón social" placeholder="Nombre Comercial"/>
+                <field name="commercial_name" help="Si difiere de la razón social" placeholder="Nombre Comercial"
+                       invisible="'CR' not in fiscal_country_codes"/>
             </field>
             <field name="state_id" position="attributes">
                 <attribute name="options">{"no_open": True, "no_create": 1, "no_create_edit": 1}</attribute>
             </field>
             <field name="vat" position="before">
-                <field name="identification_id" options="{'no_open': 1,'no_create': 1, 'no_create_edit': 1}"/>
-                <field name="l10n_cr_activity_id" options="{'no_open': 1,'no_create': 1, 'no_create_edit': 1}"/>
+                <field name="identification_id" options="{'no_open': 1,'no_create': 1, 'no_create_edit': 1}"
+                       invisible="'CR' not in fiscal_country_codes"/>
+                <field name="l10n_cr_activity_id" options="{'no_open': 1,'no_create': 1, 'no_create_edit': 1}"
+                       invisible="'CR' not in fiscal_country_codes"/>
             </field>
             <field name="vat" position="attributes">
                 <attribute name="required">identification_id != False</attribute>
