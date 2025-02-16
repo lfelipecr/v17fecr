@@ -1134,185 +1134,17 @@ class TelefonoType(GeneratedsSuper):
             self.NumTelefono = child_.text
 
 
-class ExoneracionType(GeneratedsSuper):
-    subclass = None
-    superclass = None
-
-    def __init__(self, TipoDocumento=None, NumeroDocumento=None, NombreInstitucion=None, FechaEmision=None,
-                 PorcentajeExoneracion=None, MontoExoneracion=None):
-        self.original_tagname_ = None
-        self.TipoDocumento = TipoDocumento
-        self.NumeroDocumento = NumeroDocumento
-        self.NombreInstitucion = NombreInstitucion
-        if isinstance(FechaEmision, BaseStrType_):
-            initvalue_ = datetime_.datetime.strptime(FechaEmision, '%Y-%m-%dT%H:%M:%S')
-        else:
-            initvalue_ = FechaEmision
-        self.FechaEmision = initvalue_
-        self.PorcentajeExoneracion = PorcentajeExoneracion
-        self.MontoExoneracion = MontoExoneracion
-
-    def factory(*args_, **kwargs_):
-        if CurrentSubclassModule_ is not None:
-            subclass = getSubclassFromModule_(
-                CurrentSubclassModule_, ExoneracionType)
-            if subclass is not None:
-                return subclass(*args_, **kwargs_)
-        if ExoneracionType.subclass:
-            return ExoneracionType.subclass(*args_, **kwargs_)
-        else:
-            return ExoneracionType(*args_, **kwargs_)
-
-    factory = staticmethod(factory)
-
-    def get_TipoDocumento(self):
-        return self.TipoDocumento
-
-    def set_TipoDocumento(self, TipoDocumento):
-        self.TipoDocumento = TipoDocumento
-
-    def get_NumeroDocumento(self):
-        return self.NumeroDocumento
-
-    def set_NumeroDocumento(self, NumeroDocumento):
-        self.NumeroDocumento = NumeroDocumento
-
-    def get_NombreInstitucion(self):
-        return self.NombreInstitucion
-
-    def set_NombreInstitucion(self, NombreInstitucion):
-        self.NombreInstitucion = NombreInstitucion
-
-    def get_FechaEmision(self):
-        return self.FechaEmision
-
-    def set_FechaEmision(self, FechaEmision):
-        self.FechaEmision = FechaEmision
-
-    def get_PorcentajeExoneracion(self):
-        return self.PorcentajeExoneracion
-
-    def set_PorcentajeExoneracion(self, PorcentajeExoneracion):
-        self.PorcentajeExoneracion = PorcentajeExoneracion
-
-    def get_MontoExoneracion(self):
-        return self.MontoExoneracion
-
-    def set_MontoExoneracion(self, MontoExoneracion):
-        self.MontoExoneracion = MontoExoneracion
-
-    def hasContent_(self):
-        if (
-                self.TipoDocumento is not None or
-                self.NumeroDocumento is not None or
-                self.NombreInstitucion is not None or
-                self.FechaEmision is not None or
-                self.PorcentajeExoneracion is not None or
-                self.MontoExoneracion is not None
-        ):
-            return True
-        else:
-            return False
-
-    def export(self, outfile, level, namespace_='', name_='ExoneracionType', namespacedef_='', pretty_print=True):
-        imported_ns_def_ = GenerateDSNamespaceDefs_.get('ExoneracionType')
-        if imported_ns_def_ is not None:
-            namespacedef_ = imported_ns_def_
-        if pretty_print:
-            eol_ = '\n'
-        else:
-            eol_ = ''
-        if self.original_tagname_ is not None:
-            name_ = self.original_tagname_
-        showIndent(outfile, level, pretty_print)
-        outfile.write(bytes(('<%s%s%s' % (namespace_, name_, namespacedef_ and ' ' + namespacedef_ or '',)).encode()))
-        already_processed = set()
-        self.exportAttributes(outfile, level, already_processed, namespace_, name_='ExoneracionType')
-        if self.hasContent_():
-            outfile.write(bytes(('>%s' % (eol_,)).encode()))
-            self.exportChildren(outfile, level + 1, namespace_='', name_='ExoneracionType', pretty_print=pretty_print)
-            showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('</%s%s>%s' % (namespace_, name_, eol_)).encode()))
-        else:
-            outfile.write(bytes(('/>%s' % (eol_,)).encode()))
-
-    def exportAttributes(self, outfile, level, already_processed, namespace_='', name_='ExoneracionType'):
-        pass
-
-    def exportChildren(self, outfile, level, namespace_='', name_='ExoneracionType', fromsubclass_=False,
-                       pretty_print=True):
-        if pretty_print:
-            eol_ = '\n'
-        else:
-            eol_ = ''
-        if self.TipoDocumento is not None:
-            showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<TipoDocumento>%s</TipoDocumento>%s' % (
-                self.gds_encode(self.gds_format_string(quote_xml(self.TipoDocumento), input_name='TipoDocumento')),
-                eol_)).encode()))
-        if self.NumeroDocumento is not None:
-            showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<NumeroDocumento>%s</NumeroDocumento>%s' % (
-                self.gds_encode(self.gds_format_string(quote_xml(self.NumeroDocumento), input_name='NumeroDocumento')),
-                eol_)).encode()))
-        if self.NombreInstitucion is not None:
-            showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<NombreInstitucion>%s</NombreInstitucion>%s' % (
-                self.gds_encode(
-                    self.gds_format_string(quote_xml(self.NombreInstitucion), input_name='NombreInstitucion')),
-                eol_)).encode()))
-        if self.FechaEmision is not None:
-            showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<FechaEmision>%s</FechaEmision>%s' % (
-                self.gds_format_datetime(self.FechaEmision, input_name='FechaEmision'), eol_)).encode()))
-        if self.PorcentajeExoneracion is not None:
-            showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<PorcentajeExoneracion>%s</PorcentajeExoneracion>%s' % (
-                self.gds_format_integer(self.PorcentajeExoneracion, input_name='PorcentajeExoneracion'),
-                eol_)).encode()))
-        if self.MontoExoneracion is not None:
-            showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<MontoExoneracion>%s</MontoExoneracion>%s' % (
-                self.gds_format_float(self.MontoExoneracion, input_name='MontoExoneracion'), eol_)).encode()))
-
-    def build(self, node):
-        already_processed = set()
-        self.buildAttributes(node, node.attrib, already_processed)
-        for child in node:
-            nodeName_ = Tag_pattern_.match(child.tag).groups()[-1]
-            self.buildChildren(child, node, nodeName_)
-        return self
-
-    def buildAttributes(self, node, attrs, already_processed):
-        pass
-
-    def buildChildren(self, child_, node, nodeName_, fromsubclass_=False):
-        if nodeName_ == 'TipoDocumento':
-            self.TipoDocumento = child_.text
-        elif nodeName_ == 'NumeroDocumento':
-            self.NumeroDocumento = child_.text
-        elif nodeName_ == 'NombreInstitucion':
-            self.NombreInstitucion = child_.text
-        elif nodeName_ == 'FechaEmision':
-            self.FechaEmision = child_.text
-        elif nodeName_ == 'PorcentajeExoneracion':
-            self.PorcentajeExoneracion = child_.text
-        elif nodeName_ == 'MontoExoneracion':
-            self.MontoExoneracion = child_.text
-
-
 class ImpuestoType(GeneratedsSuper):
     subclass = None
     superclass = None
 
-    def __init__(self, Codigo=None, CodigoTarifa=None, Tarifa=None, FactorIVA=None, Monto=None, Exoneracion=None):
+    def __init__(self, Codigo=None, CodigoTarifa=None, Tarifa=None, FactorIVA=None, Monto=None):
         self.original_tagname_ = None
         self.Codigo = Codigo
         self.CodigoTarifa = CodigoTarifa
         self.Tarifa = Tarifa
         self.FactorIVA = FactorIVA
         self.Monto = Monto
-        self.Exoneracion = Exoneracion
 
     def factory(*args_, **kwargs_):
         if CurrentSubclassModule_ is not None:
@@ -1357,20 +1189,13 @@ class ImpuestoType(GeneratedsSuper):
     def set_Monto(self, Monto):
         self.Monto = Monto
 
-    def get_Exoneracion(self):
-        return self.Exoneracion
-
-    def set_Exoneracion(self, Exoneracion):
-        self.Exoneracion = Exoneracion
-
     def hasContent_(self):
         if (
                 self.Codigo is not None or
                 self.CodigoTarifa is not None or
                 self.Tarifa is not None or
                 self.FactorIVA is not None or
-                self.Monto is not None or
-                self.Exoneracion is not None
+                self.Monto is not None
         ):
             return True
         else:
@@ -1428,8 +1253,7 @@ class ImpuestoType(GeneratedsSuper):
             showIndent(outfile, level, pretty_print)
             outfile.write(
                 bytes(('<Monto>%s</Monto>%s' % (self.gds_format_float(self.Monto, input_name='Monto'), eol_)).encode()))
-        if self.Exoneracion is not None:
-            self.Exoneracion.export(outfile, level, namespace_, name_='Exoneracion', pretty_print=pretty_print)
+
 
     def build(self, node):
         already_processed = set()
@@ -1453,11 +1277,6 @@ class ImpuestoType(GeneratedsSuper):
             self.FactorIVA = child_.text
         elif nodeName_ == 'Monto':
             self.Monto = child_.text
-        elif nodeName_ == 'Exoneracion':
-            obj_ = ExoneracionType.factory()
-            obj_.build(child_)
-            self.Exoneracion = obj_
-            obj_.original_tagname_ = 'Exoneracion'
 
 
 class CodigoType(GeneratedsSuper):
@@ -2371,21 +2190,18 @@ class ResumenFacturaType(GeneratedsSuper):
     subclass = None
     superclass = None
 
-    def __init__(self, CodigoTipoMoneda=None, TotalServGravados=None, TotalServExentos=None, TotalServExonerado=None,
-                 TotalMercanciasGravadas=None, TotalMercanciasExentas=None, TotalMercExonerada=None, TotalGravado=0.00,
-                 TotalExento=0.00, TotalExonerado=0.00, TotalVenta=None, TotalDescuentos=0.00, TotalVentaNeta=None,
+    def __init__(self, CodigoTipoMoneda=None, TotalServGravados=None, TotalServExentos=None,
+                 TotalMercanciasGravadas=None, TotalMercanciasExentas=None, TotalGravado=0.00,
+                 TotalExento=0.00, TotalVenta=None, TotalDescuentos=0.00, TotalVentaNeta=None,
                  TotalImpuesto=0.00, TotalIVADevuelto=None, TotalOtrosCargos=None, TotalComprobante=None):
         self.original_tagname_ = None
         self.CodigoTipoMoneda = CodigoTipoMoneda
         self.TotalServGravados = TotalServGravados
         self.TotalServExentos = TotalServExentos
-        self.TotalServExonerado = TotalServExonerado
         self.TotalMercanciasGravadas = TotalMercanciasGravadas
         self.TotalMercanciasExentas = TotalMercanciasExentas
-        self.TotalMercExonerada = TotalMercExonerada
         self.TotalGravado = TotalGravado
         self.TotalExento = TotalExento
-        self.TotalExonerado = TotalExonerado
         self.TotalVenta = TotalVenta
         self.TotalDescuentos = TotalDescuentos
         self.TotalImpuesto = TotalImpuesto
@@ -2425,12 +2241,6 @@ class ResumenFacturaType(GeneratedsSuper):
     def set_TotalServExentos(self, TotalServExentos):
         self.TotalServExentos = TotalServExentos
 
-    def get_TotalServExonerado(self):
-        return self.TotalServExonerado
-
-    def set_TotalServExonerado(self, TotalServExonerado):
-        self.TotalServExonerado = TotalServExonerado
-
     def get_TotalMercanciasGravadas(self):
         return self.TotalMercanciasGravadas
 
@@ -2443,12 +2253,6 @@ class ResumenFacturaType(GeneratedsSuper):
     def set_TotalMercanciasExentas(self, TotalMercanciasExentas):
         self.TotalMercanciasExentas = TotalMercanciasExentas
 
-    def get_TotalMercExonerada(self):
-        return self.TotalMercExonerada
-
-    def set_TotalMercExonerada(self, TotalMercExonerada):
-        self.TotalMercExonerada = TotalMercExonerada
-
     def get_TotalGravado(self):
         return self.TotalGravado
 
@@ -2460,12 +2264,6 @@ class ResumenFacturaType(GeneratedsSuper):
 
     def set_TotalExento(self, TotalExento):
         self.TotalExento = TotalExento
-
-    def get_TotalExonerado(self):
-        return self.TotalExonerado
-
-    def set_TotalExonerado(self, TotalExonerado):
-        self.TotalExonerado = TotalExonerado
 
     def get_TotalVenta(self):
         return self.TotalVenta
@@ -2514,13 +2312,10 @@ class ResumenFacturaType(GeneratedsSuper):
                 self.CodigoTipoMoneda is not None or
                 self.TotalServGravados is not None or
                 self.TotalServExentos is not None or
-                self.TotalServExonerado is not None or
                 self.TotalMercanciasGravadas is not None or
                 self.TotalMercanciasExentas is not None or
-                self.TotalMercExonerada is not None or
                 self.TotalGravado is not None or
                 self.TotalExento is not None or
-                self.TotalExonerado is not None or
                 self.TotalVenta is not None or
                 self.TotalDescuentos is not None or
                 self.TotalVentaNeta is not None or
@@ -2576,10 +2371,6 @@ class ResumenFacturaType(GeneratedsSuper):
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<TotalServExentos>%s</TotalServExentos>%s' % (
                 self.gds_format_float(self.TotalServExentos, input_name='TotalServExentos'), eol_)).encode()))
-        if self.TotalServExonerado is not None:
-            showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<TotalServExonerado>%s</TotalServExonerado>%s' % (
-                self.gds_format_float(self.TotalServExonerado, input_name='TotalServExonerado'), eol_)).encode()))
         if self.TotalMercanciasGravadas is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<TotalMercanciasGravadas>%s</TotalMercanciasGravadas>%s' % (
@@ -2590,10 +2381,6 @@ class ResumenFacturaType(GeneratedsSuper):
             outfile.write(bytes(('<TotalMercanciasExentas>%s</TotalMercanciasExentas>%s' % (
                 self.gds_format_float(self.TotalMercanciasExentas, input_name='TotalMercanciasExentas'),
                 eol_)).encode()))
-        if self.TotalMercExonerada is not None:
-            showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<TotalMercExonerada>%s</TotalMercExonerada>%s' % (
-                self.gds_format_float(self.TotalMercExonerada, input_name='TotalMercExonerada'), eol_)).encode()))
         if self.TotalGravado is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<TotalGravado>%s</TotalGravado>%s' % (
@@ -2602,10 +2389,6 @@ class ResumenFacturaType(GeneratedsSuper):
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<TotalExento>%s</TotalExento>%s' % (
                 self.gds_format_float(self.TotalExento, input_name='TotalExento'), eol_)).encode()))
-        if self.TotalExonerado is not None:
-            showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<TotalExonerado>%s</TotalExonerado>%s' % (
-                self.gds_format_float(self.TotalExonerado, input_name='TotalExonerado'), eol_)).encode()))
         if self.TotalVenta is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<TotalVenta>%s</TotalVenta>%s' % (
@@ -2656,20 +2439,14 @@ class ResumenFacturaType(GeneratedsSuper):
             self.TotalServGravados = child_.text
         elif nodeName_ == 'TotalServExentos':
             self.TotalServExentos = child_.text
-        elif nodeName_ == 'TotalServExonerado':
-            self.TotalServExonerado = child_.text
         elif nodeName_ == 'TotalMercanciasGravadas':
             self.TotalMercanciasGravadas = child_.text
         elif nodeName_ == 'TotalMercanciasExentas':
             self.TotalMercanciasExentas = child_.text
-        elif nodeName_ == 'TotalMercExonerada':
-            self.TotalMercExonerada = child_.text
         elif nodeName_ == 'TotalGravado':
             self.TotalGravado = child_.text
         elif nodeName_ == 'TotalExento':
             self.TotalExento = child_.text
-        elif nodeName_ == 'TotalExonerado':
-            self.TotalExonerado = child_.text
         elif nodeName_ == 'TotalVenta':
             self.TotalVenta = child_.text
         elif nodeName_ == 'TotalDescuentos':

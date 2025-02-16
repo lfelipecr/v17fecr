@@ -58,11 +58,7 @@ class FacturaElectronica(GeneratedsSuper):
         self.CodigoActividadEmisor = CodigoActividadEmisor
         self.CodigoActividadReceptor = CodigoActividadReceptor
         self.NumeroConsecutivo = NumeroConsecutivo
-        if isinstance(FechaEmision, BaseStrType_):
-            initvalue_ = datetime_.datetime.strptime(FechaEmision, '%Y-%m-%dT%H:%M:%S')
-        else:
-            initvalue_ = FechaEmision
-        self.FechaEmision = initvalue_
+        self.FechaEmision = FechaEmision
         self.Emisor = Emisor
         self.Receptor = Receptor
         self.CondicionVenta = CondicionVenta
@@ -1120,7 +1116,7 @@ class ExoneracionType(GeneratedsSuper):
     superclass = None
 
     def __init__(self, TipoDocumento=None, NumeroDocumento=None, NombreInstitucion=None, FechaEmision=None,
-                 PorcentajeExoneracion=None, MontoExoneracion=None):
+                 TarifaExonerada=None, MontoExoneracion=None):
         self.original_tagname_ = None
         self.TipoDocumento = TipoDocumento
         self.NumeroDocumento = NumeroDocumento
@@ -1130,7 +1126,7 @@ class ExoneracionType(GeneratedsSuper):
         else:
             initvalue_ = FechaEmision
         self.FechaEmision = initvalue_
-        self.PorcentajeExoneracion = PorcentajeExoneracion
+        self.TarifaExonerada = TarifaExonerada
         self.MontoExoneracion = MontoExoneracion
 
     def factory(*args_, **kwargs_):
@@ -1170,11 +1166,11 @@ class ExoneracionType(GeneratedsSuper):
     def set_FechaEmision(self, FechaEmision):
         self.FechaEmision = FechaEmision
 
-    def get_PorcentajeExoneracion(self):
-        return self.PorcentajeExoneracion
+    def get_TarifaExonerada(self):
+        return self.TarifaExonerada
 
-    def set_PorcentajeExoneracion(self, PorcentajeExoneracion):
-        self.PorcentajeExoneracion = PorcentajeExoneracion
+    def set_TarifaExonerada(self, TarifaExonerada):
+        self.TarifaExonerada = TarifaExonerada
 
     def get_MontoExoneracion(self):
         return self.MontoExoneracion
@@ -1188,7 +1184,7 @@ class ExoneracionType(GeneratedsSuper):
                 self.NumeroDocumento is not None or
                 self.NombreInstitucion is not None or
                 self.FechaEmision is not None or
-                self.PorcentajeExoneracion is not None or
+                self.TarifaExonerada is not None or
                 self.MontoExoneracion is not None
         ):
             return True
@@ -1228,8 +1224,8 @@ class ExoneracionType(GeneratedsSuper):
             eol_ = ''
         if self.TipoDocumento is not None:
             showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<TipoDocumento>%s</TipoDocumento>%s' % (
-                self.gds_encode(self.gds_format_string(quote_xml(self.TipoDocumento), input_name='TipoDocumento')),
+            outfile.write(bytes(('<TipoDocumentoEX1>%s</TipoDocumentoEX1>%s' % (
+                self.gds_encode(self.gds_format_string(quote_xml(self.TipoDocumento), input_name='TipoDocumentoEX1')),
                 eol_)).encode()))
         if self.NumeroDocumento is not None:
             showIndent(outfile, level, pretty_print)
@@ -1244,12 +1240,12 @@ class ExoneracionType(GeneratedsSuper):
                 eol_)).encode()))
         if self.FechaEmision is not None:
             showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<FechaEmision>%s</FechaEmision>%s' % (
-                self.gds_format_datetime(self.FechaEmision, input_name='FechaEmision'), eol_)).encode()))
-        if self.PorcentajeExoneracion is not None:
+            outfile.write(bytes(('<FechaEmisionEX>%s</FechaEmisionEX>%s' % (
+                self.gds_format_datetime(self.FechaEmision, input_name='FechaEmisionEX'), eol_)).encode()))
+        if self.TarifaExonerada is not None:
             showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<PorcentajeExoneracion>%s</PorcentajeExoneracion>%s' % (
-                self.gds_format_integer(self.PorcentajeExoneracion, input_name='PorcentajeExoneracion'),
+            outfile.write(bytes(('<TarifaExonerada>%s</TarifaExonerada>%s' % (
+                self.gds_format_integer(self.TarifaExonerada, input_name='TarifaExonerada'),
                 eol_)).encode()))
         if self.MontoExoneracion is not None:
             showIndent(outfile, level, pretty_print)

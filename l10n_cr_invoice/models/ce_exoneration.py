@@ -1,6 +1,12 @@
 # -*- coding: utf-8 -*-
 
 from odoo import api, fields, models, _
+DESCRIPTION_INSTITUTION_CODE = [
+    ('01', 'Ministerio de Hacienda'),
+    ('02', 'Ministerio de Relaciones Exteriores y Culto'),
+    ('03', 'Ministerio de Agricultura y Ganadería'),
+    ('04', 'Ministerio de Economía, Industria y Comercio'),
+]
 
 
 class ExoAuthDocType(models.Model):
@@ -31,6 +37,7 @@ class CrCeExoneration(models.Model):
     name = fields.Char(string='Referencia de Exoneracion o Documento')
     document_type_id = fields.Many2one('ce.exoneration.type', string='Tipo de Documento de Exoneracion o Autorizacion')
     document_number = fields.Char('Numero de Documento', size=17)
-    institution_name = fields.Char('Nombre de Institucion', size=160)
+    # institution_name = fields.Char('Nombre de Institucion', size=160)
+    institution_name = fields.Selection(DESCRIPTION_INSTITUTION_CODE, 'Nombre de Institucion')
     issue_date = fields.Datetime('Fecha de Emision')
     purchase_amount = fields.Float('Porcentaje de Exoneracion')

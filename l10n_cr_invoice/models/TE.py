@@ -41,11 +41,7 @@ class TiqueteElectronico(GeneratedsSuper):
         self.CodigoActividadEmisor = CodigoActividadEmisor
         self.CodigoActividadReceptor = CodigoActividadReceptor
         self.NumeroConsecutivo = NumeroConsecutivo
-        if isinstance(FechaEmision, BaseStrType_):
-            initvalue_ = datetime_.datetime.strptime(FechaEmision, '%Y-%m-%dT%H:%M:%S')
-        else:
-            initvalue_ = FechaEmision
-        self.FechaEmision = initvalue_
+        self.FechaEmision = FechaEmision
         self.Emisor = Emisor
         self.Receptor = Receptor
         self.CondicionVenta = CondicionVenta
