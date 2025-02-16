@@ -268,7 +268,6 @@ class Document(models.Model):
             receptor = self.gen_receptor(classdoc)
             cedoc = FEC.FacturaElectronicaCompra(Clave=self.name,
                                                  ProveedorSistemas=provider_system,
-                                                 # CodigoActividad=activity_code_sender,
                                                  CodigoActividadReceptor=activity_code_buyer,
                                                  NumeroConsecutivo=self.number,
                                                  FechaEmision=now,
@@ -635,7 +634,6 @@ class Document(models.Model):
     def _iterable_products_xml(self, lines):
         return lines
 
-    # def _get_item_total_vals(self, invoice_line, detailed_type):
     def _get_item_total_vals(self, cedoc, detailed_type, indicator_prod_service):
         """
         :param cedoc: .
