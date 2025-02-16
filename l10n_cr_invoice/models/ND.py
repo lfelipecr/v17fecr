@@ -48,12 +48,14 @@ class NotaDebitoElectronica(GeneratedsSuper):
     subclass = None
     superclass = None
 
-    def __init__(self, Clave, CodigoActividad, NumeroConsecutivo, FechaEmision, Emisor,
-                 CondicionVenta, Receptor=None, PlazoCredito=0, MedioPago=None, DetalleServicio=None,
-                 OtrosCargos=None, ResumenFactura=None, InformacionReferencia=None, Otros=None):
+    def __init__(self, Clave, ProveedorSistemas, CodigoActividadEmisor, NumeroConsecutivo, FechaEmision, Emisor,
+                 CondicionVenta, Receptor=None, PlazoCredito=0, CodigoActividadReceptor=None, MedioPago=None,
+                 DetalleServicio=None, OtrosCargos=None, ResumenFactura=None, InformacionReferencia=None, Otros=None):
         self.original_tagname_ = None
         self.Clave = Clave
-        self.CodigoActividad = CodigoActividad
+        self.ProveedorSistemas = ProveedorSistemas
+        self.CodigoActividadEmisor = CodigoActividadEmisor
+        self.CodigoActividadReceptor = CodigoActividadReceptor
         self.NumeroConsecutivo = NumeroConsecutivo
         self.FechaEmision = FechaEmision
         self.Emisor = Emisor
@@ -95,11 +97,23 @@ class NotaDebitoElectronica(GeneratedsSuper):
     def set_Clave(self, Clave):
         self.Clave = Clave
 
-    def get_CodigoActividad(self):
-        return self.CodigoActividad
+    def get_ProveedorSistemas(self):
+        return self.ProveedorSistemas
 
-    def set_CodigoActividad(self, CodigoActividad):
-        self.CodigoActividad = CodigoActividad
+    def set_ProveedorSistemas(self, ProveedorSistemas):
+        self.ProveedorSistemas = ProveedorSistemas
+
+    def get_CodigoActividadEmisor(self):
+        return self.CodigoActividadEmisor
+
+    def set_CodigoActividadEmisor(self, CodigoActividadEmisor):
+        self.CodigoActividadEmisor = CodigoActividadEmisor
+
+    def get_CodigoActividadReceptor(self):
+        return self.CodigoActividadReceptor
+
+    def set_CodigoActividadReceptor(self, CodigoActividadReceptor):
+        self.CodigoActividadReceptor = CodigoActividadReceptor
 
     def get_NumeroConsecutivo(self):
         return self.NumeroConsecutivo
@@ -200,16 +214,12 @@ class NotaDebitoElectronica(GeneratedsSuper):
     def set_Otros(self, Otros):
         self.Otros = Otros
 
-    def get_Signature(self):
-        return self.Signature
-
-    def set_Signature(self, Signature):
-        self.Signature = Signature
-
     def hasContent_(self):
         if (
                 self.Clave is not None or
-                self.CodigoActividad is not None or
+                self.ProveedorSistemas is not None or
+                self.CodigoActividadEmisor is not None or
+                self.CodigoActividadReceptor is not None or
                 self.NumeroConsecutivo is not None or
                 self.FechaEmision is not None or
                 self.Emisor is not None or
@@ -221,8 +231,7 @@ class NotaDebitoElectronica(GeneratedsSuper):
                 self.OtrosCargos or
                 self.ResumenFactura is not None or
                 self.InformacionReferencia or
-                self.Otros is not None or
-                self.Signature is not None
+                self.Otros is not None
         ):
             return True
         else:
@@ -264,10 +273,23 @@ class NotaDebitoElectronica(GeneratedsSuper):
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<Clave>%s</Clave>%s' % (
                 self.gds_encode(self.gds_format_string(quote_xml(self.Clave), input_name='Clave')), eol_)).encode()))
-        if self.CodigoActividad is not None:
+        if self.ProveedorSistemas is not None:
             showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<CodigoActividad>%s</CodigoActividad>%s' % (
-                self.gds_encode(self.gds_format_string(quote_xml(self.CodigoActividad), input_name='CodigoActividad')),
+            outfile.write(bytes(('<ProveedorSistemas>%s</ProveedorSistemas>%s' % (
+                self.gds_encode(
+                    self.gds_format_string(quote_xml(self.ProveedorSistemas), input_name='ProveedorSistemas')),
+                eol_)).encode()))
+        if self.CodigoActividadEmisor is not None:
+            showIndent(outfile, level, pretty_print)
+            outfile.write(bytes(('<CodigoActividadEmisor>%s</CodigoActividadEmisor>%s' % (
+                self.gds_encode(
+                    self.gds_format_string(quote_xml(self.CodigoActividadEmisor), input_name='CodigoActividadEmisor')),
+                eol_)).encode()))
+        if self.CodigoActividadReceptor is not None:
+            showIndent(outfile, level, pretty_print)
+            outfile.write(bytes(('<CodigoActividadReceptor>%s</CodigoActividadReceptor>%s' % (
+                self.gds_encode(self.gds_format_string(quote_xml(self.CodigoActividadReceptor),
+                                                       input_name='CodigoActividadReceptor')),
                 eol_)).encode()))
         if self.NumeroConsecutivo is not None:
             showIndent(outfile, level, pretty_print)
@@ -1369,17 +1391,14 @@ class ImpuestoType(GeneratedsSuper):
                 eol_)).encode()))
         if self.Tarifa is not None:
             showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(
-                ('<Tarifa>%s</Tarifa>%s' % (self.gds_format_float(self.Tarifa, input_name='Tarifa'), eol_)).encode()))
+            outfile.write(bytes(('<Tarifa>%s</Tarifa>%s' % (self.gds_format_float(self.Tarifa, input_name='Tarifa'), eol_)).encode()))
         if self.FactorIVA is not None:
             showIndent(outfile, level, pretty_print)
-            outfile.write(bytes((
-                                        '<FactorIVA>%s</FactorIVA>%s' % (
+            outfile.write(bytes(('<FactorIVA>%s</FactorIVA>%s' % (
                                     self.gds_format_float(self.FactorIVA, input_name='FactorIVA'), eol_)).encode()))
         if self.Monto is not None:
             showIndent(outfile, level, pretty_print)
-            outfile.write(
-                bytes(('<Monto>%s</Monto>%s' % (self.gds_format_float(self.Monto, input_name='Monto'), eol_)).encode()))
+            outfile.write(bytes(('<Monto>%s</Monto>%s' % (self.gds_format_float(self.Monto, input_name='Monto'), eol_)).encode()))
         if self.MontoExportacion is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<MontoExportacion>%s</MontoExportacion>%s' % (

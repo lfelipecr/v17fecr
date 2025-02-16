@@ -225,7 +225,8 @@ class Document(models.Model):
             classdoc = ND
             emisor = self.gen_emisor(classdoc)
             cedoc = ND.NotaDebitoElectronica(Clave=self.name,
-                                             CodigoActividad=activity_code_sender,
+                                             ProveedorSistemas=provider_system,
+                                             CodigoActividadEmisor=activity_code_sender,
                                              NumeroConsecutivo=self.number,
                                              FechaEmision=now,
                                              Emisor=emisor,
