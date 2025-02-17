@@ -6,6 +6,15 @@ DESCRIPTION_INSTITUTION_CODE = [
     ('02', 'Ministerio de Relaciones Exteriores y Culto'),
     ('03', 'Ministerio de Agricultura y Ganadería'),
     ('04', 'Ministerio de Economía, Industria y Comercio'),
+    ('05', 'Cruz Roja Costarricense'),
+    ('06', 'Asociación Obras del Espíritu Santo'),
+    ('07', 'Asociación Obras del Espíritu Santo'),
+    ('08', 'Federación Cruzada Nacional de protección al Anciano (Fecrunapa)'),
+    ('09', 'Escuela de Agricultura de la Región Húmeda (EARTH)'),
+    ('10', 'Instituto Centroamericano de Administración de Empresas (INCAE)'),
+    ('11', 'Instituto Centroamericano de Administración de Empresas (INCAE)'),
+    ('12', 'Autoridad Reguladora de los Servicios Públicos (Aresep)'),
+    ('99', 'Otros'),
 ]
 
 

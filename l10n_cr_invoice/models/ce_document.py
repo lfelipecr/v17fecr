@@ -888,11 +888,9 @@ class Document(models.Model):
 
                         for tax_map in fpos.tax_ids:
                             if tax_map.tax_dest_id.id == t.id and tax_map.tax_src_id.id == imp.id:
-                                # original_tax_amount = float(tax_map.tax_src_id.amount) / 100
                                 purchase_amount = int(imp.amount - t.amount)
                                 porcentaje_exoneracion_calculo = float(purchase_amount) / 100
                                 monto_exoneracion = line.price_subtotal * porcentaje_exoneracion_calculo
-                                # porcentaje_exoneracion = porcentaje_exoneracion_calculo / original_tax_amount
                                 exoneration = classdoc.ExoneracionType(TipoDocumento=exo_doc.document_type_id.ce_code,
                                                                        NumeroDocumento=exo_doc.document_number,
                                                                        NombreInstitucion=exo_doc.institution_name,
@@ -940,7 +938,6 @@ class Document(models.Model):
         total_product = self._get_item_total_vals(cedoc, detailed_type=['consu'], indicator_prod_service=1)
         totals_vals = {"TotalServ": total_service,
                        "TotalMercancias": total_product}
-        # totals_vals = totals_vals
         if totals_vals["TotalServ"]:
             total_servicio_gravado = totals_vals["TotalServ"]['total_taxable']
             total_servicio_exento = totals_vals["TotalServ"]['total_exempt']
