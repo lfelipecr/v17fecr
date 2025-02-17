@@ -666,12 +666,19 @@ class Document(models.Model):
                 if tax_iva_id:
                     # value_tax = (line.get_MontoTotal() * tax_tips_id.amount) / 100
 
-                    if iva_tax_rate_code == '01':
-                        totals_exempt_vals[tax_iva_id.id] += line.get_MontoTotal()
-                    # elif tax.get_Codigo() == '07':
-                    #     detailed_type['total_exonerado'] += line.get_MontoTotal()
+                    if tax.get_Exoneracion():
+                        aa = ((tax.get_Tarifa() - tax.get_Exoneracion().get_TarifaExonerada()) / 100)
+                        bb = tax.get_Tarifa() / 100
+                        cc = aa / bb
+                        totals_taxable_vals[tax_iva_id.id] += line.get_MontoTotal() * cc
+                        totals_exonerado_vals[tax_iva_id.id] += line.get_MontoTotal() - (line.get_MontoTotal() * cc)
                     else:
-                        totals_taxable_vals[tax_iva_id.id] += line.get_MontoTotal()
+                        if iva_tax_rate_code == '01':
+                            totals_exempt_vals[tax_iva_id.id] += line.get_MontoTotal()
+                        # elif tax.get_Codigo() == '07':
+                        #     detailed_type['total_exonerado'] += line.get_MontoTotal()
+                        else:
+                            totals_taxable_vals[tax_iva_id.id] += line.get_MontoTotal()
 
         total_taxable = sum([v for k, v in totals_taxable_vals.items()])
         dict_total["total_taxable"] = total_taxable
@@ -929,9 +936,7 @@ class Document(models.Model):
 
         cedoc.set_DetalleServicio(detail)
 
-        # total_service = self._get_item_total_vals(lines, ['service'])
         total_service = self._get_item_total_vals(cedoc, detailed_type=['service'], indicator_prod_service=2)
-        # total_product = self._get_item_total_vals(lines, ['consu', 'product'])
         total_product = self._get_item_total_vals(cedoc, detailed_type=['consu'], indicator_prod_service=1)
         totals_vals = {"TotalServ": total_service,
                        "TotalMercancias": total_product}
@@ -987,7 +992,8 @@ class Document(models.Model):
         desglose_impuesto_data = self.get_desglose_impuesto_data(cedoc, classdoc)
         for impuesto_data in desglose_impuesto_data.values():
             total_desglose_impuesto = classdoc.TotalDesgloseImpuesto(Codigo=impuesto_data['tax_code'],
-                                                                     CodigoTarifaIVA=impuesto_data['iva_tax_rate_code'],
+                                                                     # CodigoTarifaIVA=impuesto_data['iva_tax_rate_code'],
+                                                                     CodigoTarifaIVA=impuesto_data.get('iva_tax_rate_code', None),
                                                                      TotalMontoImpuesto=impuesto_data['amount_total'])
             resumen.add_TotalDesgloseImpuesto(total_desglose_impuesto)
 
@@ -1020,29 +1026,37 @@ class Document(models.Model):
                 tax_code = tax.get_Codigo()
                 iva_tax_rate_code = tax.get_CodigoTarifaIVA()
                 amount_total = tax.get_Monto()
-
                 tax_iva_id = self.env["account.tax"].search([('code_cr', '=', tax_code),
                                                              ('iva_tax_rate', '=', iva_tax_rate_code),
                                                              ('company_id', 'parent_of', self.company_id.ids),
                                                              ('country_id', '=', self.env.ref("base.cr").id)
                                                              ], limit=1)
-                if tax_iva_id.id not in tax_total_values:
-                    tax_total_values[tax_iva_id.id] = {
-                        'tax_code': tax_code,
-                        'iva_tax_rate_code': iva_tax_rate_code,
-                        'amount_total': amount_total,
-                    }
+                if not tax.get_Exoneracion():
+                    if tax_iva_id.id not in tax_total_values:
+                        tax_total_values[tax_iva_id.id] = {
+                            'tax_code': tax_code,
+                            'iva_tax_rate_code': iva_tax_rate_code,
+                            'amount_total': amount_total,
+                        }
+                    else:
+                        tax_total_values[tax_iva_id.id]['amount_total'] += amount_total
                 else:
-                    tax_total_values[tax_iva_id.id]['amount_total'] += amount_total
+                    if tax_iva_id.id not in tax_total_values:
+                        tax_total_values[tax_iva_id.id] = {
+                            'tax_code': tax_code,
+                            'amount_total': line.get_ImpuestoNeto(),
+                        }
+                    else:
+                        tax_total_values[tax_iva_id.id]['amount_total'] += line.get_ImpuestoNeto()
 
         return tax_total_values
 
     def get_payment_way(self, cedoc=None, classdoc=None):
         """ Medios de pagos usados.
 
-                    :param object classdoc: Clase del tipo de documento.
-                    :returns: list
-                    """
+                :param object classdoc: Clase del tipo de documento.
+                :returns: list
+                """
 
         payment_methods = []
         if self.invoice_id:
