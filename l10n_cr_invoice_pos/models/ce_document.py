@@ -48,7 +48,6 @@ class Document(models.Model):
 
         if self.order_id:
             payment_methods = []
-            # for pay in self.order_id.payment_ids:
             for i, pay in enumerate(self.order_id.payment_ids, 1):
                 if pay.payment_method_id.journal_id.code_cr:
                     payment_way = classdoc.MedioPago(TipoMedioPago=pay.payment_method_id.journal_id.code_cr,

@@ -2,7 +2,7 @@
 
 from odoo import models, fields, api, _, Command
 from odoo.exceptions import UserError, ValidationError
-from datetime import datetime, timedelta
+from datetime import datetime
 import pytz
 import random
 import phonenumbers

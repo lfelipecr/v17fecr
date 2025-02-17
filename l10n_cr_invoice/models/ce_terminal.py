@@ -18,8 +18,10 @@ class CRTerminal(models.Model):
                                  default=lambda self: self.env.company)
     economic_activity_id = fields.Many2one("ce.economic.activity", "Economic Activity",
                                            help="Dejar en blanco para facturar por la actividad principal de la compañía.")
-    l10n_cr_available_economic_activities_ids = fields.Many2many('ce.economic.activity',
-                                                                 compute='_compute_l10n_cr_available_economic_activities')
+    # l10n_cr_available_economic_activities_ids = fields.Many2many('ce.economic.activity',
+    #                                                              compute='_compute_l10n_cr_available_economic_activities')
+    l10n_cr_available_activities_ids = fields.Many2many('ce.economic.activity',
+                                                        compute='_compute_l10n_cr_available_economic_activities')
     state = fields.Selection(
         [
             ("draft", "Draft"),
@@ -46,9 +48,9 @@ class CRTerminal(models.Model):
 
     @api.depends('company_id')
     def _compute_l10n_cr_available_economic_activities(self):
-        self.l10n_cr_available_economic_activities_ids = False
+        self.l10n_cr_available_activities_ids = False
         for rec in self:
-            rec.l10n_cr_available_economic_activities_ids = self.env['ce.economic.activity'].search(
+            rec.l10n_cr_available_activities_ids = self.env['ce.economic.activity'].search(
                 rec._get_l10n_cr_economic_activities_domain())
 
     # ===== BUTTONS =====

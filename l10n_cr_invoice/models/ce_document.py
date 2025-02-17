@@ -664,7 +664,6 @@ class Document(models.Model):
                                                              ('country_id', '=', self.env.ref("base.cr").id)
                                                              ], limit=1)
                 if tax_iva_id:
-                    # value_tax = (line.get_MontoTotal() * tax_tips_id.amount) / 100
 
                     if tax.get_Exoneracion():
                         aa = ((tax.get_Tarifa() - tax.get_Exoneracion().get_TarifaExonerada()) / 100)
@@ -675,8 +674,6 @@ class Document(models.Model):
                     else:
                         if iva_tax_rate_code == '01':
                             totals_exempt_vals[tax_iva_id.id] += line.get_MontoTotal()
-                        # elif tax.get_Codigo() == '07':
-                        #     detailed_type['total_exonerado'] += line.get_MontoTotal()
                         else:
                             totals_taxable_vals[tax_iva_id.id] += line.get_MontoTotal()
 
@@ -866,7 +863,6 @@ class Document(models.Model):
                     item.set_BaseImponible(item.get_SubTotal())
 
                 impuesto_neto = 0.0
-                # porcentaje_exoneracion = 0.0
 
                 # Only taxes with codes IVA.
                 for t in taxes.filtered(
