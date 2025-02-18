@@ -208,12 +208,14 @@ class Document(models.Model):
             rootTag = 'TiqueteElectronico'
             classdoc = TE
             emisor = self.gen_emisor(classdoc)
+            receptor = self.gen_receptor(classdoc)
             cedoc = TE.TiqueteElectronico(Clave=self.name,
                                           ProveedorSistemas=provider_system,
                                           CodigoActividadEmisor=activity_code_sender,
                                           NumeroConsecutivo=self.number,
                                           FechaEmision=now,
                                           Emisor=emisor,
+                                          Receptor=receptor,
                                           CondicionVenta=get_condition_sale(),
                                           )
             other_charges = self._gen_other_charges(classdoc)
