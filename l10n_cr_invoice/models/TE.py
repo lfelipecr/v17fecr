@@ -1141,9 +1141,10 @@ class DescuentoType(GeneratedsSuper):
     subclass = None
     superclass = None
 
-    def __init__(self, MontoDescuento=0.00, NaturalezaDescuento=None):
+    def __init__(self, CodigoDescuento, MontoDescuento=0.00, NaturalezaDescuento=None):
         self.original_tagname_ = None
         self.MontoDescuento = MontoDescuento
+        self.CodigoDescuento = CodigoDescuento
         self.NaturalezaDescuento = NaturalezaDescuento
 
     def get_MontoDescuento(self):
@@ -1155,12 +1156,19 @@ class DescuentoType(GeneratedsSuper):
     def get_NaturalezaDescuento(self):
         return self.NaturalezaDescuento
 
+    def get_CodigoDescuento(self):
+        return self.CodigoDescuento
+
+    def set_CodigoDescuento(self, CodigoDescuento):
+        self.CodigoDescuento = CodigoDescuento
+
     def set_NaturalezaDescuento(self, NaturalezaDescuento):
         self.NaturalezaDescuento = NaturalezaDescuento
 
     def hasContent_(self):
         if (
                 self.MontoDescuento is not None or
+                self.CodigoDescuento is not None or
                 self.NaturalezaDescuento is not None
         ):
             return True
@@ -1202,6 +1210,11 @@ class DescuentoType(GeneratedsSuper):
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<MontoDescuento>%s</MontoDescuento>%s' % (
                 self.gds_format_float(self.MontoDescuento, input_name='MontoDescuento'), eol_)).encode()))
+        if self.CodigoDescuento is not None:
+            showIndent(outfile, level, pretty_print)
+            outfile.write(bytes(('<CodigoDescuento>%s</CodigoDescuento>%s' % (self.gds_encode(
+                self.gds_format_string(quote_xml(self.CodigoDescuento), input_name='CodigoDescuento')),
+                                                                                      eol_)).encode()))
         if self.NaturalezaDescuento is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<NaturalezaDescuento>%s</NaturalezaDescuento>%s' % (self.gds_encode(

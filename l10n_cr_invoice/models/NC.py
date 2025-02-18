@@ -1558,9 +1558,10 @@ class DescuentoType(GeneratedsSuper):
     subclass = None
     superclass = None
 
-    def __init__(self, MontoDescuento=0.00, NaturalezaDescuento=None):
+    def __init__(self, CodigoDescuento, MontoDescuento=0.00, NaturalezaDescuento=None):
         self.original_tagname_ = None
         self.MontoDescuento = MontoDescuento
+        self.CodigoDescuento = CodigoDescuento
         self.NaturalezaDescuento = NaturalezaDescuento
 
     def factory(*args_, **kwargs_):
@@ -1582,6 +1583,12 @@ class DescuentoType(GeneratedsSuper):
     def set_MontoDescuento(self, MontoDescuento):
         self.MontoDescuento = MontoDescuento
 
+    def get_CodigoDescuento(self):
+        return self.CodigoDescuento
+
+    def set_CodigoDescuento(self, CodigoDescuento):
+        self.CodigoDescuento = CodigoDescuento
+
     def get_NaturalezaDescuento(self):
         return self.NaturalezaDescuento
 
@@ -1591,6 +1598,7 @@ class DescuentoType(GeneratedsSuper):
     def hasContent_(self):
         if (
                 self.MontoDescuento is not None or
+                self.CodigoDescuento is not None or
                 self.NaturalezaDescuento is not None
         ):
             return True
@@ -1632,6 +1640,11 @@ class DescuentoType(GeneratedsSuper):
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<MontoDescuento>%s</MontoDescuento>%s' % (
                 self.gds_format_float(self.MontoDescuento, input_name='MontoDescuento'), eol_)).encode()))
+        if self.CodigoDescuento is not None:
+            showIndent(outfile, level, pretty_print)
+            outfile.write(bytes(('<CodigoDescuento>%s</CodigoDescuento>%s' % (self.gds_encode(
+                self.gds_format_string(quote_xml(self.CodigoDescuento), input_name='CodigoDescuento')),
+                                                                                      eol_)).encode()))
         if self.NaturalezaDescuento is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<NaturalezaDescuento>%s</NaturalezaDescuento>%s' % (self.gds_encode(
@@ -1652,6 +1665,8 @@ class DescuentoType(GeneratedsSuper):
     def buildChildren(self, child_, node, nodeName_, fromsubclass_=False):
         if nodeName_ == 'MontoDescuento':
             self.MontoDescuento = float(child_.text)
+        if nodeName_ == 'CodigoDescuento':
+            self.CodigoDescuento = float(child_.text)
         elif nodeName_ == 'NaturalezaDescuento':
             self.NaturalezaDescuento = child_.text
 

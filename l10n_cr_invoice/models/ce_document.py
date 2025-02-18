@@ -27,6 +27,7 @@ import logging
 
 _logger = logging.getLogger(__name__)
 
+
 VOUCHER_TYPE_XMLNS = {
     '01': 'facturaElectronica',
     '02': 'notaDebitoElectronica',
@@ -664,8 +665,12 @@ class Document(models.Model):
                                                              ('country_id', '=', self.env.ref("base.cr").id)
                                                              ], limit=1)
                 if tax_iva_id:
-
-                    if tax.get_Exoneracion():
+                    if self.voucher_type_code == "09":
+                        if iva_tax_rate_code == '01':
+                            totals_exempt_vals[tax_iva_id.id] += line.get_MontoTotal()
+                        else:
+                            totals_taxable_vals[tax_iva_id.id] += line.get_MontoTotal()
+                    elif tax.get_Exoneracion():
                         aa = ((tax.get_Tarifa() - tax.get_Exoneracion().get_TarifaExonerada()) / 100)
                         bb = tax.get_Tarifa() / 100
                         cc = aa / bb
@@ -852,6 +857,7 @@ class Document(models.Model):
 
                     total_discount += discount_amount
                     discount = classdoc.DescuentoType(MontoDescuento=discount_amount,
+                                                      CodigoDescuento=line.discount_type_code or "07",
                                                       NaturalezaDescuento="Descuento Comercial")
                     item.add_Descuento(discount)
 
@@ -1024,7 +1030,16 @@ class Document(models.Model):
                                                              ('company_id', 'parent_of', self.company_id.ids),
                                                              ('country_id', '=', self.env.ref("base.cr").id)
                                                              ], limit=1)
-                if not tax.get_Exoneracion():
+                if self.voucher_type_code == "09":
+                    if tax_iva_id.id not in tax_total_values:
+                        tax_total_values[tax_iva_id.id] = {
+                            'tax_code': tax_code,
+                            'iva_tax_rate_code': iva_tax_rate_code,
+                            'amount_total': amount_total,
+                        }
+                    else:
+                        tax_total_values[tax_iva_id.id]['amount_total'] += amount_total
+                elif not tax.get_Exoneracion():
                     if tax_iva_id.id not in tax_total_values:
                         tax_total_values[tax_iva_id.id] = {
                             'tax_code': tax_code,

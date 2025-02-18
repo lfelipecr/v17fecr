@@ -359,7 +359,7 @@ class ReciboElectronicoPago(GeneratedsSuper):
             dval_ = self.gds_parse_datetime(sval_)
             self.FechaEmision = dval_
         elif nodeName_ == 'Emisor':
-            obj_ = EmisorType.factory(Nombre=None, Identificacion=None, Ubicacion=None, CorreoElectronico=None)
+            obj_ = EmisorType.factory(Nombre=None, Identificacion=None, CorreoElectronico=None)
             obj_.build(child_)
             self.Emisor = obj_
             obj_.original_tagname_ = 'Emisor'
@@ -408,12 +408,11 @@ class EmisorType(GeneratedsSuper):
     subclass = None
     superclass = None
 
-    def __init__(self, Nombre, Identificacion, Ubicacion, CorreoElectronico, NombreComercial=None, Telefono=None):
+    def __init__(self, Nombre, Identificacion, CorreoElectronico, NombreComercial=None, Telefono=None):
         self.original_tagname_ = None
         self.Nombre = Nombre
         self.Identificacion = Identificacion
         self.NombreComercial = NombreComercial
-        self.Ubicacion = Ubicacion
         self.Telefono = Telefono
         self.CorreoElectronico = CorreoElectronico
 
@@ -448,12 +447,6 @@ class EmisorType(GeneratedsSuper):
     def set_NombreComercial(self, NombreComercial):
         self.NombreComercial = NombreComercial
 
-    def get_Ubicacion(self):
-        return self.Ubicacion
-
-    def set_Ubicacion(self, Ubicacion):
-        self.Ubicacion = Ubicacion
-
     def get_Telefono(self):
         return self.Telefono
 
@@ -471,7 +464,6 @@ class EmisorType(GeneratedsSuper):
                 self.Nombre is not None or
                 self.Identificacion is not None or
                 self.NombreComercial is not None or
-                self.Ubicacion is not None or
                 self.Telefono is not None or
                 self.CorreoElectronico is not None
         ):
@@ -520,8 +512,6 @@ class EmisorType(GeneratedsSuper):
             outfile.write(bytes(('<NombreComercial>%s</NombreComercial>%s' % (
                 self.gds_encode(self.gds_format_string(quote_xml(self.NombreComercial), input_name='NombreComercial')),
                 eol_)).encode()))
-        if self.Ubicacion is not None:
-            self.Ubicacion.export(outfile, level, namespace_, name_='Ubicacion', pretty_print=pretty_print)
         if self.Telefono is not None:
             self.Telefono.export(outfile, level, namespace_, name_='Telefono', pretty_print=pretty_print)
         if self.CorreoElectronico is not None:
@@ -556,11 +546,6 @@ class EmisorType(GeneratedsSuper):
             NombreComercial_ = child_.text
             NombreComercial_ = self.gds_validate_string(NombreComercial_, node, 'NombreComercial')
             self.NombreComercial = NombreComercial_
-        elif nodeName_ == 'Ubicacion':
-            obj_ = UbicacionType.factory(Provincia=None, Canton=None, Distrito=None)
-            obj_.build(child_)
-            self.Ubicacion = obj_
-            obj_.original_tagname_ = 'Ubicacion'
         elif nodeName_ == 'Telefono':
             obj_ = TelefonoType.factory()
             obj_.build(child_)
@@ -577,13 +562,12 @@ class ReceptorType(GeneratedsSuper):
     superclass = None
 
     def __init__(self, Nombre, Identificacion, IdentificacionExtranjero=None, NombreComercial=None,
-                 Ubicacion=None, OtrasSenasExtranjero=None, Telefono=None, CorreoElectronico=None):
+                 OtrasSenasExtranjero=None, Telefono=None, CorreoElectronico=None):
         self.original_tagname_ = None
         self.Nombre = Nombre
         self.Identificacion = Identificacion
         self.IdentificacionExtranjero = IdentificacionExtranjero
         self.NombreComercial = NombreComercial
-        self.Ubicacion = Ubicacion
         self.OtrasSenasExtranjero = OtrasSenasExtranjero
         self.Telefono = Telefono
         self.CorreoElectronico = CorreoElectronico
@@ -625,12 +609,6 @@ class ReceptorType(GeneratedsSuper):
     def set_NombreComercial(self, NombreComercial):
         self.NombreComercial = NombreComercial
 
-    def get_Ubicacion(self):
-        return self.Ubicacion
-
-    def set_Ubicacion(self, Ubicacion):
-        self.Ubicacion = Ubicacion
-
     def get_OtrasSenasExtranjero(self):
         return self.OtrasSenasExtranjero
 
@@ -655,7 +633,6 @@ class ReceptorType(GeneratedsSuper):
                 self.Identificacion is not None or
                 self.IdentificacionExtranjero is not None or
                 self.NombreComercial is not None or
-                self.Ubicacion is not None or
                 self.OtrasSenasExtranjero is not None or
                 self.Telefono is not None or
                 self.CorreoElectronico is not None
@@ -711,8 +688,6 @@ class ReceptorType(GeneratedsSuper):
             outfile.write(bytes(('<NombreComercial>%s</NombreComercial>%s' % (
                 self.gds_encode(self.gds_format_string(quote_xml(self.NombreComercial), input_name='NombreComercial')),
                 eol_)).encode()))
-        if self.Ubicacion is not None:
-            self.Ubicacion.export(outfile, level, namespace_, name_='Ubicacion', pretty_print=pretty_print)
         if self.OtrasSenasExtranjero is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<OtrasSenasExtranjero>%s</OtrasSenasExtranjero>%s' % (self.gds_encode(
@@ -757,11 +732,6 @@ class ReceptorType(GeneratedsSuper):
             NombreComercial_ = child_.text
             NombreComercial_ = self.gds_validate_string(NombreComercial_, node, 'NombreComercial')
             self.NombreComercial = NombreComercial_
-        elif nodeName_ == 'Ubicacion':
-            obj_ = UbicacionType.factory(Provincia=None, Canton=None, Distrito=None)
-            obj_.build(child_)
-            self.Ubicacion = obj_
-            obj_.original_tagname_ = 'Ubicacion'
         elif nodeName_ == 'OtrasSenasExtranjero':
             OtrasSenasExtranjero_ = child_.text
             OtrasSenasExtranjero_ = self.gds_validate_string(OtrasSenasExtranjero_, node, 'OtrasSenasExtranjero')
@@ -772,7 +742,6 @@ class ReceptorType(GeneratedsSuper):
             self.Telefono = obj_
             obj_.original_tagname_ = 'Telefono'
         elif nodeName_ == 'CorreoElectronico':
-            CorreoElectronico_ = child_.text
             self.CorreoElectronico = child_.text
 
 
@@ -882,155 +851,7 @@ class IdentificacionType(GeneratedsSuper):
             self.Numero = Numero_
 
 
-class UbicacionType(GeneratedsSuper):
-    subclass = None
-    superclass = None
 
-    def __init__(self, Provincia, Canton, Distrito, Barrio=None, OtrasSenas=None):
-        self.original_tagname_ = None
-        self.Provincia = Provincia
-        self.Canton = Canton
-        self.Distrito = Distrito
-        self.Barrio = Barrio
-        self.OtrasSenas = OtrasSenas
-
-    def factory(*args_, **kwargs_):
-        if CurrentSubclassModule_ is not None:
-            subclass = getSubclassFromModule_(
-                CurrentSubclassModule_, UbicacionType)
-            if subclass is not None:
-                return subclass(*args_, **kwargs_)
-        if UbicacionType.subclass:
-            return UbicacionType.subclass(*args_, **kwargs_)
-        else:
-            return UbicacionType(*args_, **kwargs_)
-
-    factory = staticmethod(factory)
-
-    def get_Provincia(self):
-        return self.Provincia
-
-    def set_Provincia(self, Provincia):
-        self.Provincia = Provincia
-
-    def get_Canton(self):
-        return self.Canton
-
-    def set_Canton(self, Canton):
-        self.Canton = Canton
-
-    def get_Distrito(self):
-        return self.Distrito
-
-    def set_Distrito(self, Distrito):
-        self.Distrito = Distrito
-
-    def get_Barrio(self):
-        return self.Barrio
-
-    def set_Barrio(self, Barrio):
-        self.Barrio = Barrio
-
-    def get_OtrasSenas(self):
-        return self.OtrasSenas
-
-    def set_OtrasSenas(self, OtrasSenas):
-        self.OtrasSenas = OtrasSenas
-
-    def hasContent_(self):
-        if (
-                self.Provincia is not None or
-                self.Canton is not None or
-                self.Distrito is not None or
-                self.Barrio is not None or
-                self.OtrasSenas is not None
-        ):
-            return True
-        else:
-            return False
-
-    def export(self, outfile, level, namespace_='', name_='UbicacionType', namespacedef_='', pretty_print=True):
-        imported_ns_def_ = GenerateDSNamespaceDefs_.get('UbicacionType')
-        if imported_ns_def_ is not None:
-            namespacedef_ = imported_ns_def_
-        if pretty_print:
-            eol_ = '\n'
-        else:
-            eol_ = ''
-        if self.original_tagname_ is not None:
-            name_ = self.original_tagname_
-        showIndent(outfile, level, pretty_print)
-        outfile.write(bytes(('<%s%s%s' % (namespace_, name_, namespacedef_ and ' ' + namespacedef_ or '',)).encode()))
-        already_processed = set()
-        self.exportAttributes(outfile, level, already_processed, namespace_, name_='UbicacionType')
-        if self.hasContent_():
-            outfile.write(bytes(('>%s' % (eol_,)).encode()))
-            self.exportChildren(outfile, level + 1, namespace_='', name_='UbicacionType', pretty_print=pretty_print)
-            showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('</%s%s>%s' % (namespace_, name_, eol_)).encode()))
-        else:
-            outfile.write(bytes(('/>%s' % (eol_,)).encode()))
-
-    def exportAttributes(self, outfile, level, already_processed, namespace_='', name_='UbicacionType'):
-        pass
-
-    def exportChildren(self, outfile, level, namespace_='', name_='UbicacionType', fromsubclass_=False,
-                       pretty_print=True):
-        if pretty_print:
-            eol_ = '\n'
-        else:
-            eol_ = ''
-        if self.Provincia is not None:
-            showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<Provincia>%s</Provincia>%s' % (
-                self.gds_format_integer(self.Provincia, input_name='Provincia'), eol_)).encode()))
-        if self.Canton is not None:
-            showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<Canton>%s</Canton>%s' % (
-                self.gds_format_integer(self.Canton, input_name='Canton').zfill(2), eol_)).encode()))
-        if self.Distrito is not None:
-            showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<Distrito>%s</Distrito>%s' % (
-                self.gds_format_integer(self.Distrito, input_name='Distrito').zfill(2), eol_)).encode()))
-        if self.Barrio is not None:
-            showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<Barrio>%s</Barrio>%s' % (
-                self.gds_format_integer(self.Barrio, input_name='Barrio').zfill(2), eol_)).encode()))
-        if self.OtrasSenas is not None:
-            showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<OtrasSenas>%s</OtrasSenas>%s' % (
-                self.gds_encode(self.gds_format_string(quote_xml(self.OtrasSenas), input_name='OtrasSenas')),
-                eol_)).encode()))
-
-    def build(self, node):
-        already_processed = set()
-        self.buildAttributes(node, node.attrib, already_processed)
-        for child in node:
-            nodeName_ = Tag_pattern_.match(child.tag).groups()[-1]
-            self.buildChildren(child, node, nodeName_)
-        return self
-
-    def buildAttributes(self, node, attrs, already_processed):
-        pass
-
-    def buildChildren(self, child_, node, nodeName_, fromsubclass_=False):
-        if nodeName_ == 'Provincia':
-            sval_ = child_.text
-            self.Provincia = sval_
-        elif nodeName_ == 'Canton':
-            sval_ = child_.text
-
-            self.Canton = sval_
-        elif nodeName_ == 'Distrito':
-            sval_ = child_.text
-            self.Distrito = sval_
-        elif nodeName_ == 'Barrio':
-            sval_ = child_.text
-            self.Barrio = sval_
-        elif nodeName_ == 'OtrasSenas':
-            OtrasSenas_ = child_.text
-            OtrasSenas_ = self.gds_validate_string(OtrasSenas_, node, 'OtrasSenas')
-            self.OtrasSenas = OtrasSenas_
 
 
 class TelefonoType(GeneratedsSuper):

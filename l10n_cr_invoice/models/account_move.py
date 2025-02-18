@@ -11,6 +11,18 @@ import random
 _logger = logging.getLogger(__name__)
 parser = etree.XMLParser(remove_blank_text=True)
 
+DESCRIPTION_DISCOUNT_TYPE_CODE = [
+    ('01', 'Descuento por Regalía'),
+    ('02', 'Descuento por Regalía IVA Cobrado al Cliente'),
+    ('03', 'Descuento por Bonificación'),
+    ('04', 'Descuento por volumen'),
+    ('05', 'Descuento por Temporada (estacional)'),
+    ('06', 'Descuento promocional'),
+    ('07', 'Descuento Comercial'),
+    ('08', 'Descuento por frecuencia'),
+    ('09', 'Descuento sostenido'),
+    ('10', 'Otros descuentos'),
+]
 
 class AccountMove(models.Model):
     _inherit = "account.move"
@@ -452,3 +464,9 @@ class AccountMove(models.Model):
             return self.document_id.action_request_state_to_hacienda()
         else:
             raise UserError(_('Must be a xml file.'))
+
+
+class MoveLine(models.Model):
+    _inherit = "account.move.line"
+
+    discount_type_code = fields.Selection(selection=DESCRIPTION_DISCOUNT_TYPE_CODE, default='07')

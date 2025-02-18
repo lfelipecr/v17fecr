@@ -111,6 +111,10 @@
                     </group>
                 </page>
             </xpath>
+            <xpath expr="//form/sheet/notebook/page/field[@name='invoice_line_ids']/tree/field[@name='discount']" position="after">
+                <field name="discount_type_code" optional="hide"
+                    required="discount != 0"/>
+            </xpath>
         </field>
     </record>
     <record id="view_move_tree_inherit" model="ir.ui.view">
