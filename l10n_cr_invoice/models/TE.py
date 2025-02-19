@@ -1802,7 +1802,7 @@ class ResumenFacturaType(GeneratedsSuper):
                  TotalMercanciasGravadas=None, TotalMercanciasExentas=None, TotalMercExonerada=None, TotalGravado=0.00,
                  TotalExento=0.00, TotalExonerado=0.00, TotalVenta=None, TotalDescuentos=0.00, TotalVentaNeta=None,
                  TotalImpuesto=0.00, TotalIVADevuelto=None, TotalOtrosCargos=None, TotalComprobante=None,
-                 TotalDesgloseImpuesto=None, MedioPago=None):
+                 TotalDesgloseImpuesto=None, MedioPago=None, TotalServNoSujeto=None, TotalMercNoSujeta=None, TotalNoSujeto=None):
         self.original_tagname_ = None
         self.CodigoTipoMoneda = CodigoTipoMoneda
         self.TotalServGravados = TotalServGravados
@@ -1829,6 +1829,9 @@ class ResumenFacturaType(GeneratedsSuper):
             self.TotalDesgloseImpuesto = []
         else:
             self.TotalDesgloseImpuesto = TotalDesgloseImpuesto
+        self.TotalServNoSujeto = TotalServNoSujeto
+        self.TotalMercNoSujeta = TotalMercNoSujeta
+        self.TotalNoSujeto = TotalNoSujeto
 
     def get_CodigoTipoMoneda(self):
         return self.CodigoTipoMoneda
@@ -1968,12 +1971,15 @@ class ResumenFacturaType(GeneratedsSuper):
                 self.TotalServGravados is not None or
                 self.TotalServExentos is not None or
                 self.TotalServExonerado is not None or
+                self.TotalServNoSujeto is not None or
                 self.TotalMercanciasGravadas is not None or
                 self.TotalMercanciasExentas is not None or
                 self.TotalMercExonerada is not None or
+                self.TotalMercNoSujeta is not None or
                 self.TotalGravado is not None or
                 self.TotalExento is not None or
                 self.TotalExonerado is not None or
+                self.TotalNoSujeto is not None or
                 self.TotalVenta is not None or
                 self.TotalDescuentos is not None or
                 self.TotalVentaNeta is not None or
@@ -2035,6 +2041,10 @@ class ResumenFacturaType(GeneratedsSuper):
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<TotalServExonerado>%s</TotalServExonerado>%s' % (
                 self.gds_format_float(self.TotalServExonerado, input_name='TotalServExonerado'), eol_)).encode()))
+        if self.TotalServNoSujeto is not None:
+            showIndent(outfile, level, pretty_print)
+            outfile.write(bytes(('<TotalServNoSujeto>%s</TotalServNoSujeto>%s' % (
+                self.gds_format_float(self.TotalServNoSujeto, input_name='TotalServNoSujeto'), eol_)).encode()))
         if self.TotalMercanciasGravadas is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<TotalMercanciasGravadas>%s</TotalMercanciasGravadas>%s' % (
@@ -2049,6 +2059,10 @@ class ResumenFacturaType(GeneratedsSuper):
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<TotalMercExonerada>%s</TotalMercExonerada>%s' % (
                 self.gds_format_float(self.TotalMercExonerada, input_name='TotalMercExonerada'), eol_)).encode()))
+        if self.TotalMercNoSujeta is not None:
+            showIndent(outfile, level, pretty_print)
+            outfile.write(bytes(('<TotalMercNoSujeta>%s</TotalMercNoSujeta>%s' % (
+                self.gds_format_float(self.TotalMercNoSujeta, input_name='TotalMercNoSujeta'), eol_)).encode()))
         if self.TotalGravado is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<TotalGravado>%s</TotalGravado>%s' % (
@@ -2061,6 +2075,10 @@ class ResumenFacturaType(GeneratedsSuper):
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<TotalExonerado>%s</TotalExonerado>%s' % (
                 self.gds_format_float(self.TotalExonerado, input_name='TotalExonerado'), eol_)).encode()))
+        if self.TotalNoSujeto is not None:
+            showIndent(outfile, level, pretty_print)
+            outfile.write(bytes(('<TotalNoSujeto>%s</TotalNoSujeto>%s' % (
+                self.gds_format_float(self.TotalNoSujeto, input_name='TotalNoSujeto'), eol_)).encode()))
         if self.TotalVenta is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<TotalVenta>%s</TotalVenta>%s' % (
