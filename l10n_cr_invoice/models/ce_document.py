@@ -1095,39 +1095,42 @@ class Document(models.Model):
                 """
 
         info_reference = classdoc.InformacionReferenciaType()
-        if self.invoice_id:
-            info_reference.set_TipoDoc(self.invoice_id.cod_doc_ref or "04")
-        if self.invoice_id and self.invoice_id.cod_doc_ref != '13':
-            if self.voucher_type_code == '02':
-                numero_ref = self.invoice_id.debit_origin_id.document_id.name
-            elif self.voucher_type_code == '03':
-                numero_ref = self.invoice_id.numero_ref or reference_nc
+
+        if self.voucher_type_code not in ['08']:
+            if self.invoice_id:
+                info_reference.set_TipoDoc(self.invoice_id.cod_doc_ref or "04")
+            if self.invoice_id and self.invoice_id.cod_doc_ref != '13':
+                if self.voucher_type_code == '02':
+                    numero_ref = self.invoice_id.debit_origin_id.document_id.name
+                elif self.voucher_type_code == '03':
+                    numero_ref = self.invoice_id.numero_ref or reference_nc
+                else:
+                    numero_ref = "%s%s%s%s" % (
+                        self.terminal_id.location_id.code,
+                        self.terminal_id.code,
+                        self.invoice_id.cod_doc_ref,
+                        str(self.invoice_id.numero_ref).zfill(10))
+                    numero_ref = self.invoice_id.gen_key_numeric(numero_ref)
+                if not numero_ref:
+                    raise UserError(_("There is not Clave numerica to modifier."))
+                info_reference.set_Numero(numero_ref)
+
+            if self.invoice_id.cod_doc_ref == '08':
+                date_issue = self.date_issue_ref
             else:
-                numero_ref = "%s%s%s%s" % (
-                    self.terminal_id.location_id.code,
-                    self.terminal_id.code,
-                    self.invoice_id.cod_doc_ref,
-                    str(self.invoice_id.numero_ref).zfill(10))
-                numero_ref = self.invoice_id.gen_key_numeric(numero_ref)
-            if not numero_ref:
-                raise UserError(_("There is not Clave numerica to modifier."))
-            info_reference.set_Numero(numero_ref)
+                date_issue = self.GetTimeNow()
+            info_reference.set_FechaEmision(date_issue)
+            if self.invoice_id and self.invoice_id.cod_doc_ref != '13':
+                info_reference.set_Codigo(self.invoice_id.cod_referencia_id.code or "01")
+                info_reference.set_Razon(self.invoice_id.reason_ref or "Anulacion")
 
-        if self.invoice_id.cod_doc_ref == '08':
-            date_issue = self.date_issue_ref
-        else:
-            date_issue = self.GetTimeNow()
-        info_reference.set_FechaEmision(date_issue)
-        if self.invoice_id and self.invoice_id.cod_doc_ref != '13':
-            info_reference.set_Codigo(self.invoice_id.cod_referencia_id.code or "01")
-            info_reference.set_Razon(self.invoice_id.reason_ref or "Anulacion")
-
-        if self.invoice_id and self.voucher_type_code == '08':
+        elif self.invoice_id and self.voucher_type_code == '08':
             info_reference.set_TipoDoc("16")
-            info_reference.set_Numero(None)
+            # info_reference.set_Numero('2196')
+            info_reference.set_Numero(self.invoice_id.ref or 'SN')
             info_reference.set_FechaEmision(self.GetTimeNow())
-            info_reference.set_Codigo(None)
-            info_reference.set_Razon(None)
+            info_reference.set_Codigo('04')
+            info_reference.set_Razon('Documento original aportado por el contribuyente.')
 
         cedoc.add_InformacionReferencia(info_reference)
 
