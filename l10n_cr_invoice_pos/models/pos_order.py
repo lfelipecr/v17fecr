@@ -212,7 +212,7 @@ class PosOrder(models.Model):
             :param char terminal_id: Terminal.
             :param char code: Codigo del tipo de comprobante.
             :param char reference_nc: Origen.
-            :param boolean recreate: Origen.
+            :param boolean recreate: Recrear.
 
             :returns: object cedoc
             """
@@ -246,6 +246,12 @@ class PosOrder(models.Model):
                 name=l10n_cr_document_name,
                 number=l10n_cr_document_number,
             )
+
+            if code == "03":
+                origin_document = self.env["ce.document"].search([('name', '=', reference_nc)])
+                if origin_document.voucher_type_code == "04":
+                    default_data.update(partner_id=False)
+
             doc_id = Document.create(default_data)
             doc_id.genXML(reference_nc=reference_nc)
             self.document_id = doc_id.id
