@@ -308,11 +308,14 @@ class Document(models.Model):
             rootTag = 'ReciboElectronicoPago'
             classdoc = REP
             emisor = self.gen_emisor(classdoc)
+            receptor = self.gen_receptor(classdoc)
             cedoc = REP.ReciboElectronicoPago(Clave=self.name,
-                                              CodigoActividad=activity_code_sender,
+                                              ProveedorSistemas=provider_system,
+                                              CodigoActividadEmisor=activity_code_sender,
                                               NumeroConsecutivo=self.number,
                                               FechaEmision=now,
                                               Emisor=emisor,
+                                              Receptor=receptor,
                                               CondicionVenta=get_condition_sale(),
                                               )
             other_charges = self._gen_other_charges(classdoc)

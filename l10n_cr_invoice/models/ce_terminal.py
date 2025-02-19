@@ -43,6 +43,7 @@ class CRTerminal(models.Model):
     sequence_crce = fields.Many2one('ir.sequence', string="Confirmación de rechazo del comprobante electrónico")
     sequence_fec = fields.Many2one('ir.sequence', string="Factura electrónica de compra")
     sequence_fee = fields.Many2one('ir.sequence', string="Factura electrónica de exportación")
+    sequence_rep = fields.Many2one('ir.sequence', string="Recibo Electronico de Pago")
 
     # === COMPUTE METHODS ===#
 
@@ -80,7 +81,8 @@ class CRTerminal(models.Model):
                                                      pref="fec", vals=vals, location=location).id
             rec.sequence_fee = self._create_sequence(name="Factura electrónica de exportación", code="09",
                                                      pref="fee", vals=vals, location=location).id
-
+            rec.sequence_rep = self._create_sequence(name="Recibo Electronico de Pago", code="10",
+                                                     pref="rep", vals=vals, location=location).id
             rec.state = 'active'
 
     def action_cancel(self):
@@ -151,6 +153,8 @@ class CRTerminal(models.Model):
                 rec.sequence_fec.active = False
             if rec.sequence_fee:
                 rec.sequence_fee.active = False
+            if rec.sequence_rep:
+                rec.sequence_rep.active = False
 
     def action_view_sequence(self):
         self.ensure_one()
@@ -177,7 +181,8 @@ class CRTerminal(models.Model):
             '06': self.sequence_capce,
             '07': self.sequence_crce,
             '08': self.sequence_fec,
-            '09': self.sequence_fee
+            '09': self.sequence_fee,
+            '10': self.sequence_rep
         }
         try:
             consecutivo = "%s%s%s%s" % (

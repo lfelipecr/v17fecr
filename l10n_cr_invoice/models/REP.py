@@ -49,7 +49,7 @@ class ReciboElectronicoPago(GeneratedsSuper):
     superclass = None
 
     def __init__(self, Clave, ProveedorSistemas, CodigoActividadEmisor, NumeroConsecutivo, FechaEmision, Emisor,
-                 Receptor, CondicionVenta, MedioPago, PlazoCredito=0, CodigoActividadReceptor=None,
+                 Receptor, CondicionVenta, PlazoCredito=0, CodigoActividadReceptor=None,
                  DetalleServicio=None,
                  OtrosCargos=None, ResumenFactura=None, InformacionReferencia=None, Otros=None):
         self.original_tagname_ = None
@@ -67,10 +67,6 @@ class ReciboElectronicoPago(GeneratedsSuper):
         self.Receptor = Receptor
         self.CondicionVenta = CondicionVenta
         self.PlazoCredito = PlazoCredito
-        if MedioPago is None:
-            self.MedioPago = []
-        else:
-            self.MedioPago = MedioPago
         self.DetalleServicio = DetalleServicio
         if OtrosCargos is None:
             self.OtrosCargos = []
@@ -86,13 +82,13 @@ class ReciboElectronicoPago(GeneratedsSuper):
     def factory(*args_, **kwargs_):
         if CurrentSubclassModule_ is not None:
             subclass = getSubclassFromModule_(
-                CurrentSubclassModule_, FacturaElectronica)
+                CurrentSubclassModule_, ReciboElectronicoPago)
             if subclass is not None:
                 return subclass(*args_, **kwargs_)
-        if FacturaElectronica.subclass:
-            return FacturaElectronica.subclass(*args_, **kwargs_)
+        if ReciboElectronicoPago.subclass:
+            return ReciboElectronicoPago.subclass(*args_, **kwargs_)
         else:
-            return FacturaElectronica(*args_, **kwargs_)
+            return ReciboElectronicoPago(*args_, **kwargs_)
 
     factory = staticmethod(factory)
 
@@ -156,21 +152,6 @@ class ReciboElectronicoPago(GeneratedsSuper):
     def set_PlazoCredito(self, PlazoCredito):
         self.PlazoCredito = PlazoCredito
 
-    def get_MedioPago(self):
-        return self.MedioPago
-
-    def set_MedioPago(self, MedioPago):
-        self.MedioPago = MedioPago
-
-    def add_MedioPago(self, value):
-        self.MedioPago.append(value)
-
-    def insert_MedioPago_at(self, index, value):
-        self.MedioPago.insert(index, value)
-
-    def replace_MedioPago_at(self, index, value):
-        self.MedioPago[index] = value
-
     def get_DetalleServicio(self):
         return self.DetalleServicio
 
@@ -230,7 +211,6 @@ class ReciboElectronicoPago(GeneratedsSuper):
                 self.Receptor is not None or
                 self.CondicionVenta is not None or
                 self.PlazoCredito is not None or
-                self.MedioPago or
                 self.DetalleServicio is not None or
                 self.OtrosCargos or
                 self.ResumenFactura is not None or
@@ -318,11 +298,6 @@ class ReciboElectronicoPago(GeneratedsSuper):
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<PlazoCredito>%s</PlazoCredito>%s' % (
                 self.gds_format_integer(self.PlazoCredito, input_name='PlazoCredito'), eol_)).encode()))
-        for MedioPago_ in self.MedioPago:
-            showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<MedioPago>%s</MedioPago>%s' % (
-                self.gds_encode(self.gds_format_string(quote_xml(MedioPago_), input_name='MedioPago')),
-                eol_)).encode()))
         if self.DetalleServicio is not None:
             self.DetalleServicio.export(outfile, level, namespace_, name_='DetalleServicio', pretty_print=pretty_print)
         for OtrosCargos_ in self.OtrosCargos:
@@ -374,9 +349,6 @@ class ReciboElectronicoPago(GeneratedsSuper):
         elif nodeName_ == 'PlazoCredito':
             PlazoCredito_ = child_.text
             self.PlazoCredito = PlazoCredito_
-        elif nodeName_ == 'MedioPago':
-            MedioPago_ = child_.text
-            self.MedioPago.append(MedioPago_)
         elif nodeName_ == 'DetalleServicio':
             obj_ = DetalleServicioType.factory()
             obj_.build(child_)
