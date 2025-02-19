@@ -111,6 +111,16 @@ msgid "<strong>TOTAL</strong>"
 msgstr ""
 
 #. module: l10n_cr_invoice
+#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_document_form
+msgid "<span class=\"o_stat_text\">Document Reference</span>"
+msgstr "<span class=\"o_stat_text\">Documento de referencia</span>"
+
+#. module: l10n_cr_invoice
+#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_terminal_form
+msgid "<span class=\"o_stat_text\">Sequences</span>"
+msgstr "<span class=\"o_stat_text\">Secuencias</span>"
+
+#. module: l10n_cr_invoice
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_setting_form
 msgid "API Autentificacion"
 msgstr ""
@@ -302,7 +312,7 @@ msgstr ""
 #. module: l10n_cr_invoice
 #: model:ir.model,name:l10n_cr_invoice.model_ce_reference
 msgid "Document Reference"
-msgstr ""
+msgstr "Documento de referencia"
 
 #. module: l10n_cr_invoice
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.ai_rollo_payment
@@ -350,6 +360,12 @@ msgstr ""
 #: model:ir.model.fields.selection,name:l10n_cr_invoice.selection__ce_terminal__state__cancelled
 msgid "Cancelled"
 msgstr "Cancelado"
+
+#. module: l10n_cr_invoice
+#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.l10n_cr_terminal_validate_wizard_form
+#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_terminal_form
+msgid "Cancel"
+msgstr "Cancelar"
 
 #. module: l10n_cr_invoice
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_terminal__economic_activity_id
