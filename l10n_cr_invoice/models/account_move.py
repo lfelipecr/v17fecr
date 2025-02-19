@@ -225,7 +225,7 @@ class AccountMove(models.Model):
     # === BUSINESS METHODS ===#
 
     @api.constrains("move_type", "voucher_type_id")
-    def _check_invoice_type_voucher_type(self):
+    def _l10n_cr_check_invoice_type_voucher_type(self):
         """Define that we are not able to use debit_note or invoice document types in an invoice refunds"""
         for rec in self.filtered('voucher_type_id.internal_type'):
             internal_type = rec.voucher_type_id.internal_type
@@ -234,7 +234,16 @@ class AccountMove(models.Model):
                 raise ValidationError(_('You can not use a %s document type with a refund invoice', internal_type))
             elif internal_type == 'credit_note' and invoice_type in ['out_invoice', 'in_invoice']:
                 raise ValidationError(_('You can not use a %s document type with a invoice', internal_type))
-    
+
+        for rec in self.filtered(
+                lambda r: r.company_id.country_id == self.env.ref("base.cr") and r.voucher_type_id
+        ):
+            partner = rec.partner_id
+            voucher_type_id = rec.voucher_type_id
+
+            if partner.identification_id.code == "06" and voucher_type_id.code != "08":
+                raise UserError(_("El código del tipo de No Contribuyente sole se Se permite en la FEC."))
+
     def _get_invoice_report_filename(self, extension='pdf'):
         """ Get the filename of the generated invoice report with extension file. """
         self.ensure_one()
