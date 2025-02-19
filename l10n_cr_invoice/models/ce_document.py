@@ -50,6 +50,7 @@ VOUCHER_TYPE_ABBR = {
     '07': 'RCE',
     '08': 'FEC',
     '09': 'FEE',
+    '10': 'REP',
 }
 
 
@@ -313,7 +314,6 @@ class Document(models.Model):
             receptor = self.gen_receptor(classdoc)
             cedoc = REP.ReciboElectronicoPago(Clave=self.name,
                                               ProveedorSistemas=provider_system,
-                                              CodigoActividadEmisor=activity_code_sender,
                                               NumeroConsecutivo=self.number,
                                               FechaEmision=now,
                                               Emisor=emisor,
@@ -507,17 +507,17 @@ class Document(models.Model):
                 receptor_commercial_name = partner_id.commercial_name.replace('&', ' ')
                 receptor.set_NombreComercial(self.limit(receptor_commercial_name, 80))
 
-            if voucher_type_code != '10':
-                if partner_id.state_id and partner_id.canton_id and partner_id.distrito_id:
-                    ubicacion = classdoc.UbicacionType(Provincia=self.char_or_int(partner_id.state_id.code),
-                                                       Canton=self.char_or_int(partner_id.canton_id.code),
-                                                       Distrito=self.char_or_int(partner_id.distrito_id.code),
-                                                       OtrasSenas=self.limit(partner_id.street, 250),
-                                                       )
-                    if partner_id.neighborhood_id.name:
-                        ubicacion.set_Barrio(self.limit(partner_id.neighborhood_id.name, 50))
+            # if voucher_type_code != '10':
+            if partner_id.state_id and partner_id.canton_id and partner_id.distrito_id:
+                ubicacion = classdoc.UbicacionType(Provincia=self.char_or_int(partner_id.state_id.code),
+                                                   Canton=self.char_or_int(partner_id.canton_id.code),
+                                                   Distrito=self.char_or_int(partner_id.distrito_id.code),
+                                                   OtrasSenas=self.limit(partner_id.street, 250),
+                                                   )
+                if partner_id.neighborhood_id.name:
+                    ubicacion.set_Barrio(self.limit(partner_id.neighborhood_id.name, 50))
 
-                    receptor.set_Ubicacion(ubicacion)
+                receptor.set_Ubicacion(ubicacion)
 
             if partner_id.phone or partner_id.mobile:
                 tel = partner_id.phone if partner_id.phone else partner_id.mobile
@@ -528,6 +528,12 @@ class Document(models.Model):
             if partner_id.email:
                 receptor.set_CorreoElectronico(partner_id.email)
 
+            return receptor
+        elif voucher_type_code == '10':
+            receptor_name = self.limit(partner_id.name, 80)
+            receptor = classdoc.ReceptorType(Nombre=receptor_name, Identificacion=None)
+            receptor.set_Identificacion(classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
+                                                                    Numero=partner_id.vat.replace('-', '')))
             return receptor
 
         elif voucher_type_code == '09':
@@ -672,7 +678,7 @@ class Document(models.Model):
                                                              ('country_id', '=', self.env.ref("base.cr").id)
                                                              ], limit=1)
                 if tax_iva_id:
-                    if self.voucher_type_code == "09":
+                    if self.voucher_type_code in ["09", "10"]:
                         if iva_tax_rate_code == '01':
                             totals_exempt_vals[tax_iva_id.id] += line.get_MontoTotal()
                         else:
@@ -912,7 +918,7 @@ class Document(models.Model):
 
                     monto_impuesto = float(subtotal_line * imp.amount) / 100
                     impuesto.set_Monto(abs(monto_impuesto))
-                    if self.voucher_type_id.code != '09':
+                    if self.voucher_type_id.code not in ['09', '10']:
                         impuesto_neto += (0
                                           if self.invoice_id.exoneration_id.purchase_amount == 100.00
                                           else (
@@ -982,9 +988,9 @@ class Document(models.Model):
         resumen.set_TotalGravado(round(abs(total_taxed), 5))
         resumen.set_TotalExento(resumen.get_TotalMercanciasExentas() + resumen.get_TotalServExentos())
 
-        if self.voucher_type_id.code != '09':
+        if self.voucher_type_id.code not in ['09', '10']:
             resumen.set_TotalExonerado(round(abs(totalServExonerado + total_mercaderia_exonerado), 5))
-        if self.voucher_type_id.code != '09':
+        if self.voucher_type_id.code not in ['09', '10']:
             total_sale = float(resumen.get_TotalGravado()) + float(resumen.get_TotalExento()) + float(
                 resumen.get_TotalExonerado())
         else:
@@ -1037,7 +1043,7 @@ class Document(models.Model):
                                                              ('company_id', 'parent_of', self.company_id.ids),
                                                              ('country_id', '=', self.env.ref("base.cr").id)
                                                              ], limit=1)
-                if self.voucher_type_code == "09":
+                if self.voucher_type_code in ["09", "10"]:
                     if tax_iva_id.id not in tax_total_values:
                         tax_total_values[tax_iva_id.id] = {
                             'tax_code': tax_code,
