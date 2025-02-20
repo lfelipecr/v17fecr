@@ -90,7 +90,7 @@ class CRTerminal(models.Model):
         msg = _(
             "Are you sure want to cancel this Terminal? " "Once you cancel this Terminal cannot be used."
         )
-        action = self.env.ref("l10n_cr_invoice.account_fiscal_sequence_validate_wizard_action").read()[0]
+        action = self.env.ref("l10n_cr_invoice.l10n_cr_terminal_validate_wizard_action").read()[0]
         action["context"] = {
             "default_name": msg,
             "default_terminal_id": self.id,
