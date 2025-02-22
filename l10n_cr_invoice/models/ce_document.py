@@ -1137,7 +1137,6 @@ class Document(models.Model):
 
         elif self.invoice_id and self.voucher_type_code == '08':
             info_reference.set_TipoDoc("16")
-            # info_reference.set_Numero('2196')
             info_reference.set_Numero(self.invoice_id.ref or 'SN')
             info_reference.set_FechaEmision(self.GetTimeNow())
             info_reference.set_Codigo('04')

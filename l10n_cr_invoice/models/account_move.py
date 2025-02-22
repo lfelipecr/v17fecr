@@ -479,5 +479,4 @@ class AccountMove(models.Model):
 class MoveLine(models.Model):
     _inherit = "account.move.line"
 
-    # discount_type_code = fields.Selection(selection=DESCRIPTION_DISCOUNT_TYPE_CODE, default='07')
     discount_type_code = fields.Selection(selection=DESCRIPTION_DISCOUNT_TYPE_CODE)
