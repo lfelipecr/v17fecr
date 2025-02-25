@@ -25,9 +25,6 @@ VOUCHER_TYPE_MAP = {
     'NotaDebitoElectronica': '02',
     'NotaCreditoElectronica': '03',
     'TiqueteElectronico': '04',
-    'MensajeReceptor-1': '05',  # Aceptado
-    'MensajeReceptor-2': '06',  # Aceptado Parcialmente
-    'MensajeReceptor-3': '07',  # Rechazado
 }
 
 
@@ -515,10 +512,12 @@ class AccountJournal(models.Model):
                                 tarifa_cr = tax_map.tax_dest_id.iva_tax_rate
 
                     search_params = [('code_cr', '=', codigo_cr),
-                                     ('iva_tax_rate', '=', tarifa_cr),
+                                     # ('iva_tax_rate', '=', tarifa_cr),
                                      ('type_tax_use', '=', 'sale' if move_type == 'out_invoice' else 'purchase'),
                                      ('company_id', '=', company_id.id),
                                      ]
+                    if tarifa_cr:
+                        search_params.append(('iva_tax_rate', '=', tarifa_cr))
 
                     tax_id = self.env['account.tax'].search(search_params)
 
