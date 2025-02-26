@@ -123,7 +123,8 @@
         <field name="inherit_id" ref="account.view_invoice_tree"/>
         <field name="arch" type="xml">
             <field name="name" position="after">
-                <field name="ce_number" string="Consecutive" optional="show"/>
+<!--                <field name="ce_number" string="Consecutive" optional="show"/>-->
+                <field name="l10n_cr_document_number" string="Consecutive" optional="show"/>
             </field>
 <!--            <field name="amount_untaxed_signed" position="replace">-->
 <!--                <field name="amount_untaxed" string="Subtotal" sum="Subtotal" optional="show"/>-->
@@ -145,7 +146,8 @@
             <xpath expr="//div[hasclass('row')][1]" position="after">
                 <div class="row mb4">
                     <div class="col-6">
-                        <field name="ce_number" string="Consecutive"/>
+<!--                        <field name="ce_number" string="Consecutive"/>-->
+                        <field name="l10n_cr_document_number" string="Consecutive"/>
                     </div>
                     <div class="col-6 text-right">
                         <field name="ind_state" widget="label_selection" options="{'classes': {'aceptado': 'success'}}"/>
@@ -160,7 +162,8 @@
         <field name="inherit_id" ref="account.view_account_invoice_filter"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='partner_id']" position="after">
-                <field name="ce_number" string="Consecutive"/>
+<!--                <field name="ce_number" string="Consecutive"/>-->
+                <field name="l10n_cr_document_number" string="Consecutive"/>
                 <group expand="0" string="Group By">
                     <filter string="Exoneracion" name="filter_exoneration_id" context="{'group_by': 'exoneration_id'}"/>
                 </group>

@@ -895,6 +895,7 @@ class Document(models.Model):
 
                     impuesto = classdoc.ImpuestoType(Codigo=imp.code_cr, Tarifa=imp.amount, indicator_prod_service=2 if imp.tax_scope == 'service' else 1)
                     if imp.code_cr in ['01', '07']:
+                        "Se convierte en obligatorio para los Códigos 01, 07."
                         impuesto.set_CodigoTarifaIVA(imp.iva_tax_rate or '08')
 
                     if exoneration:

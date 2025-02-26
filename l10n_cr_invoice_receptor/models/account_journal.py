@@ -512,7 +512,6 @@ class AccountJournal(models.Model):
                                 tarifa_cr = tax_map.tax_dest_id.iva_tax_rate
 
                     search_params = [('code_cr', '=', codigo_cr),
-                                     # ('iva_tax_rate', '=', tarifa_cr),
                                      ('type_tax_use', '=', 'sale' if move_type == 'out_invoice' else 'purchase'),
                                      ('company_id', '=', company_id.id),
                                      ]
