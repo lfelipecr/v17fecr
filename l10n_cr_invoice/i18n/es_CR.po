@@ -7,15 +7,15 @@ msgstr ""
 "Project-Id-Version: Odoo Server 17.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2024-07-05 02:15+0000\n"
-"PO-Revision-Date: 2024-07-05 02:15+0000\n"
+"PO-Revision-Date: 2025-02-28 13:58-0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es_CR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: \n"
+"Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: \n"
-"X-Generator: Poedit 3.0.1\n"
+"X-Generator: Poedit 3.4.2\n"
 
 #. module: l10n_cr_invoice
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.l10n_cr_report_invoice_document
@@ -109,16 +109,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.ai_rollo_payment
 msgid "<strong>TOTAL</strong>"
 msgstr ""
-
-#. module: l10n_cr_invoice
-#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_document_form
-msgid "<span class=\"o_stat_text\">Document Reference</span>"
-msgstr "<span class=\"o_stat_text\">Documento de referencia</span>"
-
-#. module: l10n_cr_invoice
-#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_terminal_form
-msgid "<span class=\"o_stat_text\">Sequences</span>"
-msgstr "<span class=\"o_stat_text\">Secuencias</span>"
 
 #. module: l10n_cr_invoice
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_setting_form
@@ -236,9 +226,9 @@ msgstr ""
 #. module: l10n_cr_invoice
 #: model:ir.model.fields,help:l10n_cr_invoice.field_ce_voucher_type__internal_type
 msgid ""
-"Analog to odoo account.move.move_type but with more options allowing to "
-"identify the kind of document we are working with. (not only related to "
-"account.move, could be for documents of other models like stock.picking)"
+"Analog to odoo account.move.move_type but with more options allowing to identify "
+"the kind of document we are working with. (not only related to account.move, could "
+"be for documents of other models like stock.picking)"
 msgstr ""
 
 #. module: l10n_cr_invoice
@@ -312,7 +302,7 @@ msgstr ""
 #. module: l10n_cr_invoice
 #: model:ir.model,name:l10n_cr_invoice.model_ce_reference
 msgid "Document Reference"
-msgstr "Documento de referencia"
+msgstr ""
 
 #. module: l10n_cr_invoice
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.ai_rollo_payment
@@ -332,8 +322,8 @@ msgstr ""
 #. module: l10n_cr_invoice
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_move_form_inherit
 msgid ""
-"CONFIRMACIÓN DE ACEPTACIÓN O RECHAZO DE LOS DOCUMENTOS ELECTRÓNICOS POR "
-"PARTE DEL OBLIGADO TRIBUTARIO"
+"CONFIRMACIÓN DE ACEPTACIÓN O RECHAZO DE LOS DOCUMENTOS ELECTRÓNICOS POR PARTE DEL "
+"OBLIGADO TRIBUTARIO"
 msgstr ""
 
 #. module: l10n_cr_invoice
@@ -360,17 +350,6 @@ msgstr ""
 #: model:ir.model.fields.selection,name:l10n_cr_invoice.selection__ce_terminal__state__cancelled
 msgid "Cancelled"
 msgstr "Cancelado"
-
-#. module: l10n_cr_invoice
-#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.l10n_cr_terminal_validate_wizard_form
-#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_terminal_form
-msgid "Cancel"
-msgstr "Cancelar"
-
-#. module: l10n_cr_invoice
-#: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_terminal__economic_activity_id
-msgid "Economic Activity"
-msgstr "Actividad económica"
 
 #. module: l10n_cr_invoice
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.l10n_cr_report_invoice_document
@@ -402,7 +381,7 @@ msgstr ""
 #. module: l10n_cr_invoice
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_move__l10n_cr_document_number
 msgid "Document Number"
-msgstr "Clave"
+msgstr "Consecutivo"
 
 #. module: l10n_cr_invoice
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_move__numero_ref
@@ -501,10 +480,15 @@ msgstr ""
 #: model:ir.ui.menu,name:l10n_cr_invoice.menu_payment_term_type
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_payment_term_type_form
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_payment_term_type_tree
-#: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_move__payment_term_type_id
 msgid "Condition Sale"
-msgstr "Condición de venta"
+msgstr "Condiciones de venta"
 
+#. module: l10n_cr_invoice
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_bank_statement_line__payment_term_type_id
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_move__payment_term_type_id
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_payment__payment_term_type_id
+msgid "Condición de venta"
+msgstr ""
 
 #. module: l10n_cr_invoice
 #: model:ir.model,name:l10n_cr_invoice.model_res_config_settings
@@ -786,18 +770,14 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.ce_document_view_search
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.res_caecr_view_search
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_document_form
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_move__document_id
 msgid "Document"
-msgstr ""
+msgstr "Documento"
 
 #. module: l10n_cr_invoice
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_reference__ref_doctype
 msgid "Document Reference Type"
 msgstr "Tipo documento referencia"
-
-#. module: l10n_cr_invoice
-#: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_move__document_id
-msgid "Document"
-msgstr "Documento"
 
 #. module: l10n_cr_invoice
 #: model:ir.model,name:l10n_cr_invoice.model_ce_document
@@ -857,6 +837,7 @@ msgstr "Actividades económicas"
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_payment__economic_activity_id
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_document__economic_activity_id
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_res_company__economic_activity_ids
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_terminal__economic_activity_id
 msgid "Economic Activity"
 msgstr "Actividad económica"
 
@@ -890,8 +871,8 @@ msgstr "Asistente de redacción de correo electrónico"
 msgid ""
 "Emitida conforme lo establecido en la resolución de Facturación Electrónica,\n"
 "                        <br/>\n"
-"                        Nº DGT-R-033-2019.- San José, a las ocho horas "
-"veinticinco minutos del día veinte de junio de dos\n"
+"                        Nº DGT-R-033-2019.- San José, a las ocho horas veinticinco "
+"minutos del día veinte de junio de dos\n"
 "                        mil diecinueve."
 msgstr ""
 
@@ -945,8 +926,7 @@ msgstr "Estado Hacienda"
 #. module: l10n_cr_invoice
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_move_form_inherit
 msgid ""
-"Este servicio de facturación electrónica procesara la factura "
-"asincronicamente"
+"Este servicio de facturación electrónica procesara la factura asincronicamente"
 msgstr ""
 
 #. module: l10n_cr_invoice
@@ -1210,8 +1190,7 @@ msgstr "Tipo de identificación"
 #. module: l10n_cr_invoice
 #: model:ir.model.fields,help:l10n_cr_invoice.field_ce_document__message_needaction
 msgid "If checked, new messages require your attention."
-msgstr ""
-"Si se encuentra seleccionado, hay nuevos mensajes que requieren tu atención."
+msgstr "Si se encuentra seleccionado, hay nuevos mensajes que requieren tu atención."
 
 #. module: l10n_cr_invoice
 #: model:ir.model.fields,help:l10n_cr_invoice.field_ce_document__message_has_error
@@ -1514,11 +1493,6 @@ msgstr ""
 #. module: l10n_cr_invoice
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_document__activity_type_id
 msgid "Next Activity Type"
-msgstr ""
-
-#. module: l10n_cr_invoice
-#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.ce_document_view_search
-msgid "No Accepted"
 msgstr ""
 
 #. module: l10n_cr_invoice
@@ -2352,7 +2326,7 @@ msgstr "Campos requeridos en la compañia (Estado, Canton o Distrito)"
 #: code:addons/l10n_cr_invoice/models/ce_document.py:0
 #, python-format
 msgid "Your company has not defined a Tax Identification Number Type"
-msgstr "La compañía no tiene definido campo Tipo de identificación."
+msgstr "La compañía no tiene definido campo Tipo de identificación"
 
 #. module: l10n_cr_invoice
 #. odoo-python
@@ -2396,8 +2370,8 @@ msgid ""
 "                            <br/>\n"
 "                            RECIBIDO CONFORME\n"
 "                            <br/>\n"
-"                            <b>Emitida conforme lo establecido en la Resolución "
-"de Facturación Electrónica,\n"
+"                            <b>Emitida conforme lo establecido en la Resolución de "
+"Facturación Electrónica,\n"
 "                                DGT-R-033-2019 del 20 de junio de 2019 de la "
 "Dirección General de Tributación Directa.\n"
 "                            </b>"
