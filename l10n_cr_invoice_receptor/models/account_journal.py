@@ -61,6 +61,10 @@ class AccountJournal(models.Model):
             raise UserError(
                 "Esta accion solo es permitida para diarios de compra-reembolso.")
 
+        if not self.default_account_id:
+            raise UserError(
+                "No esta definida una cuenta predeterminada para el diario %s." % self.name)
+
         SITE_ROOT = os.path.dirname(os.path.realpath(__file__))
         PARENT_ROOT = os.path.abspath(os.path.join(SITE_ROOT, os.pardir))
         w_dirname_cert = '/data/xsd/'

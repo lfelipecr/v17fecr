@@ -1423,8 +1423,8 @@ class ImpuestoType(GeneratedsSuper):
     def buildChildren(self, child_, node, nodeName_, fromsubclass_=False):
         if nodeName_ == 'Codigo':
             self.Codigo = child_.text
-        elif nodeName_ == 'CodigoTarifa':
-            self.CodigoTarifa = child_.text
+        elif nodeName_ == 'CodigoTarifaIVA':
+            self.CodigoTarifaIVA = child_.text
         elif nodeName_ == 'Tarifa':
             self.Tarifa = child_.text
         elif nodeName_ == 'FactorIVA':
