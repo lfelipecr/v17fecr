@@ -96,31 +96,30 @@ class AccountJournal(models.Model):
             if tipo_xml == 'FacturaElectronica':
                 docu = FE.parseString(attachment.raw, silence=True)
                 tipo = 'fe'
-                path_fe = w_path_dir_cert + "FacturaElectronica_V4.3.xsd"
-                result = self.parse_xsd(filename, path_fe)
-                if not result['valid']:
-                    raise ValidationError(result['message'])
+                # path_fe = w_path_dir_cert + "FacturaElectronica_V4.3.xsd"
+                # result = self.parse_xsd(filename, path_fe)
+                # if not result['valid']:
+                #     raise ValidationError(result['message'])
 
             elif tipo_xml == 'NotaCreditoElectronica':
                 docu = NC.parseString(attachment.raw, silence=True)
                 tipo = 'nc'
                 path_nc = w_path_dir_cert + "NotaCreditoElectronica_V4.3.xsd"
-                result = self.parse_xsd(filename, path_nc)
-                if not result['valid']:
-                    raise ValidationError(result['message'])
+                # result = self.parse_xsd(filename, path_nc)
+                # if not result['valid']:
+                #     raise ValidationError(result['message'])
 
             elif tipo_xml == 'NotaDebitoElectronica':
                 docu = ND.parseString(attachment.raw, silence=True)
                 tipo = 'nd'
-                path_nc = w_path_dir_cert + "NotaDebitoElectronica_V4.3.xsd"
-                result = self.parse_xsd(filename, path_nc)
-                if not result['valid']:
-                    raise ValidationError(result['message'])
+                # path_nc = w_path_dir_cert + "NotaDebitoElectronica_V4.3.xsd"
+                # result = self.parse_xsd(filename, path_nc)
+                # if not result['valid']:
+                #     raise ValidationError(result['message'])
 
             else:
                 _logger.info("Tipo de comprobante desconocido: " + tipo_xml)
                 continue
-                # raise ValidationError(_("Tipo de comprobante desconocido: " + tipo_xml))
 
             subprocess.call(['rm', '-f', filename])
             if move_type == "in_invoice":
@@ -209,7 +208,6 @@ class AccountJournal(models.Model):
             'vat': cedula,
             'phone': str(partner.get_Telefono().get_NumTelefono()) if partner.get_Telefono() else '',
             'email': partner.get_CorreoElectronico(),
-            # 'fax': str(partner.get_Fax().get_NumTelefono()) if partner.Fax else '',
             'street': otras_senas if otras_senas else '',
             'country_id': country_id.id,
             'state_id': state_id.id if state_id else None,
@@ -378,22 +376,22 @@ class AccountJournal(models.Model):
             invoice_type = 'in_refund'
 
         plazo_credito = docu.get_PlazoCredito()
-        medios_pago = docu.get_MedioPago()
-        medio_pago = ''
-        if '01' in medios_pago:
-            medio_pago = 'Contado'
-        elif '02' in medios_pago:
-            medio_pago = 'Crédito'
-        elif '03' in medios_pago:
-            medio_pago = 'Consignación'
-        elif '04' in medios_pago:
-            medio_pago = 'Apartado'
-        elif '05' in medios_pago:
-            medio_pago = 'Arrendamiento con opción de compra'
-        elif '06' in medios_pago:
-            medio_pago = 'Arrendamiento en función financiera'
-        elif '99' in medios_pago:
-            medio_pago = 'Otros'
+        # medios_pago = docu.get_MedioPago()
+        # medio_pago = ''
+        # if '01' in medios_pago:
+        #     medio_pago = 'Contado'
+        # elif '02' in medios_pago:
+        #     medio_pago = 'Crédito'
+        # elif '03' in medios_pago:
+        #     medio_pago = 'Consignación'
+        # elif '04' in medios_pago:
+        #     medio_pago = 'Apartado'
+        # elif '05' in medios_pago:
+        #     medio_pago = 'Arrendamiento con opción de compra'
+        # elif '06' in medios_pago:
+        #     medio_pago = 'Arrendamiento en función financiera'
+        # elif '99' in medios_pago:
+        #     medio_pago = 'Otros'
 
         fpos = None  # TODO complete fiscal position
         voucher_type_code = VOUCHER_TYPE_MAP[voucher_type_txt]
@@ -403,14 +401,14 @@ class AccountJournal(models.Model):
         issue_date = docu.get_FechaEmision()
         condicion_venta = docu.get_CondicionVenta()
 
-        journal_pay_ids = []
-        for mp in medios_pago:
-            journal_pay = self.env['account.journal'].search([('code_cr', '=', mp)], limit=1)
-            if len(journal_pay) == 1:
-                journal_pay_ids.append(journal_pay.id)
+        # journal_pay_ids = []
+        # for mp in medios_pago:
+        #     journal_pay = self.env['account.journal'].search([('code_cr', '=', mp)], limit=1)
+        #     if len(journal_pay) == 1:
+        #         journal_pay_ids.append(journal_pay.id)
 
         EconomicActivity = self.env['ce.economic.activity']
-        economic_activity_id = EconomicActivity.search([('code', '=', docu.get_CodigoActividad())], limit=1)
+        economic_activity_id = EconomicActivity.search([('code', '=', docu.get_CodigoActividadEmisor())], limit=1)
 
         if not economic_activity_id:
             response, vals = get_economic_activities(partner_id.vat)
@@ -446,7 +444,7 @@ class AccountJournal(models.Model):
             'partner_id': partner_id.id,
             'invoice_date': fields.Date.to_string(issue_date),
             'company_id': company_id.id,
-            'narration': 'Plazo de credito %s dias. Medio de pago: %s ' % (plazo_credito, medio_pago),
+            # 'narration': 'Plazo de credito %s dias. Medio de pago: %s ' % (plazo_credito, medio_pago),
             'xml_amount_tax': float(docu.get_ResumenFactura().get_TotalImpuesto()),
             'xml_amount_total': float(docu.get_ResumenFactura().get_TotalComprobante()),
             'supplier_economic_activity_id': economic_activity_id.id,
@@ -467,8 +465,8 @@ class AccountJournal(models.Model):
                                                                       limit=1)
             invoice_vals.update({"invoice_payment_term_id": payment_term_id.id})
 
-        if journal_pay_ids:
-            invoice_vals['journal_pay_ids'] = [(6, 0, journal_pay_ids)]
+        # if journal_pay_ids:
+        #     invoice_vals['journal_pay_ids'] = [(6, 0, journal_pay_ids)]
 
         if (docu.get_ResumenFactura().get_CodigoTipoMoneda()
                 and docu.get_ResumenFactura().get_CodigoTipoMoneda().get_CodigoMoneda() != 'CRC'):
@@ -504,7 +502,7 @@ class AccountJournal(models.Model):
                         fiscal_position = fpos
 
                     codigo_cr = i.get_Codigo()
-                    tarifa_cr = i.get_CodigoTarifa()
+                    tarifa_cr = i.get_CodigoTarifaIVA()
                     if i.get_Exoneracion():
                         for tax_map in fpos.tax_ids:
                             if tax_map.tax_dest_id:

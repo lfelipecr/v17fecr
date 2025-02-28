@@ -320,9 +320,9 @@ class FacturaElectronica(GeneratedsSuper):
             Clave_ = child_.text
             # Clave_ = self.gds_validate_string(Clave_, node, 'Clave')
             self.Clave = Clave_
-        elif nodeName_ == 'CodigoActividad':
+        elif nodeName_ == 'CodigoActividadEmisor':
             CodigoActividad_ = child_.text
-            self.CodigoActividad = CodigoActividad_
+            self.CodigoActividadEmisor = CodigoActividad_
         elif nodeName_ == 'NumeroConsecutivo':
             NumeroConsecutivo_ = child_.text
             self.NumeroConsecutivo = NumeroConsecutivo_
@@ -360,7 +360,7 @@ class FacturaElectronica(GeneratedsSuper):
             self.OtrosCargos.append(obj_)
             obj_.original_tagname_ = 'OtrosCargos'
         elif nodeName_ == 'ResumenFactura':
-            obj_ = ResumenFacturaType.factory()
+            obj_ = ResumenFacturaType.factory(CodigoTipoMoneda=None)
             obj_.build(child_)
             self.ResumenFactura = obj_
             obj_.original_tagname_ = 'ResumenFactura'
@@ -2008,7 +2008,7 @@ class DetalleServicioType(GeneratedsSuper):
 
     def buildChildren(self, child_, node, nodeName_, fromsubclass_=False):
         if nodeName_ == 'LineaDetalle':
-            obj_ = LineaDetalleType.factory(NumeroLinea=None, Codigo=None, Cantidad=None)
+            obj_ = LineaDetalleType.factory(NumeroLinea=None, CodigoCABYS=None, Cantidad=None)
             obj_.build(child_)
             self.LineaDetalle.append(obj_)
             obj_.original_tagname_ = 'LineaDetalle'
@@ -3363,8 +3363,8 @@ def parseString(inString, silence=False):
     # if rootClass is None:
     #     rootTag = 'FacturaElectronica'
     rootClass = FacturaElectronica
-    rootObj = rootClass.factory(Clave=None, CodigoActividad=None, NumeroConsecutivo=None, FechaEmision=None,
-                                Emisor=None, Receptor=None, CondicionVenta=None, MedioPago=None)
+    rootObj = rootClass.factory(Clave=None, ProveedorSistemas=None, CodigoActividadEmisor=None, NumeroConsecutivo=None,
+                                FechaEmision=None, Emisor=None, Receptor=None, CondicionVenta=None)
     rootObj.build(rootNode)
     # Enable Python to collect the space used by the DOM.
     # doc = None

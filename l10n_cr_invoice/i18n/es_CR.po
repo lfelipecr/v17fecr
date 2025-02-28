@@ -400,6 +400,11 @@ msgid "Clave"
 msgstr ""
 
 #. module: l10n_cr_invoice
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_move__l10n_cr_document_number
+msgid "Document Number"
+msgstr "Clave"
+
+#. module: l10n_cr_invoice
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_move__numero_ref
 msgid "Clave numérica de referencia"
 msgstr "Clave numérica de referencia"
