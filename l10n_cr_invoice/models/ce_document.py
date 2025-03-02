@@ -550,7 +550,7 @@ class Document(models.Model):
 
             return receptor
         else:
-            """ NC y ND"""
+            """ TE, NC y ND"""
 
             if not partner_id.identification_id:
                 raise ValidationError(_('Debe especificar Tipo de identificacion.'))
