@@ -89,7 +89,13 @@ class AccountJournal(models.Model):
                 tipo_xml = root.tag.split('}')[-1]
                 # if not root.tag.split('}')[0].find('/v4.3/') >= 0:
                 # if not root.tag.split('}')[0].find(f'/v{ce_version}/') >= 0:
-                if not root.tag.split('}')[0].find(f'/v{HACIENDA_VERSION}/') >= 0:
+                # if not root.tag.split('}')[0].find(f'/v{HACIENDA_VERSION}/') >= 0:
+                #     raise ValidationError(f"Version no soportada")
+                if root.tag.split('}')[0].find(f'/v{HACIENDA_VERSION}/') >= 0:
+                    ce_version = HACIENDA_VERSION
+                elif root.tag.split('}')[0].find(f'/v4.3/') >= 0:
+                    ce_version = 4.3
+                else:
                     raise ValidationError(f"Version no soportada")
             except Exception as e:
                 raise ValidationError(e)
@@ -97,72 +103,80 @@ class AccountJournal(models.Model):
             if tipo_xml is None:
                 raise ValidationError(_("Could not find document type."))
 
-            file = tempfile.NamedTemporaryFile(delete=False)
-            file.write(attachment.raw)
-            file.close()
-            filename = file.name
-            if tipo_xml == 'FacturaElectronica':
-                docu = FE.parseString(attachment.raw, silence=True)
-                tipo = 'fe'
-                # path_fe = w_path_dir_cert + "FacturaElectronica_V4.3.xsd"
-                # result = self.parse_xsd(filename, path_fe)
-                # if not result['valid']:
-                #     raise ValidationError(result['message'])
+            # file = tempfile.NamedTemporaryFile(delete=False)
+            # file.write(attachment.raw)
+            # file.close()
+            # filename = file.name
 
-            elif tipo_xml == 'NotaCreditoElectronica':
-                docu = NC.parseString(attachment.raw, silence=True)
-                tipo = 'nc'
-                # path_nc = w_path_dir_cert + "NotaCreditoElectronica_V4.3.xsd"
-                # result = self.parse_xsd(filename, path_nc)
-                # if not result['valid']:
-                #     raise ValidationError(result['message'])
-
-            elif tipo_xml == 'NotaDebitoElectronica':
-                docu = ND.parseString(attachment.raw, silence=True)
-                tipo = 'nd'
-                # path_nc = w_path_dir_cert + "NotaDebitoElectronica_V4.3.xsd"
-                # result = self.parse_xsd(filename, path_nc)
-                # if not result['valid']:
-                #     raise ValidationError(result['message'])
-
+            if ce_version == '4.4':
+                docu, partner_id, tipo, tipo_xml = self.l10n_cr_prepare_document(tipo_xml, attachment, move_type)
+            elif ce_version == 4.3:
+                pass
             else:
-                _logger.info("Tipo de comprobante desconocido: " + tipo_xml)
                 continue
 
-            subprocess.call(['rm', '-f', filename])
-            if move_type == "in_invoice":
-                company_id = self.company_id
-                receptor = docu.get_Receptor()
-                if receptor:
-                    if receptor.get_Identificacion().get_Numero() != company_id.vat:
-                        raise ValidationError(
-                            "El archivo esta dirigido a la identificacion: {} que no coincide con la identificacion de la compañia {}".format(
-                                receptor.get_Identificacion().get_Numero(), self.env.company.vat))
-
-                emisor = docu.get_Emisor()
-                identification_type = emisor.get_Identificacion().get_Tipo()
-                ident_number = emisor.get_Identificacion().get_Numero()
-                tin_type = self.env['ce.identification.type'].search([('code', '=', identification_type)])
-
-                if not tin_type:
-                    raise ValidationError(_("Identification Type: " + identification_type + " not recognized"))
-
-                domain = [('vat', '=', ident_number), ('identification_id', '=', tin_type.id)]
-                partner_id = self.env['res.partner'].search(domain, limit=1)
-
-                if not partner_id:
-                    partner_id = self.l10n_cr_create_partner_from_doc(emisor)
-            if move_type == "in_refund":
-                emisor = docu.get_Emisor()
-                identification_type = emisor.get_Identificacion().get_Tipo()
-                ident_number = emisor.get_Identificacion().get_Numero()
-                tin_type = self.env['ce.identification.type'].search([('code', '=', identification_type)])
-
-                if not tin_type:
-                    raise ValidationError(_("Identification Type: " + identification_type + " not recognized"))
-
-                domain = [('vat', '=', ident_number), ('identification_id', '=', tin_type.id)]
-                partner_id = self.env['res.partner'].search(domain, limit=1)
+            # if tipo_xml == 'FacturaElectronica':
+            #     docu = FE.parseString(attachment.raw, silence=True)
+            #     tipo = 'fe'
+            #     # path_fe = w_path_dir_cert + "FacturaElectronica_V4.3.xsd"
+            #     # result = self.parse_xsd(filename, path_fe)
+            #     # if not result['valid']:
+            #     #     raise ValidationError(result['message'])
+            #
+            # elif tipo_xml == 'NotaCreditoElectronica':
+            #     docu = NC.parseString(attachment.raw, silence=True)
+            #     tipo = 'nc'
+            #     # path_nc = w_path_dir_cert + "NotaCreditoElectronica_V4.3.xsd"
+            #     # result = self.parse_xsd(filename, path_nc)
+            #     # if not result['valid']:
+            #     #     raise ValidationError(result['message'])
+            #
+            # elif tipo_xml == 'NotaDebitoElectronica':
+            #     docu = ND.parseString(attachment.raw, silence=True)
+            #     tipo = 'nd'
+            #     # path_nc = w_path_dir_cert + "NotaDebitoElectronica_V4.3.xsd"
+            #     # result = self.parse_xsd(filename, path_nc)
+            #     # if not result['valid']:
+            #     #     raise ValidationError(result['message'])
+            #
+            # else:
+            #     _logger.info("Tipo de comprobante desconocido: " + tipo_xml)
+            #     continue
+            #
+            # subprocess.call(['rm', '-f', filename])
+            # if move_type == "in_invoice":
+            #     company_id = self.company_id
+            #     receptor = docu.get_Receptor()
+            #     if receptor:
+            #         if receptor.get_Identificacion().get_Numero() != company_id.vat:
+            #             raise ValidationError(
+            #                 "El archivo esta dirigido a la identificacion: {} que no coincide con la identificacion de la compañia {}".format(
+            #                     receptor.get_Identificacion().get_Numero(), self.env.company.vat))
+            #
+            #     emisor = docu.get_Emisor()
+            #     identification_type = emisor.get_Identificacion().get_Tipo()
+            #     ident_number = emisor.get_Identificacion().get_Numero()
+            #     tin_type = self.env['ce.identification.type'].search([('code', '=', identification_type)])
+            #
+            #     if not tin_type:
+            #         raise ValidationError(_("Identification Type: " + identification_type + " not recognized"))
+            #
+            #     domain = [('vat', '=', ident_number), ('identification_id', '=', tin_type.id)]
+            #     partner_id = self.env['res.partner'].search(domain, limit=1)
+            #
+            #     if not partner_id:
+            #         partner_id = self.l10n_cr_create_partner_from_doc(emisor)
+            # if move_type == "in_refund":
+            #     emisor = docu.get_Emisor()
+            #     identification_type = emisor.get_Identificacion().get_Tipo()
+            #     ident_number = emisor.get_Identificacion().get_Numero()
+            #     tin_type = self.env['ce.identification.type'].search([('code', '=', identification_type)])
+            #
+            #     if not tin_type:
+            #         raise ValidationError(_("Identification Type: " + identification_type + " not recognized"))
+            #
+            #     domain = [('vat', '=', ident_number), ('identification_id', '=', tin_type.id)]
+            #     partner_id = self.env['res.partner'].search(domain, limit=1)
 
             invoice = self.l10n_cr_create_invoice(docu, partner_id, tipo, tipo_xml)
             all_invoices |= invoice
@@ -174,6 +188,82 @@ class AccountJournal(models.Model):
             attachment.sudo().write({'res_model': 'account.move', 'res_id': invoice.id})
 
         return all_invoices
+
+    @api.model
+    def l10n_cr_prepare_document(self, tipo_xml, attachment, move_type):
+        file = tempfile.NamedTemporaryFile(delete=False)
+        file.write(attachment.raw)
+        file.close()
+        filename = file.name
+
+        if tipo_xml == 'FacturaElectronica':
+            docu = FE.parseString(attachment.raw, silence=True)
+            tipo = 'fe'
+            # path_fe = w_path_dir_cert + "FacturaElectronica_V4.3.xsd"
+            # result = self.parse_xsd(filename, path_fe)
+            # if not result['valid']:
+            #     raise ValidationError(result['message'])
+
+        elif tipo_xml == 'NotaCreditoElectronica':
+            docu = NC.parseString(attachment.raw, silence=True)
+            tipo = 'nc'
+            # path_nc = w_path_dir_cert + "NotaCreditoElectronica_V4.3.xsd"
+            # result = self.parse_xsd(filename, path_nc)
+            # if not result['valid']:
+            #     raise ValidationError(result['message'])
+
+        elif tipo_xml == 'NotaDebitoElectronica':
+            docu = ND.parseString(attachment.raw, silence=True)
+            tipo = 'nd'
+            # path_nc = w_path_dir_cert + "NotaDebitoElectronica_V4.3.xsd"
+            # result = self.parse_xsd(filename, path_nc)
+            # if not result['valid']:
+            #     raise ValidationError(result['message'])
+
+        else:
+            _logger.info("Tipo de comprobante desconocido: " + tipo_xml)
+            # continue
+            return False, False, False, False
+
+        subprocess.call(['rm', '-f', filename])
+        if move_type == "in_invoice":
+            company_id = self.company_id
+            receptor = docu.get_Receptor()
+            if receptor:
+                if receptor.get_Identificacion().get_Numero() != company_id.vat:
+                    raise ValidationError(
+                        "El archivo esta dirigido a la identificacion: {} que no coincide con la identificacion de la compañia {}".format(
+                            receptor.get_Identificacion().get_Numero(), self.env.company.vat))
+
+            emisor = docu.get_Emisor()
+            identification_type = emisor.get_Identificacion().get_Tipo()
+            ident_number = emisor.get_Identificacion().get_Numero()
+            tin_type = self.env['ce.identification.type'].search([('code', '=', identification_type)])
+
+            if not tin_type:
+                raise ValidationError(_("Identification Type: " + identification_type + " not recognized"))
+
+            domain = [('vat', '=', ident_number), ('identification_id', '=', tin_type.id)]
+            partner_id = self.env['res.partner'].search(domain, limit=1)
+
+            if not partner_id:
+                partner_id = self.l10n_cr_create_partner_from_doc(emisor)
+        if move_type == "in_refund":
+            emisor = docu.get_Emisor()
+            identification_type = emisor.get_Identificacion().get_Tipo()
+            ident_number = emisor.get_Identificacion().get_Numero()
+            tin_type = self.env['ce.identification.type'].search([('code', '=', identification_type)])
+
+            if not tin_type:
+                raise ValidationError(_("Identification Type: " + identification_type + " not recognized"))
+
+            domain = [('vat', '=', ident_number), ('identification_id', '=', tin_type.id)]
+            partner_id = self.env['res.partner'].search(domain, limit=1)
+
+        return docu, partner_id, tipo, tipo_xml
+
+        # invoice = self.l10n_cr_create_invoice(docu, partner_id, tipo, tipo_xml)
+        # return invoice
 
     @api.model
     def l10n_cr_create_partner_from_doc(self, partner):
