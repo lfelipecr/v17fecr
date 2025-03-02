@@ -2,8 +2,12 @@
 
 from odoo import models, fields, api, _, Command
 from odoo.addons.l10n_cr_invoice.models import FE
+from odoo.addons.l10n_cr_invoice.models import FE
 from odoo.addons.l10n_cr_invoice.models import NC
 from odoo.addons.l10n_cr_invoice.models import ND
+from . import FE_43
+from . import NC_43
+from . import ND_43
 from odoo.addons.l10n_cr_invoice.hacienda_api import HACIENDA_VERSION, get_economic_activities
 from odoo.exceptions import UserError, ValidationError
 from datetime import datetime, timedelta
@@ -148,7 +152,7 @@ class AccountJournal(models.Model):
                 partner_id = self.env['res.partner'].search(domain, limit=1)
 
                 if not partner_id:
-                    partner_id = self.create_partner_from_doc(emisor)
+                    partner_id = self.l10n_cr_create_partner_from_doc(emisor)
             if move_type == "in_refund":
                 emisor = docu.get_Emisor()
                 identification_type = emisor.get_Identificacion().get_Tipo()
@@ -161,7 +165,7 @@ class AccountJournal(models.Model):
                 domain = [('vat', '=', ident_number), ('identification_id', '=', tin_type.id)]
                 partner_id = self.env['res.partner'].search(domain, limit=1)
 
-            invoice = self.create_invoice(docu, partner_id, tipo, tipo_xml)
+            invoice = self.l10n_cr_create_invoice(docu, partner_id, tipo, tipo_xml)
             all_invoices |= invoice
             invoice.with_context(
                 account_predictive_bills_disable_prediction=True,
@@ -173,7 +177,7 @@ class AccountJournal(models.Model):
         return all_invoices
 
     @api.model
-    def create_partner_from_doc(self, partner):
+    def l10n_cr_create_partner_from_doc(self, partner):
         cedula_type = partner.get_Identificacion().get_Tipo()
         cedula = partner.get_Identificacion().get_Numero()
         tin_type = self.env['ce.identification.type'].search([('code', '=', cedula_type)])
@@ -226,7 +230,7 @@ class AccountJournal(models.Model):
         return new_partner
 
     @api.model
-    def create_get_product(self, lineadetalle, partner_id, company_id, currency_id):
+    def l10n_cr_create_get_product(self, lineadetalle, partner_id, company_id, currency_id):
         products = []
         ProductProduct = self.env['product.product']
         codigo_cabys = lineadetalle.get_Codigo()
@@ -351,8 +355,8 @@ class AccountJournal(models.Model):
             return accounts['income']
         return accounts['expense']
 
-    def create_invoice(self, docu, partner_id, tipo, voucher_type_txt):
-        invoice_vals = self._prepare_invoice_model(docu, partner_id, tipo, voucher_type_txt)
+    def l10n_cr_create_invoice(self, docu, partner_id, tipo, voucher_type_txt):
+        invoice_vals = self._l10n_cr_prepare_invoice_model(docu, partner_id, tipo, voucher_type_txt)
         invoice_vals['journal_id'] = self.id
         invoice_id = self.env['account.move'].create(invoice_vals)
         default_activity_from_xml = self.env['ir.config_parameter'].sudo().get_param(
@@ -373,7 +377,7 @@ class AccountJournal(models.Model):
 
         return invoice_id
 
-    def _prepare_invoice_model(self, docu, partner_id, tipo, voucher_type_txt):
+    def _l10n_cr_prepare_invoice_model(self, docu, partner_id, tipo, voucher_type_txt):
         move_type = self._context.get("default_move_type", "in_invoice")
         company_id = self.company_id
         invoice_type = move_type
@@ -476,7 +480,7 @@ class AccountJournal(models.Model):
 
         if (docu.get_ResumenFactura().get_CodigoTipoMoneda()
                 and docu.get_ResumenFactura().get_CodigoTipoMoneda().get_CodigoMoneda() != 'CRC'):
-            self._gen_otra_mondeda(docu, invoice_vals)
+            self._l10n_cr_gen_otra_mondeda(docu, invoice_vals)
 
         invoice_lines = []
         fiscal_position = False
@@ -567,7 +571,7 @@ class AccountJournal(models.Model):
             }
 
             if default_product_from_xml:
-                product_id = self.create_get_product(l, partner_id, company_id, company_id.currency_id)
+                product_id = self.l10n_cr_create_get_product(l, partner_id, company_id, company_id.currency_id)
                 product_account = self.get_invoice_line_account(invoice_type, product_id, fpos, company_id)
                 inv_line_values.update({"product_id": product_id.id,
                                         "product_uom_id": product_id.uom_id.id,
@@ -608,7 +612,7 @@ class AccountJournal(models.Model):
         return invoice_vals
 
     @api.model
-    def _gen_otra_mondeda(self, docu, invoice_vals):
+    def _l10n_cr_gen_otra_mondeda(self, docu, invoice_vals):
         currency_code = docu.get_ResumenFactura().get_CodigoTipoMoneda().get_CodigoMoneda()
         currency_rate = docu.get_ResumenFactura().get_CodigoTipoMoneda().get_TipoCambio()
         ResCurrency = self.env['res.currency'].sudo()
