@@ -13,4 +13,4 @@
 "account_tax_01_99","99","","consu","Otros","Otros","","percent","sale","tax_group_99"
 "account_tax_01_011","01","01","consu","IVA (Exento)","IVA (Exento)","0.0","percent","purchase","tax_group_01"
 "account_tax_01_022","01","02","consu","IVA 1% (Tarifa Reducida)","IVA 1% (Tarifa Reducida)","1.0","percent","purchase","tax_group_02"
-"account_tax_08_00","08",,"IVA Régimen de Bienes Usados (Factor)","IVA Régimen de Bienes Usados (Factor)","13","percent","purchase","tax_group_99"
+"account_tax_08_00","08","","","IVA Régimen de Bienes Usados (Factor)","IVA Régimen de Bienes Usados (Factor)","13","percent","purchase","tax_group_99"

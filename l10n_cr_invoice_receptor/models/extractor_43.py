@@ -278,7 +278,7 @@ def l10n_cr_create_get_product(self, lineadetalle, partner_id, company_id, curre
     return products
 
 
-def get_invoice_line_account(type, product, fpos, company):
+def l10n_cr_get_invoice_line_account(type, product, fpos, company):
     accounts = product.product_tmpl_id.get_product_accounts(fpos)
     if type in ('out_invoice', 'out_refund'):
         return accounts['income']
@@ -504,7 +504,7 @@ def _l10n_cr_prepare_invoice_model(self, docu, partner_id, tipo, voucher_type_tx
 
         if default_product_from_xml:
             product_id = l10n_cr_create_get_product(l, partner_id, company_id, company_id.currency_id)
-            product_account = get_invoice_line_account(invoice_type, product_id, fpos, company_id)
+            product_account = l10n_cr_get_invoice_line_account(invoice_type, product_id, fpos, company_id)
             inv_line_values.update({"product_id": product_id.id,
                                     "product_uom_id": product_id.uom_id.id,
                                     'account_id': product_account.id if product_account else None,
@@ -600,16 +600,16 @@ def parse_xsd(xml_file, xsd_file):
     return result
 
 
-def read_file_parse_xsd(xml_data, path):
-    SITE_ROOT = os.path.dirname(os.path.realpath(__file__))
-    PARENT_ROOT = os.path.abspath(os.path.join(SITE_ROOT, os.pardir))
-    w_dirname_cert = '/data/xsd/'
-    w_path_dir_cert = PARENT_ROOT + w_dirname_cert
-    file = tempfile.NamedTemporaryFile(delete=False)
-    file.write(xml_data)
-    file.close()
-    filename = file.name
-    path_acecf = w_path_dir_cert + path
-    result = parse_xsd(filename, path_acecf)
-    subprocess.call(['rm', '-f', filename])
-    return result
+# def read_file_parse_xsd(xml_data, path):
+#     SITE_ROOT = os.path.dirname(os.path.realpath(__file__))
+#     PARENT_ROOT = os.path.abspath(os.path.join(SITE_ROOT, os.pardir))
+#     w_dirname_cert = '/data/xsd/'
+#     w_path_dir_cert = PARENT_ROOT + w_dirname_cert
+#     file = tempfile.NamedTemporaryFile(delete=False)
+#     file.write(xml_data)
+#     file.close()
+#     filename = file.name
+#     path_acecf = w_path_dir_cert + path
+#     result = parse_xsd(filename, path_acecf)
+#     subprocess.call(['rm', '-f', filename])
+#     return result
