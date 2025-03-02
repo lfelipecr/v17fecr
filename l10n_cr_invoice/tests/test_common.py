@@ -29,7 +29,8 @@ class TestL10nCRCommon(AccountTestInvoicingCommon):
             {
                 "name": "Consumidor Final",
                 "country_id": cls.env.ref("base.cr").id,
-                "identification_id": cls.env.ref("l10n_cr_invoice.Identificationtype_01").id
+                "identification_id": cls.env.ref("l10n_cr_invoice.Identificationtype_01").id,
+                "vat": "3102838754",
             }
         )
         cls.partner_taxpayer = cls.Partner.create(

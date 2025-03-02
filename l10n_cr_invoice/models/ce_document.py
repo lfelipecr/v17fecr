@@ -552,6 +552,11 @@ class Document(models.Model):
         else:
             """ NC y ND"""
 
+            if not partner_id.identification_id:
+                raise ValidationError(_('Debe especificar Tipo de identificacion.'))
+            if not partner_id.vat:
+                raise ValidationError(_('Debe especificar VAT.'))
+
             receptor_name = self.limit(partner_id.name, 80)
             receptor = classdoc.ReceptorType(Nombre=receptor_name, Identificacion=None)
 

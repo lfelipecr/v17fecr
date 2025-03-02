@@ -42,12 +42,13 @@ class TestL10nCREdiCommon(TestL10nCRCommon):
             {
                 "identification_id": self.env.ref("l10n_cr_invoice.Identificationtype_02").id,
                 "street": "SN",
-                "email": "adelbeltran03@gmail.com",
+                "email": "loco@gmail.com",
                 "phone": "+506 6339 7656",
                 "state_id": self.env.ref("base.state_SJ").id,
                 "distrito_id": self.env.ref("l10n_cr_address.district_Carmen_San_Jose_SJ").id,
                 "canton_id": self.env.ref("l10n_cr_address.county_San_Jose_SJ").id,
                 "neighborhood_id": self.env.ref("l10n_cr_address.neighborhood_Amon_Carmen_San_Jose_SJ").id,
+                "vat": "3101881188"
             }
         )
 
