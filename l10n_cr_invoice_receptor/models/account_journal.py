@@ -4,7 +4,7 @@ from odoo import models, fields, api, _, Command
 from odoo.addons.l10n_cr_invoice.models import FE
 from odoo.addons.l10n_cr_invoice.models import NC
 from odoo.addons.l10n_cr_invoice.models import ND
-from odoo.addons.l10n_cr_invoice.hacienda_api import get_economic_activities
+from odoo.addons.l10n_cr_invoice.hacienda_api import HACIENDA_VERSION, get_economic_activities
 from odoo.exceptions import UserError, ValidationError
 from datetime import datetime, timedelta
 
@@ -70,8 +70,8 @@ class AccountJournal(models.Model):
         w_dirname_cert = '/data/xsd/'
         w_path_dir_cert = PARENT_ROOT + w_dirname_cert
 
-        ce_version = self.env['ir.config_parameter'].sudo().get_param(
-            'l10n_cr_invoice_receptor.xml_version')
+        # ce_version = self.env['ir.config_parameter'].sudo().get_param(
+        #     'l10n_cr_invoice_receptor.xml_version')
 
         # As we are coming from the journal, we assume that each attachments
         # will create an invoice with a tentative to enhance with EDI / OCR..
@@ -84,7 +84,8 @@ class AccountJournal(models.Model):
                 root = ET.fromstring(attachment.raw)
                 tipo_xml = root.tag.split('}')[-1]
                 # if not root.tag.split('}')[0].find('/v4.3/') >= 0:
-                if not root.tag.split('}')[0].find(f'/v{ce_version}/') >= 0:
+                # if not root.tag.split('}')[0].find(f'/v{ce_version}/') >= 0:
+                if not root.tag.split('}')[0].find(f'/v{HACIENDA_VERSION}/') >= 0:
                     # doc_version = 4.3
                     raise ValidationError(f"Version no soportada")
             except Exception as e:

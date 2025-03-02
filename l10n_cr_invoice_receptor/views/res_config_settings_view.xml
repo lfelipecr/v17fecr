@@ -15,9 +15,9 @@
                              help="Configuración por defecto para todo el sistema">
                         <field name="create_activity_from_xml"/>
                     </setting>
-                    <setting id="default_version_from_xml" string="Version del formato de los XML">
-                        <field name="xml_version"/>
-                    </setting>
+<!--                    <setting id="default_version_from_xml" string="Version del formato de los XML">-->
+<!--                        <field name="xml_version"/>-->
+<!--                    </setting>-->
                 </block>
             </xpath>
         </field>
