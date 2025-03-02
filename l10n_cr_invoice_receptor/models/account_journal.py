@@ -90,7 +90,6 @@ class AccountJournal(models.Model):
                 # if not root.tag.split('}')[0].find('/v4.3/') >= 0:
                 # if not root.tag.split('}')[0].find(f'/v{ce_version}/') >= 0:
                 if not root.tag.split('}')[0].find(f'/v{HACIENDA_VERSION}/') >= 0:
-                    # doc_version = 4.3
                     raise ValidationError(f"Version no soportada")
             except Exception as e:
                 raise ValidationError(e)
@@ -113,7 +112,7 @@ class AccountJournal(models.Model):
             elif tipo_xml == 'NotaCreditoElectronica':
                 docu = NC.parseString(attachment.raw, silence=True)
                 tipo = 'nc'
-                path_nc = w_path_dir_cert + "NotaCreditoElectronica_V4.3.xsd"
+                # path_nc = w_path_dir_cert + "NotaCreditoElectronica_V4.3.xsd"
                 # result = self.parse_xsd(filename, path_nc)
                 # if not result['valid']:
                 #     raise ValidationError(result['message'])
