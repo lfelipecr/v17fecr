@@ -655,7 +655,7 @@ class Document(models.Model):
         :return: {
             'total_exempt': 0.0,    # Total exento
             'total_exonerado': 0.0,    # Total exonerado
-            'total_taxable'    : 0.0,    # Total grabado con IVA
+            'total_taxable': 0.0,    # Total grabado con IVA
         }
         """
         dict_total = {}
@@ -893,7 +893,8 @@ class Document(models.Model):
                                     tax_map.tax_src_id.id in line.product_id.taxes_id.ids:
                                 imp = tax_map.tax_src_id
 
-                    impuesto = classdoc.ImpuestoType(Codigo=imp.code_cr, Tarifa=imp.amount, indicator_prod_service=2 if imp.tax_scope == 'service' else 1)
+                    impuesto = classdoc.ImpuestoType(Codigo=imp.code_cr, Tarifa=imp.amount,
+                                                     indicator_prod_service=2 if imp.tax_scope == 'service' else 1)
                     if imp.code_cr in ['01', '07']:
                         "Se convierte en obligatorio para los Códigos 01, 07."
                         impuesto.set_CodigoTarifaIVA(imp.iva_tax_rate or '08')

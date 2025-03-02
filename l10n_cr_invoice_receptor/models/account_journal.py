@@ -69,14 +69,6 @@ class AccountJournal(models.Model):
             raise UserError(
                 "No esta definida una cuenta predeterminada para el diario %s." % self.name)
 
-        # SITE_ROOT = os.path.dirname(os.path.realpath(__file__))
-        # PARENT_ROOT = os.path.abspath(os.path.join(SITE_ROOT, os.pardir))
-        # w_dirname_cert = '/data/xsd/'
-        # w_path_dir_cert = PARENT_ROOT + w_dirname_cert
-
-        # ce_version = self.env['ir.config_parameter'].sudo().get_param(
-        #     'l10n_cr_invoice_receptor.xml_version')
-
         # As we are coming from the journal, we assume that each attachments
         # will create an invoice with a tentative to enhance with EDI / OCR..
         all_invoices = self.env['account.move']
@@ -103,80 +95,12 @@ class AccountJournal(models.Model):
             if tipo_xml is None:
                 raise ValidationError(_("Could not find document type."))
 
-            # file = tempfile.NamedTemporaryFile(delete=False)
-            # file.write(attachment.raw)
-            # file.close()
-            # filename = file.name
-
             if ce_version == '4.4':
                 docu, partner_id, tipo, tipo_xml = self.l10n_cr_prepare_document(tipo_xml, attachment, move_type)
-            elif ce_version == 4.3:
+            elif ce_version == '4.3':
                 pass
             else:
                 continue
-
-            # if tipo_xml == 'FacturaElectronica':
-            #     docu = FE.parseString(attachment.raw, silence=True)
-            #     tipo = 'fe'
-            #     # path_fe = w_path_dir_cert + "FacturaElectronica_V4.3.xsd"
-            #     # result = self.parse_xsd(filename, path_fe)
-            #     # if not result['valid']:
-            #     #     raise ValidationError(result['message'])
-            #
-            # elif tipo_xml == 'NotaCreditoElectronica':
-            #     docu = NC.parseString(attachment.raw, silence=True)
-            #     tipo = 'nc'
-            #     # path_nc = w_path_dir_cert + "NotaCreditoElectronica_V4.3.xsd"
-            #     # result = self.parse_xsd(filename, path_nc)
-            #     # if not result['valid']:
-            #     #     raise ValidationError(result['message'])
-            #
-            # elif tipo_xml == 'NotaDebitoElectronica':
-            #     docu = ND.parseString(attachment.raw, silence=True)
-            #     tipo = 'nd'
-            #     # path_nc = w_path_dir_cert + "NotaDebitoElectronica_V4.3.xsd"
-            #     # result = self.parse_xsd(filename, path_nc)
-            #     # if not result['valid']:
-            #     #     raise ValidationError(result['message'])
-            #
-            # else:
-            #     _logger.info("Tipo de comprobante desconocido: " + tipo_xml)
-            #     continue
-            #
-            # subprocess.call(['rm', '-f', filename])
-            # if move_type == "in_invoice":
-            #     company_id = self.company_id
-            #     receptor = docu.get_Receptor()
-            #     if receptor:
-            #         if receptor.get_Identificacion().get_Numero() != company_id.vat:
-            #             raise ValidationError(
-            #                 "El archivo esta dirigido a la identificacion: {} que no coincide con la identificacion de la compañia {}".format(
-            #                     receptor.get_Identificacion().get_Numero(), self.env.company.vat))
-            #
-            #     emisor = docu.get_Emisor()
-            #     identification_type = emisor.get_Identificacion().get_Tipo()
-            #     ident_number = emisor.get_Identificacion().get_Numero()
-            #     tin_type = self.env['ce.identification.type'].search([('code', '=', identification_type)])
-            #
-            #     if not tin_type:
-            #         raise ValidationError(_("Identification Type: " + identification_type + " not recognized"))
-            #
-            #     domain = [('vat', '=', ident_number), ('identification_id', '=', tin_type.id)]
-            #     partner_id = self.env['res.partner'].search(domain, limit=1)
-            #
-            #     if not partner_id:
-            #         partner_id = self.l10n_cr_create_partner_from_doc(emisor)
-            # if move_type == "in_refund":
-            #     emisor = docu.get_Emisor()
-            #     identification_type = emisor.get_Identificacion().get_Tipo()
-            #     ident_number = emisor.get_Identificacion().get_Numero()
-            #     tin_type = self.env['ce.identification.type'].search([('code', '=', identification_type)])
-            #
-            #     if not tin_type:
-            #         raise ValidationError(_("Identification Type: " + identification_type + " not recognized"))
-            #
-            #     domain = [('vat', '=', ident_number), ('identification_id', '=', tin_type.id)]
-            #     partner_id = self.env['res.partner'].search(domain, limit=1)
 
             invoice = self.l10n_cr_create_invoice(docu, partner_id, tipo, tipo_xml)
             all_invoices |= invoice
@@ -479,22 +403,26 @@ class AccountJournal(models.Model):
             invoice_type = 'in_refund'
 
         plazo_credito = docu.get_PlazoCredito()
-        # medios_pago = docu.get_MedioPago()
-        # medio_pago = ''
-        # if '01' in medios_pago:
-        #     medio_pago = 'Contado'
-        # elif '02' in medios_pago:
-        #     medio_pago = 'Crédito'
-        # elif '03' in medios_pago:
-        #     medio_pago = 'Consignación'
-        # elif '04' in medios_pago:
-        #     medio_pago = 'Apartado'
-        # elif '05' in medios_pago:
-        #     medio_pago = 'Arrendamiento con opción de compra'
-        # elif '06' in medios_pago:
-        #     medio_pago = 'Arrendamiento en función financiera'
-        # elif '99' in medios_pago:
-        #     medio_pago = 'Otros'
+        medios_pago = docu.get_ResumenFactura().get_MedioPago()
+        medio_pago = ''
+
+        if medios_pago:
+            list_medio_pago = [mp.get_TipoMedioPago() for mp in medios_pago]
+
+            if '01' in list_medio_pago:
+                medio_pago = 'Contado'
+            elif '02' in list_medio_pago:
+                medio_pago = 'Crédito'
+            elif '03' in list_medio_pago:
+                medio_pago = 'Consignación'
+            elif '04' in list_medio_pago:
+                medio_pago = 'Apartado'
+            elif '05' in list_medio_pago:
+                medio_pago = 'Arrendamiento con opción de compra'
+            elif '06' in list_medio_pago:
+                medio_pago = 'Arrendamiento en función financiera'
+            elif '99' in list_medio_pago:
+                medio_pago = 'Otros'
 
         fpos = None  # TODO complete fiscal position
         voucher_type_code = VOUCHER_TYPE_MAP[voucher_type_txt]
@@ -504,11 +432,11 @@ class AccountJournal(models.Model):
         issue_date = docu.get_FechaEmision()
         condicion_venta = docu.get_CondicionVenta()
 
-        # journal_pay_ids = []
-        # for mp in medios_pago:
-        #     journal_pay = self.env['account.journal'].search([('code_cr', '=', mp)], limit=1)
-        #     if len(journal_pay) == 1:
-        #         journal_pay_ids.append(journal_pay.id)
+        journal_pay_ids = []
+        for mp in medios_pago:
+            journal_pay = self.env['account.journal'].search([('code_cr', '=', mp.get_TipoMedioPago())], limit=1)
+            if len(journal_pay) == 1:
+                journal_pay_ids.append(journal_pay.id)
 
         EconomicActivity = self.env['ce.economic.activity']
         economic_activity_id = EconomicActivity.search([('code', '=', docu.get_CodigoActividadEmisor())], limit=1)
@@ -548,7 +476,7 @@ class AccountJournal(models.Model):
             'partner_id': partner_id.id,
             'invoice_date': fields.Date.to_string(issue_date),
             'company_id': company_id.id,
-            # 'narration': 'Plazo de credito %s dias. Medio de pago: %s ' % (plazo_credito, medio_pago),
+            'narration': 'Plazo de credito %s dias. Medio de pago: %s ' % (plazo_credito, medio_pago),
             'xml_amount_tax': float(docu.get_ResumenFactura().get_TotalImpuesto()),
             'xml_amount_total': float(docu.get_ResumenFactura().get_TotalComprobante()),
             'supplier_economic_activity_id': economic_activity_id.id,
@@ -569,8 +497,8 @@ class AccountJournal(models.Model):
                                                                       limit=1)
             invoice_vals.update({"invoice_payment_term_id": payment_term_id.id})
 
-        # if journal_pay_ids:
-        #     invoice_vals['journal_pay_ids'] = [(6, 0, journal_pay_ids)]
+        if journal_pay_ids:
+            invoice_vals['journal_pay_ids'] = [(6, 0, journal_pay_ids)]
 
         if (docu.get_ResumenFactura().get_CodigoTipoMoneda()
                 and docu.get_ResumenFactura().get_CodigoTipoMoneda().get_CodigoMoneda() != 'CRC'):

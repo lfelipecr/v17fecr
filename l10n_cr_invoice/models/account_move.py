@@ -61,7 +61,6 @@ class AccountMove(models.Model):
                                   help="Terminal o punto de venta.")
     document_id = fields.Many2one('ce.document', string="Document", readonly=True, copy=False)
     ind_state = fields.Selection(string="Hacienda State", related="document_id.ind_state", readonly=True, store=True)
-    # ce_number = fields.Char(related="document_id.number", string="Consecutive", readonly=True, store=True)
     l10n_cr_document_number = fields.Char(string='Document Number', copy=False)
     l10n_cr_document_name = fields.Char(string='Key numeric', copy=False)
     journal_pay_ids = fields.Many2many('account.journal',

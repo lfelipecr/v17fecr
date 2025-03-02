@@ -346,9 +346,6 @@ class FacturaElectronica(GeneratedsSuper):
         elif nodeName_ == 'PlazoCredito':
             PlazoCredito_ = child_.text
             self.PlazoCredito = PlazoCredito_
-        # elif nodeName_ == 'MedioPago':
-        #     MedioPago_ = child_.text
-        #     self.MedioPago.append(MedioPago_)
         elif nodeName_ == 'DetalleServicio':
             obj_ = DetalleServicioType.factory()
             obj_.build(child_)
@@ -2767,6 +2764,11 @@ class ResumenFacturaType(GeneratedsSuper):
             self.TotalOtrosCargos = child_.text
         elif nodeName_ == 'TotalComprobante':
             self.TotalComprobante = child_.text
+        elif nodeName_ == 'MedioPago':
+            obj_ = MedioPago.factory()
+            obj_.build(child_)
+            self.MedioPago.append(obj_)
+            obj_.original_tagname_ = 'MedioPago'
 
 
 class TotalDesgloseImpuesto(GeneratedsSuper):
@@ -2893,13 +2895,13 @@ class MedioPago(GeneratedsSuper):
     def factory(*args_, **kwargs_):
         if CurrentSubclassModule_ is not None:
             subclass = getSubclassFromModule_(
-                CurrentSubclassModule_, ResumenFacturaType)
+                CurrentSubclassModule_, MedioPago)
             if subclass is not None:
                 return subclass(*args_, **kwargs_)
-        if ResumenFacturaType.subclass:
-            return ResumenFacturaType.subclass(*args_, **kwargs_)
+        if MedioPago.subclass:
+            return MedioPago.subclass(*args_, **kwargs_)
         else:
-            return ResumenFacturaType(*args_, **kwargs_)
+            return MedioPago(*args_, **kwargs_)
 
     factory = staticmethod(factory)
 
@@ -2977,7 +2979,10 @@ class MedioPago(GeneratedsSuper):
         pass
 
     def buildChildren(self, child_, node, nodeName_, fromsubclass_=False):
-        pass
+        if nodeName_ == 'TipoMedioPago':
+            self.TipoMedioPago = child_.text
+        elif nodeName_ == 'TotalMedioPago':
+            self.TotalMedioPago = child_.text
 
 
 class InformacionReferenciaType(GeneratedsSuper):

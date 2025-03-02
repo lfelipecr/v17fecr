@@ -49,7 +49,7 @@ class NotaCreditoElectronica(GeneratedsSuper):
     superclass = None
 
     def __init__(self, Clave, ProveedorSistemas, CodigoActividadEmisor, NumeroConsecutivo, FechaEmision, Emisor,
-                 CondicionVenta, Receptor=None, PlazoCredito=0, CodigoActividadReceptor=None, MedioPago=None,
+                 CondicionVenta, Receptor=None, PlazoCredito=0, CodigoActividadReceptor=None,
                  DetalleServicio=None, OtrosCargos=None, ResumenFactura=None, InformacionReferencia=None,
                  Normativa=None, Otros=None):
         self.original_tagname_ = None
@@ -63,10 +63,6 @@ class NotaCreditoElectronica(GeneratedsSuper):
         self.Receptor = Receptor
         self.CondicionVenta = CondicionVenta
         self.PlazoCredito = PlazoCredito
-        if MedioPago is None:
-            self.MedioPago = []
-        else:
-            self.MedioPago = MedioPago
         self.DetalleServicio = DetalleServicio
         if OtrosCargos is None:
             self.OtrosCargos = []
@@ -153,21 +149,6 @@ class NotaCreditoElectronica(GeneratedsSuper):
     def set_PlazoCredito(self, PlazoCredito):
         self.PlazoCredito = PlazoCredito
 
-    def get_MedioPago(self):
-        return self.MedioPago
-
-    def set_MedioPago(self, MedioPago):
-        self.MedioPago = MedioPago
-
-    def add_MedioPago(self, value):
-        self.MedioPago.append(value)
-
-    def insert_MedioPago_at(self, index, value):
-        self.MedioPago.insert(index, value)
-
-    def replace_MedioPago_at(self, index, value):
-        self.MedioPago[index] = value
-
     def get_DetalleServicio(self):
         return self.DetalleServicio
 
@@ -234,7 +215,6 @@ class NotaCreditoElectronica(GeneratedsSuper):
                 self.Receptor is not None or
                 self.CondicionVenta is not None or
                 self.PlazoCredito is not None or
-                self.MedioPago or
                 self.DetalleServicio is not None or
                 self.OtrosCargos or
                 self.ResumenFactura is not None or
@@ -324,11 +304,6 @@ class NotaCreditoElectronica(GeneratedsSuper):
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<PlazoCredito>%s</PlazoCredito>%s' % (
                 self.gds_format_integer(self.PlazoCredito, input_name='PlazoCredito'), eol_)).encode()))
-        for MedioPago_ in self.MedioPago:
-            showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<MedioPago>%s</MedioPago>%s' % (
-                self.gds_encode(self.gds_format_string(quote_xml(MedioPago_), input_name='MedioPago')),
-                eol_)).encode()))
         if self.DetalleServicio is not None:
             self.DetalleServicio.export(outfile, level, namespace_, name_='DetalleServicio', pretty_print=pretty_print)
         for OtrosCargos_ in self.OtrosCargos:
@@ -379,8 +354,6 @@ class NotaCreditoElectronica(GeneratedsSuper):
             self.CondicionVenta = child_.text
         elif nodeName_ == 'PlazoCredito':
             self.PlazoCredito = child_.text
-        elif nodeName_ == 'MedioPago':
-            self.MedioPago.append(child_.text)
         elif nodeName_ == 'DetalleServicio':
             obj_ = DetalleServicioType.factory()
             obj_.build(child_)
@@ -2787,6 +2760,11 @@ class ResumenFacturaType(GeneratedsSuper):
             self.TotalOtrosCargos = child_.text
         elif nodeName_ == 'TotalComprobante':
             self.TotalComprobante = child_.text
+        elif nodeName_ == 'MedioPago':
+            obj_ = MedioPago.factory()
+            obj_.build(child_)
+            self.MedioPago.append(obj_)
+            obj_.original_tagname_ = 'MedioPago'
 
 
 class TotalDesgloseImpuesto(GeneratedsSuper):
@@ -2913,13 +2891,13 @@ class MedioPago(GeneratedsSuper):
     def factory(*args_, **kwargs_):
         if CurrentSubclassModule_ is not None:
             subclass = getSubclassFromModule_(
-                CurrentSubclassModule_, ResumenFacturaType)
+                CurrentSubclassModule_, MedioPago)
             if subclass is not None:
                 return subclass(*args_, **kwargs_)
-        if ResumenFacturaType.subclass:
-            return ResumenFacturaType.subclass(*args_, **kwargs_)
+        if MedioPago.subclass:
+            return MedioPago.subclass(*args_, **kwargs_)
         else:
-            return ResumenFacturaType(*args_, **kwargs_)
+            return MedioPago(*args_, **kwargs_)
 
     factory = staticmethod(factory)
 
@@ -2997,7 +2975,10 @@ class MedioPago(GeneratedsSuper):
         pass
 
     def buildChildren(self, child_, node, nodeName_, fromsubclass_=False):
-        pass
+        if nodeName_ == 'TipoMedioPago':
+            self.TipoMedioPago = child_.text
+        elif nodeName_ == 'TotalMedioPago':
+            self.TotalMedioPago = child_.text
 
 
 class InformacionReferenciaType(GeneratedsSuper):
