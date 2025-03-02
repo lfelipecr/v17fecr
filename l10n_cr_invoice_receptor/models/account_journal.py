@@ -5,9 +5,7 @@ from odoo.addons.l10n_cr_invoice.models import FE
 from odoo.addons.l10n_cr_invoice.models import FE
 from odoo.addons.l10n_cr_invoice.models import NC
 from odoo.addons.l10n_cr_invoice.models import ND
-from . import FE_43
-from . import NC_43
-from . import ND_43
+from . import extractor_43
 from odoo.addons.l10n_cr_invoice.hacienda_api import HACIENDA_VERSION, get_economic_activities
 from odoo.exceptions import UserError, ValidationError
 from datetime import datetime, timedelta
@@ -86,7 +84,7 @@ class AccountJournal(models.Model):
                 if root.tag.split('}')[0].find(f'/v{HACIENDA_VERSION}/') >= 0:
                     ce_version = HACIENDA_VERSION
                 elif root.tag.split('}')[0].find(f'/v4.3/') >= 0:
-                    ce_version = 4.3
+                    ce_version = '4.3'
                 else:
                     raise ValidationError(f"Version no soportada")
             except Exception as e:
@@ -97,12 +95,14 @@ class AccountJournal(models.Model):
 
             if ce_version == '4.4':
                 docu, partner_id, tipo, tipo_xml = self.l10n_cr_prepare_document(tipo_xml, attachment, move_type)
+                invoice = self.l10n_cr_create_invoice(docu, partner_id, tipo, tipo_xml)
             elif ce_version == '4.3':
-                pass
+                docu, partner_id, tipo, tipo_xml = extractor_43.l10n_cr_prepare_document(self, tipo_xml, attachment, move_type)
+                invoice = extractor_43.l10n_cr_create_invoice(self, docu, partner_id, tipo, tipo_xml)
             else:
                 continue
 
-            invoice = self.l10n_cr_create_invoice(docu, partner_id, tipo, tipo_xml)
+            # invoice = self.l10n_cr_create_invoice(docu, partner_id, tipo, tipo_xml)
             all_invoices |= invoice
             invoice.with_context(
                 account_predictive_bills_disable_prediction=True,

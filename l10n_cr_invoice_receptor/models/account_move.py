@@ -110,7 +110,6 @@ class AccountMove(models.Model):
         company_id = self.company_id
         ceconfig = company_id.setting_id or self.company_id.parent_id.setting_id
         hacienda_api = HaciendaApi(ceconfig)
-        # get_json = hacienda_api.getHaciendaStatus(self.l10n_cr_document_number)
         get_json = hacienda_api.getHaciendaStatus(self.l10n_cr_document_name)
         return get_json
 
