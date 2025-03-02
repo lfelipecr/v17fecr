@@ -182,14 +182,14 @@ class CRTerminal(models.Model):
             '07': self.sequence_crce,
             '08': self.sequence_fec,
             '09': self.sequence_fee,
-            '10': self.sequence_rep
+            '10': self.sequence_rep,
         }
         try:
-            consecutivo = "%s%s%s%s" % (
+            consecutive = "%s%s%s%s" % (
                 self.location_id.code,
                 self.code,
                 voucher_type_id.code,
-                sequence[voucher_type_id.code]._next())
+                sequence[voucher_type_id.code].next_by_id())
         except Exception as e:
             raise UserError("Error al obtener Numeración Consecutiva: \n %s" % e)
-        return consecutivo
+        return consecutive

@@ -16,8 +16,7 @@ class ResCompany(models.Model):
     setting_id = fields.Many2one('cr.ce.setting', string="Configuración Comprobante Electrónico")
     economic_activity_ids = fields.Many2many('ce.economic.activity', string="Economic Activities")
     provider_system = fields.Char(
-        help='The username used to request the seal from the PAC',
-        groups='base.group_system')
+        help='Proveedor de sistemas para emisión de Comprobantes',)
 
     @api.model
     def _search_country_code(self, operator, operand):

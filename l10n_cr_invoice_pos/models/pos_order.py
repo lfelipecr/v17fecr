@@ -323,12 +323,12 @@ class PosOrder(models.Model):
         country_code = phone.country_code or 506
         now_utc = datetime.now(pytz.timezone('UTC'))
         now_cr = now_utc.astimezone(pytz.timezone('America/Costa_Rica'))
-        dia_mes_anio = now_cr.strftime("%d%m%y")
+        dmy = now_cr.strftime("%d%m%y")
         cedula = self.env["ce.document"].NumeroCedula(self.company_id.partner_id)
         security_code = str(random.randint(1, 99999999)).zfill(8)
         situation = '1'  # situation == 'normal'
 
-        return "%s%s%s%s%s%s" % (country_code, dia_mes_anio, cedula, number, situation, security_code)
+        return "%s%s%s%s%s%s" % (country_code, dmy, cedula, number, situation, security_code)
 
     def l10n_cr_invoice_pos_recreate_wizard(self):
         """ Action to open the wizard allowing to create a global invoice CFDI document for the

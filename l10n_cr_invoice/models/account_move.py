@@ -318,7 +318,7 @@ class AccountMove(models.Model):
                             "payment_reference": '%s - %s' % (inv.name, document_number),
                         }
                     )
-        # TODO: Mostrar los errornes como en el conector de RD.
+        # TODO: Mostrar los errores como en el conector de RD.
 
         return res
 
@@ -335,7 +335,7 @@ class AccountMove(models.Model):
         country_code = phone.country_code or 506
         now_utc = datetime.now(pytz.timezone('UTC'))
         now_cr = now_utc.astimezone(pytz.timezone('America/Costa_Rica'))
-        dia_mes_anio = now_cr.strftime("%d%m%y")
+        dmy = now_cr.strftime("%d%m%y")
         cedula = self.env["ce.document"].NumeroCedula(self.company_id.partner_id)
         security_code = str(random.randint(1, 99999999)).zfill(8)
 
@@ -346,7 +346,7 @@ class AccountMove(models.Model):
         elif self.situation == 'no_internet':
             situation = '3'
 
-        return "%s%s%s%s%s%s" % (country_code, dia_mes_anio, cedula, number, situation, security_code)
+        return "%s%s%s%s%s%s" % (country_code, dmy, cedula, number, situation, security_code)
 
     def create_document(self, terminal_id, reference_nc=None, recreate=False):
         if not self.document_id or recreate:
