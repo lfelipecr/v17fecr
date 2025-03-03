@@ -61,7 +61,6 @@ def l10n_cr_prepare_document(self, tipo_xml, attachment, move_type):
 
     else:
         _logger.info("Tipo de comprobante desconocido: " + tipo_xml)
-        # continue
         return False, False, False, False
 
     subprocess.call(['rm', '-f', filename])
@@ -103,7 +102,6 @@ def l10n_cr_prepare_document(self, tipo_xml, attachment, move_type):
 
 
 def l10n_cr_create_partner_from_doc(self, partner):
-    # self = request
     cedula_type = partner.get_Identificacion().get_Tipo()
     cedula = partner.get_Identificacion().get_Numero()
     tin_type = self.env['ce.identification.type'].search([('code', '=', cedula_type)])
@@ -158,7 +156,6 @@ def l10n_cr_create_partner_from_doc(self, partner):
 
 
 def l10n_cr_create_get_product(self, lineadetalle, partner_id, company_id, currency_id):
-    # self = request
     products = []
     ProductProduct = self.env['product.product']
     codigo_cabys = lineadetalle.get_Codigo()
@@ -286,7 +283,6 @@ def l10n_cr_get_invoice_line_account(type, product, fpos, company):
 
 
 def l10n_cr_create_invoice(self, docu, partner_id, tipo, voucher_type_txt):
-    # self = request
     invoice_vals = _l10n_cr_prepare_invoice_model(self, docu, partner_id, tipo, voucher_type_txt)
     invoice_vals['journal_id'] = self.id
     invoice_id = self.env['account.move'].create(invoice_vals)
@@ -310,7 +306,6 @@ def l10n_cr_create_invoice(self, docu, partner_id, tipo, voucher_type_txt):
 
 
 def _l10n_cr_prepare_invoice_model(self, docu, partner_id, tipo, voucher_type_txt):
-    # self = request
     move_type = self._context.get("default_move_type", "in_invoice")
     company_id = self.company_id
     invoice_type = move_type
@@ -545,7 +540,6 @@ def _l10n_cr_prepare_invoice_model(self, docu, partner_id, tipo, voucher_type_tx
 
 
 def _l10n_cr_gen_otra_mondeda(self, docu, invoice_vals):
-    # self = request
     currency_code = docu.get_ResumenFactura().get_CodigoTipoMoneda().get_CodigoMoneda()
     currency_rate = docu.get_ResumenFactura().get_CodigoTipoMoneda().get_TipoCambio()
     ResCurrency = self.env['res.currency'].sudo()
