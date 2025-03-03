@@ -84,7 +84,7 @@ class AccountMove(models.Model):
                 terminal_id.location_id.code,
                 terminal_id.code,
                 voucher_type,
-                sequence[voucher_type]._next())
+                sequence[voucher_type].next_by_id())
 
         except Exception as e:
             raise UserError("Error al obtener Numeración Consecutiva: \n %s" % e)
