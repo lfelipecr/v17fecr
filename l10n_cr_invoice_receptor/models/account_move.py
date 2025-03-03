@@ -47,8 +47,9 @@ class AccountMove(models.Model):
         _logger.info("##### MR FIRMADO: " + signed_filename)
         consecutivo = cedoc.get_NumeroConsecutivoReceptor()
         subprocess.call(['rm', '-f', signed_filename])
-        self.xml_mh_file = base64.b64encode(xml_signed)
-        self.xml_mh_file_name = xml_name
+        # self.xml_mh_file = base64.b64encode(xml_signed)
+        # self.xml_mh_file_name = xml_name
+        self.write({'xml_mh_file': base64.b64encode(xml_signed), 'xml_mh_file_name': xml_name})
         xml_f.close()
         return (self.xml_mh_file, consecutivo)
 
