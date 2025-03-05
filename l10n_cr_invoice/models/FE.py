@@ -318,7 +318,6 @@ class FacturaElectronica(GeneratedsSuper):
     def buildChildren(self, child_, node, nodeName_, fromsubclass_=False):
         if nodeName_ == 'Clave':
             Clave_ = child_.text
-            # Clave_ = self.gds_validate_string(Clave_, node, 'Clave')
             self.Clave = Clave_
         elif nodeName_ == 'CodigoActividadEmisor':
             CodigoActividad_ = child_.text
@@ -352,7 +351,7 @@ class FacturaElectronica(GeneratedsSuper):
             self.DetalleServicio = obj_
             obj_.original_tagname_ = 'DetalleServicio'
         elif nodeName_ == 'OtrosCargos':
-            obj_ = OtrosCargosType.factory(TipoDocumento=None, MontoCargo=None)
+            obj_ = OtrosCargosType.factory(TipoDocumentoOC=None, MontoCargo=None)
             obj_.build(child_)
             self.OtrosCargos.append(obj_)
             obj_.original_tagname_ = 'OtrosCargos'

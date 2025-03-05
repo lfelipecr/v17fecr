@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from odoo import models, fields, api, _, Command
-from odoo.addons.l10n_cr_invoice.models import FE
+from .Invoice import Invoice, InvoiceLine
 from odoo.addons.l10n_cr_invoice.models import FE
 from odoo.addons.l10n_cr_invoice.models import NC
 from odoo.addons.l10n_cr_invoice.models import ND
@@ -102,7 +102,6 @@ class AccountJournal(models.Model):
             else:
                 continue
 
-            # invoice = self.l10n_cr_create_invoice(docu, partner_id, tipo, tipo_xml)
             all_invoices |= invoice
             invoice.with_context(
                 account_predictive_bills_disable_prediction=True,
@@ -190,9 +189,6 @@ class AccountJournal(models.Model):
             partner_id = self.env['res.partner'].search(domain, limit=1)
 
         return docu, partner_id, tipo, tipo_xml
-
-        # invoice = self.l10n_cr_create_invoice(docu, partner_id, tipo, tipo_xml)
-        # return invoice
 
     @api.model
     def l10n_cr_create_partner_from_doc(self, partner):
@@ -504,10 +500,34 @@ class AccountJournal(models.Model):
                 and docu.get_ResumenFactura().get_CodigoTipoMoneda().get_CodigoMoneda() != 'CRC'):
             self._l10n_cr_gen_otra_mondeda(docu, invoice_vals)
 
-        invoice_lines = []
+        # invoice_lines = []
         fiscal_position = False
-        service_details = docu.get_DetalleServicio()
+
+        invoice_line = self._l10n_cr_gen_model_invoice_line(docu, partner_id)
+
+        # FiscalPosition
+        if fiscal_position:
+            invoice_vals['fiscal_position_id'] = fiscal_position[0].id
+
+        invoice_vals['invoice_line_ids'] = [(0, 0, line.PrepareInvoiceLine()) for line in invoice_line]
         other_charges = docu.get_OtrosCargos()
+        if other_charges:
+            descuento_recargos = self._l10n_cr_gen_descuentos_recargos(docu)
+            invoice_vals['invoice_line_ids'].extend(
+                [(0, 0, line.PrepareDescuentosORecargosLine()) for line in descuento_recargos])
+
+        return invoice_vals
+
+    def _l10n_cr_gen_model_invoice_line(self, docu, partner_id):
+        """Crea las lineas de factura.
+
+            :param object docu: Instancia del Elemento raiz.
+            """
+        move_type = self._context.get("default_move_type", "in_invoice")
+        company_id = self.company_id
+        invoice_type = move_type
+        invoice = Invoice()
+        service_details = docu.get_DetalleServicio()
 
         for l in service_details.get_LineaDetalle():
             product_name = l.get_Detalle()
@@ -584,22 +604,20 @@ class AccountJournal(models.Model):
                 tax_id = self.env['account.tax'].search(search_params)
                 line_taxes.append(tax_id[0].id)
 
-            inv_line_values = {
-                'name': product_name,
-                'price_unit': l.get_PrecioUnitario(),
-                'quantity': l.get_Cantidad(),
-                'tax_ids': [(6, 0, line_taxes)],
-                'account_id': self.default_account_id.id,
-            }
+            invoice_line = InvoiceLine(
+                name=product_name,
+                total=l.get_MontoTotalLinea(),
+                quantity=l.get_Cantidad(),
+                price=l.get_PrecioUnitario(),
+                tax_ids=line_taxes,
+            )
 
             if default_product_from_xml:
                 product_id = self.l10n_cr_create_get_product(l, partner_id, company_id, company_id.currency_id)
                 product_account = self.get_invoice_line_account(invoice_type, product_id, fpos, company_id)
-                inv_line_values.update({"product_id": product_id.id,
-                                        "product_uom_id": product_id.uom_id.id,
-                                        'account_id': product_account.id if product_account else None,
-                                        # TODO change product_id.property_account_expense_id.id ,
-                                        })
+                invoice_line.product_id = product_id
+                invoice_line.product_uom_id = product_id.uom_id.id
+                invoice_line.account_id = product_account.id if product_account else None
 
             total_amount_discount = 0
             for discount in l.get_Descuento():
@@ -607,6 +625,7 @@ class AccountJournal(models.Model):
 
             if total_amount_discount > 0:
                 price_subtotal = float(l.get_Cantidad()) * float(l.get_PrecioUnitario())
+                discount_type = l.get_DescuentoType()
                 if total_amount_discount >= price_subtotal:
                     raise ValidationError(
                         f"Importe del descuento({total_amount_discount}) debe ser menor que el subtotal({price_subtotal}). Linea {l.get_NumeroLinea()}")
@@ -614,24 +633,32 @@ class AccountJournal(models.Model):
                 price_subtotal = float(l.get_MontoTotal())
                 discount_percent = round((total_amount_discount / price_subtotal) * 100, 2)
                 if discount_percent > 0:
-                    inv_line_values['discount'] = discount_percent
+                    invoice_line.discount = discount_percent
+                    invoice_line.discount_type_code = discount_type.get_CodigoDescuento()
 
-            invoice_lines.append([0, False, inv_line_values])
+            _logger.info(invoice_line)
+            invoice.addLine(invoice_line)
 
-        for charge in other_charges:
-            inv_line_values = {
-                'name': charge.get_Detalle(),
-                'price_unit': float(charge.get_MontoCargo()),
-                'quantity': 1,
-            }
-            invoice_lines.append([0, False, inv_line_values])
+        return invoice.getLines()
 
-        # FiscalPosition
-        if fiscal_position:
-            invoice_vals['fiscal_position_id'] = fiscal_position[0].id
+    def _l10n_cr_gen_descuentos_recargos(self, docu):
+        """Crea las lineas de descuentos o recargos.
 
-        invoice_vals['invoice_line_ids'] = invoice_lines
-        return invoice_vals
+            :param object docu: Instancia del Elemento raiz.
+            """
+
+        invoice = Invoice()
+        descuentos_recargos = docu.get_OtrosCargos()
+        # for line in descuentos_recargos.get_DescuentoItem():
+        for line in descuentos_recargos:
+            invoice_line = InvoiceLine(
+                name=line.get_Detalle(),
+                quantity=1,
+                price=float(line.get_MontoCargo()),
+            )
+            invoice.addLine(invoice_line)
+
+        return invoice.getLines()
 
     @api.model
     def _l10n_cr_gen_otra_mondeda(self, docu, invoice_vals):
