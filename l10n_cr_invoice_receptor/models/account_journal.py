@@ -500,9 +500,7 @@ class AccountJournal(models.Model):
                 and docu.get_ResumenFactura().get_CodigoTipoMoneda().get_CodigoMoneda() != 'CRC'):
             self._l10n_cr_gen_otra_mondeda(docu, invoice_vals)
 
-        # invoice_lines = []
         fiscal_position = False
-
         invoice_line = self._l10n_cr_gen_model_invoice_line(docu, partner_id)
 
         # FiscalPosition
@@ -593,16 +591,16 @@ class AccountJournal(models.Model):
                                                 f"with amount: {str(i.get_Tarifa())} in company active."))
 
                     line_taxes.append(tax_id[0].id)
-            else:
-                # Se establece exento si no llega un impuesto.
-                search_params = [('code_cr', '=', '01'),
-                                 ('iva_tax_rate', '=', '01'),
-                                 ('active', '=', True),
-                                 ('type_tax_use', '=', 'sale' if move_type == 'out_invoice' else 'purchase'),
-                                 ('company_id', '=', company_id.id)
-                                 ]
-                tax_id = self.env['account.tax'].search(search_params)
-                line_taxes.append(tax_id[0].id)
+            # else:
+            #     # Se establece exento si no llega un impuesto.
+            #     search_params = [('code_cr', '=', '01'),
+            #                      ('iva_tax_rate', '=', '01'),
+            #                      ('active', '=', True),
+            #                      ('type_tax_use', '=', 'sale' if move_type == 'out_invoice' else 'purchase'),
+            #                      ('company_id', '=', company_id.id)
+            #                      ]
+            #     tax_id = self.env['account.tax'].search(search_params)
+            #     line_taxes.append(tax_id[0].id)
 
             invoice_line = InvoiceLine(
                 name=product_name,

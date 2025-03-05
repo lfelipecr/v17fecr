@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-from odoo import models, fields, api, _
+from odoo import models, fields, api, _, Command
 from odoo.exceptions import UserError, ValidationError, RedirectWarning
 from io import BytesIO
 from . import FE
@@ -1476,7 +1476,8 @@ class Document(models.Model):
                     attachment_ids.append(attachment_xml_mh.id)
 
                 if attachment_ids:
-                    email_template.attachment_ids = [(6, 0, attachment_ids)]
+                    # email_template.attachment_ids = [(6, 0, attachment_ids)]
+                    email_template.attachment_ids = [Command.set(attachment_ids)]
                     email_template.subject = "{{ object.company_id.name }} Factura (Ref {{ object.name or 'n/a' }})"
 
                     email_template.with_context(type='binary',
