@@ -48,12 +48,7 @@ class InvoiceLine:
         #         'discount': self.discount, 'discount_type_code': self.discount_type_code,
         #         'tax_ids': [(6, 0, self.getTaxs())]}
         vals = {'name': self.name, 'price_subtotal': self.total, 'quantity': self.quantity, 'price_unit': self.price,
-                'discount': self.discount, 'discount_type_code': self.discount_type_code,
-                'tax_ids': [(6, 0, self.taxs)]}
-
-        # if self.getitemCodeTable():
-        #     vals['item_code_table'] = [(0, 0, {'code_type': line.get_TipoCodigo(),
-        #                                        'item_code': line.get_CodigoItem()}) for line in self.getitemCodeTable()]
+                'discount': self.discount, 'discount_type_code': self.discount_type_code, 'tax_ids': [(6, 0, self.taxs)]}
 
         if self.getProduct():
             vals['product_id'] = self.product_id

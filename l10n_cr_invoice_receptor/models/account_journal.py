@@ -625,7 +625,6 @@ class AccountJournal(models.Model):
 
             if total_amount_discount > 0:
                 price_subtotal = float(l.get_Cantidad()) * float(l.get_PrecioUnitario())
-                discount_type = l.get_DescuentoType()
                 if total_amount_discount >= price_subtotal:
                     raise ValidationError(
                         f"Importe del descuento({total_amount_discount}) debe ser menor que el subtotal({price_subtotal}). Linea {l.get_NumeroLinea()}")
@@ -634,7 +633,7 @@ class AccountJournal(models.Model):
                 discount_percent = round((total_amount_discount / price_subtotal) * 100, 2)
                 if discount_percent > 0:
                     invoice_line.discount = discount_percent
-                    invoice_line.discount_type_code = discount_type.get_CodigoDescuento()
+                    # invoice_line.discount_type_code = "07"
 
             _logger.info(invoice_line)
             invoice.addLine(invoice_line)
