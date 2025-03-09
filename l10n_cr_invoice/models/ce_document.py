@@ -405,7 +405,7 @@ class Document(models.Model):
             msg = _('Your company has not defined a street.')
             raise RedirectWarning(msg, action.id, _("Go to Companies"))
 
-        if self.voucher_type_code == '08':
+        if self.voucher_type_code == '08' or self.invoice_type == 'in_refund':
             partner_id = self.partner_id
         else:
             partner_id = self.company_id.partner_id
@@ -416,10 +416,10 @@ class Document(models.Model):
             raise ValidationError(_('Your company has not defined a Tax Identification Number Type'))
         identificacion = classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
                                                      Numero=partner_id.vat.replace('-', ''))
-        if self.voucher_type_code != '08' and not partner_id.email:
+        if (self.voucher_type_code != '08' and self.invoice_type != 'in_refund') and not partner_id.email:
             raise ValidationError(_('Your company has not defined an email which is mandatory'))
 
-        if self.voucher_type_code != '08' and ((partner_id.state_id.code is False) or
+        if (self.voucher_type_code != '08' and self.invoice_type != 'in_refund') and ((partner_id.state_id.code is False) or
                 (partner_id.canton_id.code is False) or
                 (partner_id.distrito_id.code is False)):
             raise ValidationError(_('Your Company is missing some address required values (State, Canton or Distrito)'))
@@ -465,7 +465,7 @@ class Document(models.Model):
             return None
 
         voucher_type_code = self.voucher_type_code
-        if voucher_type_code == '08':
+        if voucher_type_code == '08' or self.invoice_type == 'in_refund':
             partner_id = self.company_id.partner_id
         else:
             partner_id = self.partner_id

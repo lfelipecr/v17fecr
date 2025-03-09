@@ -12,7 +12,14 @@ class AccountMoveReversal(models.TransientModel):
     @api.model
     def default_get(self, fields_list):
         result = super(AccountMoveReversal, self).default_get(fields_list)
-        default_doc_reference = self.env["ce.reference.document"].search([('code', '=', "03")], limit=1)
+
+        move_reference = self.env["account.move"]
+        if result.get('move_ids'):
+            move_reference = self.env["account.move"].browse(result.get('move_ids')[0][2][0])
+
+        doc_reference = "03" if (move_reference and move_reference.move_type in ['out_invoice']) else "17"
+        # default_doc_reference = self.env["ce.reference.document"].search([('code', '=', "03")], limit=1)
+        default_doc_reference = self.env["ce.reference.document"].search([('code', '=', doc_reference)], limit=1)
         default_code_reference = self.env["ce.reference.code"].search([('code', '=', "01")], limit=1)
 
         if not default_doc_reference:
