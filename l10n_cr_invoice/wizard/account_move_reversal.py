@@ -24,13 +24,13 @@ class AccountMoveReversal(models.TransientModel):
 
         if not default_doc_reference:
             error_msg = _(
-                "Not found Reference Document (03) - Nota de Crédito Electrónica",
+                f"Not found Reference Document ({default_doc_reference.code}) - {default_doc_reference.name}",
             )
             raise UserError(error_msg)
 
         if not default_code_reference:
             error_msg = _(
-                "Not found Reference Code (01) - Anula Documento de Referencia",
+                f"Not found Reference Code ({default_code_reference.code}) - {default_code_reference.name}",
             )
             raise UserError(error_msg)
 
