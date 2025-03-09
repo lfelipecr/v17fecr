@@ -157,11 +157,12 @@ class AccountMove(models.Model):
 
     @api.depends('move_type', 'debit_origin_id')
     def _compute_voucher_type(self):
-        for rec in self.filtered(lambda x: x.move_type in ['out_invoice', 'out_refund', 'in_refund', 'in_invoice']):
+        for rec in self.filtered(lambda x: x.move_type in ['out_invoice', 'out_refund', 'in_refund', 'in_invoice']
+                                           and x.company_id.country_id == self.env.ref("base.cr")):
             sequence = {
                 'out_invoice': '01',
                 'out_refund': '03',
-                'in_refund': '02',
+                'in_refund': '03',
                 'in_invoice': '08',
             }
 

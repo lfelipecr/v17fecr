@@ -8,9 +8,6 @@
                 <header>
                     <button name="genXML" type="object" string="GenXML" class="oe_highlight"
                             invisible="xml_file != False"/>
-<!--                    <button name="action_send_to_hacienda" type="object" string="Enviar a Hacienda"-->
-<!--                            invisible="ind_state in ('aceptado', 'procesando', 'rechazado')"-->
-<!--                            class="oe_highlight"/>-->
                     <button name="action_send_to_hacienda" type="object" string="Enviar a Hacienda"
                             invisible="ind_state != 'not_sent'"
                             class="oe_highlight"/>

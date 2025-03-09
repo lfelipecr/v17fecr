@@ -238,53 +238,53 @@
             <field name="uom_type">smaller</field>
             <field name="active">False</field>
         </record>
-        <record id="product_uom_mcuadrado" model="uom.uom">
-            <field name="category_id" ref="product_uom_categ_area"/>
-            <field name="name">Metro Cuadrado</field>
-            <field name="factor" eval="1.0"/>
-            <field name="rounding" eval="0.01"/>
-            <field name="code">m2</field>
-            <field name="uom_type">reference</field>
-        </record>
-        <record id="product_uom_acv" model="uom.uom">
-            <field name="category_id" ref="product_uom_categ_service"/>
-            <field name="name">Activo Virtual</field>
-            <field name="factor" eval="1.0"/>
-            <field name="rounding" eval="0.01"/>
-            <field name="code">acv</field>
-            <field name="uom_type">reference</field>
-        </record>
-        <record id="product_uom_fa" model="uom.uom">
-            <field name="category_id" ref="product_uom_categ_area"/>
-            <field name="name">Fanega de café</field>
-            <field name="factor" eval="1.0"/>
-            <field name="rounding" eval="0.01"/>
-            <field name="code">acv</field>
-            <field name="uom_type">reference</field>
-        </record>
-        <record id="product_uom_cc" model="uom.uom">
-            <field name="category_id" ref="product_uom_categ_area"/>
-            <field name="name">Cajuela de café</field>
-            <field name="factor" eval="1.0"/>
-            <field name="rounding" eval="0.01"/>
-            <field name="code">cc</field>
-            <field name="uom_type">reference</field>
-        </record>
-        <record id="product_uom_cu" model="uom.uom">
-            <field name="category_id" ref="product_uom_categ_area"/>
-            <field name="name">Cuartillos de café</field>
-            <field name="factor" eval="1.0"/>
-            <field name="rounding" eval="0.01"/>
-            <field name="code">cu</field>
-            <field name="uom_type">reference</field>
-        </record>
-        <record id="product_uom_qq" model="uom.uom">
-            <field name="category_id" ref="product_uom_categ_area"/>
-            <field name="name">Quintal</field>
-            <field name="factor" eval="1.0"/>
-            <field name="rounding" eval="0.01"/>
-            <field name="code">qq</field>
-            <field name="uom_type">reference</field>
-        </record>
+<!--        <record id="product_uom_mcuadrado" model="uom.uom">-->
+<!--            <field name="category_id" ref="product_uom_categ_area"/>-->
+<!--            <field name="name">Metro Cuadrado</field>-->
+<!--            <field name="factor" eval="1.0"/>-->
+<!--            <field name="rounding" eval="0.01"/>-->
+<!--            <field name="code">m2</field>-->
+<!--            <field name="uom_type">smaller</field>-->
+<!--        </record>-->
+<!--        <record id="product_uom_acv" model="uom.uom">-->
+<!--            <field name="category_id" ref="product_uom_categ_service"/>-->
+<!--            <field name="name">Activo Virtual</field>-->
+<!--            <field name="factor" eval="1.0"/>-->
+<!--            <field name="rounding" eval="0.01"/>-->
+<!--            <field name="code">acv</field>-->
+<!--            <field name="uom_type">smaller</field>-->
+<!--        </record>-->
+<!--        <record id="product_uom_fa" model="uom.uom">-->
+<!--            <field name="category_id" ref="product_uom_categ_area"/>-->
+<!--            <field name="name">Fanega de café</field>-->
+<!--            <field name="factor" eval="1.0"/>-->
+<!--            <field name="rounding" eval="0.01"/>-->
+<!--            <field name="code">acv</field>-->
+<!--            <field name="uom_type">smaller</field>-->
+<!--        </record>-->
+<!--        <record id="product_uom_cc" model="uom.uom">-->
+<!--            <field name="category_id" ref="product_uom_categ_area"/>-->
+<!--            <field name="name">Cajuela de café</field>-->
+<!--            <field name="factor" eval="1.0"/>-->
+<!--            <field name="rounding" eval="0.01"/>-->
+<!--            <field name="code">cc</field>-->
+<!--            <field name="uom_type">smaller</field>-->
+<!--        </record>-->
+<!--        <record id="product_uom_cu" model="uom.uom">-->
+<!--            <field name="category_id" ref="product_uom_categ_area"/>-->
+<!--            <field name="name">Cuartillos de café</field>-->
+<!--            <field name="factor" eval="1.0"/>-->
+<!--            <field name="rounding" eval="0.01"/>-->
+<!--            <field name="code">cu</field>-->
+<!--            <field name="uom_type">smaller</field>-->
+<!--        </record>-->
+<!--        <record id="product_uom_qq" model="uom.uom">-->
+<!--            <field name="category_id" ref="product_uom_categ_area"/>-->
+<!--            <field name="name">Quintal</field>-->
+<!--            <field name="factor" eval="1.0"/>-->
+<!--            <field name="rounding" eval="0.01"/>-->
+<!--            <field name="code">qq</field>-->
+<!--            <field name="uom_type">smaller</field>-->
+<!--        </record>-->
     </data>
 </odoo>

@@ -76,7 +76,6 @@ class PosOrder(models.Model):
                     journal_pay_ids.append(pay.payment_method_id.journal_id.id)
 
             if journal_pay_ids:
-                # move_vals['journal_pay_ids'] = [(6, 0, journal_pay_ids)]
                 move_vals['journal_pay_ids'] = [Command.set(journal_pay_ids)]
 
             if move_vals['move_type'] == 'out_refund' and move_vals.get("reversed_entry_id"):
