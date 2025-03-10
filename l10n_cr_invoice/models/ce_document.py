@@ -366,17 +366,17 @@ class Document(models.Model):
     def action_send_mail(self):
         self._send_mail()
 
-    def action_view_document_reference(self):
-        self.ensure_one()
-        ref_number = self.ref_ids[0].ref_number
-
-        return {
-            'type': 'ir.actions.act_window',
-            'name': _('Document Reference'),
-            'res_model': 'ce.document',
-            'view_mode': 'tree,form',
-            'domain': [('name', '=', ref_number)],
-        }
+    # def action_view_document_reference(self):
+    #     self.ensure_one()
+    #     ref_number = self.ref_ids[0].ref_number
+    #
+    #     return {
+    #         'type': 'ir.actions.act_window',
+    #         'name': _('Document Reference'),
+    #         'res_model': 'ce.document',
+    #         'view_mode': 'tree,form',
+    #         'domain': [('name', '=', ref_number)],
+    #     }
 
     # === BUSINESS METHODS ===#
     def generate_qr_code(self, name):
@@ -1508,3 +1508,15 @@ class DocumentReference(models.Model):
     ref_code = fields.Many2one('ce.reference.code', string='Reference Code', required=True)
     ref_reason = fields.Char(string='Reference Reason', required=True)
     company_id = fields.Many2one('res.company', string='Company', required=True)
+
+    def action_view_document_reference(self):
+        self.ensure_one()
+        ref_number = self.ref_number
+
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Document Reference'),
+            'res_model': 'ce.document',
+            'view_mode': 'tree,form',
+            'domain': [('name', '=', ref_number)],
+        }
