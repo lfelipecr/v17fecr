@@ -78,11 +78,11 @@ class AccountMove(models.Model):
     voucher_type_id = fields.Many2one("ce.voucher.type", string="Voucher Type", compute='_compute_voucher_type',
                                       store=True, readonly=False, auto_join=True, index=True)
     l10n_cr_available_voucher_type_ids = fields.Many2many('ce.voucher.type',
-                                                          compute='_compute_l10n_latam_available_document_types')
+                                                          compute='_compute_l10n_cr_available_document_types')
     l10n_cr_fiscal_journal = fields.Boolean(related='journal_id.l10n_cr_fiscal_journal')
     exoneration_id = fields.Many2one('ce.exoneration', string='Documento de Exoneracion', copy=False)
     economic_activity_id = fields.Many2one('ce.economic.activity', string="Economic Activity", ondelete="restrict")
-    l10n_cr_buyer_activity_id = fields.Many2one('ce.economic.activity', string="Buyer Economic Activity",
+    l10n_cr_buyer_activity_id = fields.Many2one('ce.economic.activity', string="Buyer Economic Activity", store=True,
                                                 ondelete="restrict", compute="_compute_l10n_cr_buyer_activity_id")
     l10n_cr_available_economic_activities_ids = fields.Many2many('ce.economic.activity',
                                                                  compute='_compute_l10n_cr_available_economic_activities')
@@ -135,9 +135,10 @@ class AccountMove(models.Model):
                 rec._get_l10n_cr_economic_activities_domain())
 
     @api.depends('journal_id', 'company_id', 'move_type')
-    def _compute_l10n_latam_available_document_types(self):
+    def _compute_l10n_cr_available_document_types(self):
         self.l10n_cr_available_voucher_type_ids = False
-        for rec in self.filtered(lambda x: x.journal_id and x.journal_id.l10n_cr_fiscal_journal):
+        for rec in self.filtered(lambda x: x.journal_id and x.company_id.country_id == self.env.ref("base.cr")
+                                           and x.journal_id.l10n_cr_fiscal_journal):
             domain = []
 
             if rec.move_type in ['out_refund', 'in_refund']:
@@ -178,8 +179,7 @@ class AccountMove(models.Model):
 
     @api.depends('partner_id')
     def _compute_l10n_cr_buyer_activity_id(self):
-        # for rec in self.filtered(lambda x: x.state == 'draft'):
-        for rec in self:
+        for rec in self.filtered(lambda x: x.company_id.country_id == self.env.ref("base.cr")):
             rec.l10n_cr_buyer_activity_id = rec.partner_id.l10n_cr_activity_id and rec.partner_id.l10n_cr_activity_id.id or False
 
     def _compute_amount(self):
