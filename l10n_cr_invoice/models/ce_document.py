@@ -366,18 +366,6 @@ class Document(models.Model):
     def action_send_mail(self):
         self._send_mail()
 
-    # def action_view_document_reference(self):
-    #     self.ensure_one()
-    #     ref_number = self.ref_ids[0].ref_number
-    #
-    #     return {
-    #         'type': 'ir.actions.act_window',
-    #         'name': _('Document Reference'),
-    #         'res_model': 'ce.document',
-    #         'view_mode': 'tree,form',
-    #         'domain': [('name', '=', ref_number)],
-    #     }
-
     # === BUSINESS METHODS ===#
     def generate_qr_code(self, name):
         qr = qrcode.QRCode(version=1, error_correction=qrcode.constants.ERROR_CORRECT_L, box_size=20, border=4)
