@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 
 from odoo import models, fields, _
-from odoo.exceptions import UserError, RedirectWarning
-from odoo.addons.l10n_cr_invoice.models import MR
+from odoo.exceptions import UserError, ValidationError, RedirectWarning
 from odoo.addons.l10n_cr_invoice.hacienda_api import HaciendaApi
 from odoo.addons.l10n_cr_invoice.hacienda_api import HACIENDA_RESOLUTION_URL
+from .MR_doc import MR_DOC
 import base64
 import tempfile
 import subprocess
@@ -24,10 +24,23 @@ class AccountMove(models.Model):
                                                     ondelete="restrict")
 
     # === BUSINESS METHODS ===#
-    def _action_gen_xml_MR(self):
+    def _l10n_cr_action_gen_xml_MR(self):
         self.ensure_one()
         ceconfig = self.company_id.setting_id or self.company_id.parent_id.setting_id
-        cedoc = self._gen_mr_doc()
+
+        terminal_id = self.env['ce.terminal'].search([('company_id', '=', self.company_id.id)], limit=1)
+        if not terminal_id:
+            raise ValidationError(_("There is not active Terminal"))
+
+        state_inv_supplier_dict = dict(self._fields['state_inv_supplier'].selection)
+
+        # cedoc = self._gen_mr_doc()
+        mr_doc = MR_DOC(state_inv_supplier=self.state_inv_supplier, xml_amount_total=self.xml_amount_total,
+                        xml_amount_tax=self.xml_amount_tax,
+                        partner_id=self.partner_id, company_id=self.company_id, ref=self.ref,
+                        economic_activity_id=self.economic_activity_id)
+        cedoc = mr_doc.gen_mr_doc(terminal_id, state_inv_supplier_dict)
+
         file = tempfile.NamedTemporaryFile(delete=False)
         file.write(b'<?xml version="1.0" encoding="utf-8"?>')
         cedoc.export(file, 0, namespacedef_="", pretty_print=False)
@@ -47,71 +60,15 @@ class AccountMove(models.Model):
         _logger.info("##### MR FIRMADO: " + signed_filename)
         consecutivo = cedoc.get_NumeroConsecutivoReceptor()
         subprocess.call(['rm', '-f', signed_filename])
-        # self.xml_mh_file = base64.b64encode(xml_signed)
-        # self.xml_mh_file_name = xml_name
         self.write({'xml_mh_file': base64.b64encode(xml_signed), 'xml_mh_file_name': xml_name})
         xml_f.close()
         return (self.xml_mh_file, consecutivo)
 
-    def _gen_mr_doc(self):
-        """ Retorna la instancia del elemento raiz de MR.
-
-            :returns: obj de MensajeReceptor
-            """
-        now = fields.Datetime.context_timestamp(
-            self.with_context(tz="America/Costa_Rica"),
-            fields.Datetime.now(),
-        )
-
-        terminal_id = self.env['ce.terminal'].search([('company_id', '=', self.company_id.id)], limit=1)
-        if not terminal_id:
-            return
-
-        try:
-            sequence = {
-                '05': terminal_id.sequence_cace,
-                '06': terminal_id.sequence_capce,
-                '07': terminal_id.sequence_crce,
-            }
-            voucher_type = ''
-            if self.state_inv_supplier == '1':  # accepted
-                voucher_type = '05'
-            elif self.state_inv_supplier == '2':  # partially accepted
-                voucher_type = '06'
-            elif self.state_inv_supplier == '3':  # denied
-                voucher_type = '07'
-
-            consecutive = "%s%s%s%s" % (
-                terminal_id.location_id.code,
-                terminal_id.code,
-                voucher_type,
-                sequence[voucher_type].next_by_id())
-
-        except Exception as e:
-            raise UserError("Error al obtener Numeración Consecutiva: \n %s" % e)
-
-        state_inv_supplier_dict = dict(self._fields['state_inv_supplier'].selection)
-
-        mr_doc = MR.MensajeReceptor(Clave=self.ref,
-                                    NumeroCedulaEmisor=self.partner_id.vat.replace('-', ''),
-                                    FechaEmisionDoc=now,
-                                    Mensaje=int(self.state_inv_supplier),
-                                    NumeroCedulaReceptor=int(self.company_id.vat.replace('-', '')),
-                                    NumeroConsecutivoReceptor=consecutive,
-                                    DetalleMensaje=state_inv_supplier_dict[self.state_inv_supplier],
-                                    CodigoActividad=self.economic_activity_id.code,
-                                    )
-        if self.xml_amount_tax:
-            mr_doc.set_MontoTotalImpuesto(self.xml_amount_tax)
-
-        mr_doc.set_TotalFactura(self.xml_amount_total)
-        return mr_doc
-
-    def _get_hacienda_status(self):
+    def _l10n_cr_get_hacienda_status(self):
         company_id = self.company_id
         ceconfig = company_id.setting_id or self.company_id.parent_id.setting_id
         hacienda_api = HaciendaApi(ceconfig)
-        get_json = hacienda_api.getHaciendaStatus(self.l10n_cr_document_name)
+        get_json = hacienda_api.getHaciendaStatus(self.l10n_cr_document_number)
         return get_json
 
     # ===== BUTTONS =====
@@ -124,7 +81,7 @@ class AccountMove(models.Model):
             msg = _("Must be selected an Environment in a Company.")
             raise RedirectWarning(msg, action.id, _("Go to Setting"))
 
-        vals = self._get_hacienda_status()
+        vals = self._l10n_cr_get_hacienda_status()
         return {
             'type': 'ir.actions.client',
             'tag': 'display_notification',
@@ -157,7 +114,7 @@ class AccountMove(models.Model):
                      'rec_ident': self.company_id.partner_id.identification_id.code,
                      'rec_vat': self.company_id.partner_id.vat,
                      }
-        xml_signed, consecutivo = self._action_gen_xml_MR()
+        xml_signed, consecutivo = self._l10n_cr_action_gen_xml_MR()
         data_sent['consecutivo'] = consecutivo
         ceconfig = company_id.setting_id
         hacienda_api = HaciendaApi(ceconfig)
