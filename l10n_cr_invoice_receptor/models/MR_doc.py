@@ -52,8 +52,6 @@ class MR_DOC:
         except Exception as e:
             raise UserError("Error al obtener Numeración Consecutiva: \n %s" % e)
 
-        # state_inv_supplier_dict = dict(self._fields['state_inv_supplier'].selection)
-
         mr_doc = MR.MensajeReceptor(Clave=self.ref,
                                     NumeroCedulaEmisor=self.partner_id.vat.replace('-', ''),
                                     FechaEmisionDoc=now,
