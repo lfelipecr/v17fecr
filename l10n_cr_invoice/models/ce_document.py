@@ -696,6 +696,11 @@ class Document(models.Model):
         dict_total["total_exonerado"] = total_exonerado
         return dict_total
 
+    def _construct_tax_excluded(self, price, line):
+        res = line.tax_ids.compute_all(price, product=line.product_id, partner=self.env['res.partner'])
+        excluded = res['total_excluded']
+        return excluded
+
     def _gen_detail_and_resumen(self, cedoc, classdoc):
         """Detalle y Resumen
 
@@ -801,10 +806,12 @@ class Document(models.Model):
                         f"El codigo CABYS {product_id.cabys_code} del producto {product_id.name} debe tener minimo 13 digitos para poder ser aceptado por Hacienda, "
                         "de lo contrario sera rechazado incluso existiendo códigos de 12 dígitos correctos.")
 
+                price_unit_untaxed = self._construct_tax_excluded(line.price_unit, line)
                 item = classdoc.LineaDetalleType(
                     NumeroLinea=i,
                     Cantidad=abs(quantity),
-                    PrecioUnitario=abs(line.price_unit),
+                    # PrecioUnitario=abs(line.price_unit),
+                    PrecioUnitario=abs(price_unit_untaxed),
                 )
                 if self.voucher_type_code in ["01", "04"]:
                     item.set_ImpuestoAsumidoEmisorFabrica(0.00)
@@ -837,19 +844,20 @@ class Document(models.Model):
                     item.set_UnidadMedida('Unid')
 
                 item.set_Detalle(self.limit(line.name, 160))
-                if taxes:
-                    line_taxes = taxes.compute_all(
-                        price_unit=line.price_unit,
-                        currency=currency,
-                        product=product_id,
-                        partner=self.partner_id
-                    )
-                else:
-                    line_taxes = {
-                        'total_excluded': 1 * line.price_unit,
-                    }
+                # if taxes:
+                #     line_taxes = taxes.compute_all(
+                #         price_unit=line.price_unit,
+                #         currency=currency,
+                #         product=product_id,
+                #         partner=self.partner_id
+                #     )
+                # else:
+                #     line_taxes = {
+                #         'total_excluded': 1 * line.price_unit,
+                #     }
 
-                price_unit = round(line_taxes['total_excluded'], 5)
+                # price_unit = round(line_taxes['total_excluded'], 5)
+                price_unit = round(price_unit_untaxed, 5)
                 base_line = abs(round(price_unit * quantity, 5))
                 item.set_MontoTotal(base_line)
                 if line.discount > 0:
