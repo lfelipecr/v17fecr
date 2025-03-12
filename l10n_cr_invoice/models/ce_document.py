@@ -27,7 +27,6 @@ import logging
 
 _logger = logging.getLogger(__name__)
 
-
 VOUCHER_TYPE_XMLNS = {
     '01': 'facturaElectronica',
     '02': 'notaDebitoElectronica',
@@ -965,7 +964,8 @@ class Document(models.Model):
             total_mercaderia_exento = totals_vals["TotalMercancias"]['total_exempt']
             total_mercaderia_exonerado = totals_vals["TotalMercancias"]['total_exonerado']
 
-        resumen = classdoc.ResumenFacturaType(TotalComprobante=abs(self.xml_amount_total), CodigoTipoMoneda=None)
+        # resumen = classdoc.ResumenFacturaType(TotalComprobante=abs(self.xml_amount_total), CodigoTipoMoneda=None)
+        resumen = classdoc.ResumenFacturaType(TotalComprobante=0.00, CodigoTipoMoneda=None)
 
         if self.invoice_id:
             code_currency_type = classdoc.CodigoMonedaType(CodigoMoneda=self.invoice_id.currency_id.name)
@@ -1020,6 +1020,9 @@ class Document(models.Model):
 
         # if self.voucher_type_code == '10':
         resumen.set_MedioPago(self.get_payment_way(cedoc, classdoc))
+
+        resumen.set_TotalComprobante(
+            abs(resumen.get_TotalVentaNeta() + resumen.get_TotalImpuesto() + resumen.get_TotalOtrosCargos()))
 
         cedoc.set_ResumenFactura(resumen)
         return cedoc

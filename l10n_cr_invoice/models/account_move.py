@@ -195,8 +195,10 @@ class AccountMove(models.Model):
                 elif inv.amount_untaxed:
                     amount_tax = amount_taxed - inv.amount_untaxed
 
+                # line_total_discount = sum(
+                #     (line.quantity * line.price_unit - line.price_subtotal) for line in inv.invoice_line_ids)
                 line_total_discount = sum(
-                    (line.quantity * line.price_unit - line.price_subtotal) for line in inv.invoice_line_ids)
+                    (line.price_unit * line.quantity * line.discount / 100) for line in inv.invoice_line_ids)
                 total_discount = line_total_discount
                 inv.amount_discount = total_discount
                 inv.amount_untaxed = amount_untaxed
