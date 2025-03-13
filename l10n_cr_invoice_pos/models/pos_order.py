@@ -261,11 +261,8 @@ class PosOrder(models.Model):
         if not voucher_type_id:
             return False
 
-        # if voucher_type_id.code not in [VOUCHER_TYPE_MAP['FE'], VOUCHER_TYPE_MAP['TE'], VOUCHER_TYPE_MAP['NC']]:
-        #     raise UserError("Solo aplica a: FE,TE,NC.")
-
-        if voucher_type_id.code not in [VOUCHER_TYPE_MAP['TE'], VOUCHER_TYPE_MAP['NC']]:
-            raise UserError("Solo aplica a: TE,NC.")
+        if voucher_type_id.code not in [VOUCHER_TYPE_MAP['FE'], VOUCHER_TYPE_MAP['TE'], VOUCHER_TYPE_MAP['NC']]:
+            raise UserError("Solo aplica a: FE,TE,NC.")
 
         if self.document_id and self.document_id.ind_state == 'rechazado':
             """Sustituye factura rechazada por el Ministerio de Hacienda

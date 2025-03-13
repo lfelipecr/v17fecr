@@ -1716,7 +1716,7 @@ class ResumenFacturaType(GeneratedsSuper):
 
     def __init__(self, CodigoTipoMoneda=None, TotalServGravados=None, TotalServExentos=None,
                  TotalMercanciasGravadas=None, TotalMercanciasExentas=None, TotalGravado=0.00, TotalExento=0.00,
-                 TotalVenta=None, TotalDescuentos=0.00, TotalVentaNeta=None, TotalImpuesto=0.00, TotalOtrosCargos=None,
+                 TotalVenta=None, TotalDescuentos=0.00, TotalVentaNeta=None, TotalImpuesto=0.00, TotalOtrosCargos=0.00,
                  TotalComprobante=None, TotalDesgloseImpuesto=None, MedioPago=None):
         self.original_tagname_ = None
         self.CodigoTipoMoneda = CodigoTipoMoneda

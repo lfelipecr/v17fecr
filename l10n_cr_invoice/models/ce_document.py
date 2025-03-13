@@ -860,14 +860,14 @@ class Document(models.Model):
                 base_line = abs(round(price_unit * quantity, 5))
                 item.set_MontoTotal(base_line)
                 if line.discount > 0:
-                    price_wo_discount = quantity * line.price_unit
-                    price_with_discount = price_wo_discount * (1 - (line.discount / 100.0))
-                    discount_amount = (
-                        abs(round(price_with_discount - price_wo_discount, 2))
-                        if line.discount
-                        else 0
-                    )
-
+                    # price_wo_discount = quantity * line.price_unit
+                    # price_with_discount = price_wo_discount * (1 - (line.discount / 100.0))
+                    # discount_amount = (
+                    #     abs(round(price_with_discount - price_wo_discount, 2))
+                    #     if line.discount
+                    #     else 0
+                    # )
+                    discount_amount = price_unit * quantity * line.discount / 100
                     total_discount += discount_amount
                     discount = classdoc.DescuentoType(MontoDescuento=discount_amount,
                                                       CodigoDescuento=line.discount_type_code or "07",
