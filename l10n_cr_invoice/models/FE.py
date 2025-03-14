@@ -3363,18 +3363,8 @@ def parseString(inString, silence=False):
     parser = None
     doc = parsexml_(IOBuffer(inString), parser)
     rootNode = doc.getroot()
-    # rootTag, rootClass = get_root_tag(rootNode)
-    # if rootClass is None:
-    #     rootTag = 'FacturaElectronica'
     rootClass = FacturaElectronica
     rootObj = rootClass.factory(Clave=None, ProveedorSistemas=None, CodigoActividadEmisor=None, NumeroConsecutivo=None,
                                 FechaEmision=None, Emisor=None, Receptor=None, CondicionVenta=None)
     rootObj.build(rootNode)
-    # Enable Python to collect the space used by the DOM.
-    # doc = None
-    # if not silence:
-    #     sys.stdout.write(b'<?xml version="1.0" ?>\n')
-    #     rootObj.export(
-    #         sys.stdout, 0, name_=rootTag,
-    #         namespacedef_='xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.3/facturaElectronica')
     return rootObj

@@ -6,7 +6,7 @@ from odoo import models, fields, api, _
 class Document(models.Model):
     _inherit = "ce.document"
 
-    def set_item_additional_vals(self, line, item, cedoc, classdoc):
+    def set_item_additional_vals(self, line, item, *args):
         """Set additional values to the item.
 
         :param line: The line invoicing.

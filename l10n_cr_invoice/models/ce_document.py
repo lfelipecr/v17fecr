@@ -1091,13 +1091,9 @@ class Document(models.Model):
 
         return payment_methods
 
-    def set_item_additional_vals(self, line, item, cedoc, classdoc):
+    # def set_item_additional_vals(self, line, item, cedoc, classdoc):
+    def set_item_additional_vals(self, *args):
         """Set additional values to the item.
-
-        :param line: The line invoicing.
-        :param item: The item to set the values.
-        :param cedoc: The root element.
-        :param classdoc: The class of the document.
         """
         return
 
