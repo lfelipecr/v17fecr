@@ -1320,12 +1320,12 @@ msgid "Valid Signature"
 msgstr "Firma Válida"
 
 #. module: l10n_cr_invoice
-#: model:ir.model.fields.selection,name:l10n_cr_invoice.selection__cr_ce_setting__state__expired
+#: model:ir.model.fields.selection,name:l10n_cr_invoice.selection__cr_ce_setting__state__unverified
 msgid "Unverified"
 msgstr "Sin Verificar"
 
 #. module: l10n_cr_invoice
-#: model:ir.model.fields.selection,name:l10n_cr_invoice.selection__cr_ce_setting__state__unverified
+#: model:ir.model.fields.selection,name:l10n_cr_invoice.selection__cr_ce_setting__state__expired
 msgid "Signature Expired"
 msgstr "Firma caducada"
 
