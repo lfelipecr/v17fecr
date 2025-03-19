@@ -34,9 +34,12 @@ class AccountMove(models.Model):
 
         state_inv_supplier_dict = dict(self._fields['state_inv_supplier'].selection)
 
-        mr_doc = MR_DOC(state_inv_supplier=self.state_inv_supplier, xml_amount_total=self.xml_amount_total,
+        mr_doc = MR_DOC(state_inv_supplier=self.state_inv_supplier,
+                        xml_amount_total=self.xml_amount_total,
                         xml_amount_tax=self.xml_amount_tax,
-                        partner_id=self.partner_id, company_id=self.company_id, ref=self.ref,
+                        partner_id=self.partner_id,
+                        company_id=self.company_id,
+                        ref=self.ref,
                         economic_activity_id=self.economic_activity_id)
         cedoc = mr_doc.gen_mr_doc(terminal_id, state_inv_supplier_dict)
 
