@@ -843,30 +843,11 @@ class Document(models.Model):
                     item.set_UnidadMedida('Unid')
 
                 item.set_Detalle(self.limit(line.name, 160))
-                # if taxes:
-                #     line_taxes = taxes.compute_all(
-                #         price_unit=line.price_unit,
-                #         currency=currency,
-                #         product=product_id,
-                #         partner=self.partner_id
-                #     )
-                # else:
-                #     line_taxes = {
-                #         'total_excluded': 1 * line.price_unit,
-                #     }
 
-                # price_unit = round(line_taxes['total_excluded'], 5)
                 price_unit = round(price_unit_untaxed, 5)
                 base_line = abs(round(price_unit * quantity, 5))
                 item.set_MontoTotal(base_line)
                 if line.discount > 0:
-                    # price_wo_discount = quantity * line.price_unit
-                    # price_with_discount = price_wo_discount * (1 - (line.discount / 100.0))
-                    # discount_amount = (
-                    #     abs(round(price_with_discount - price_wo_discount, 2))
-                    #     if line.discount
-                    #     else 0
-                    # )
                     discount_amount = price_unit * quantity * line.discount / 100
                     total_discount += discount_amount
                     discount = classdoc.DescuentoType(MontoDescuento=discount_amount,
@@ -1091,7 +1072,6 @@ class Document(models.Model):
 
         return payment_methods
 
-    # def set_item_additional_vals(self, line, item, cedoc, classdoc):
     def set_item_additional_vals(self, *args):
         """Set additional values to the item.
         """
@@ -1251,7 +1231,7 @@ class Document(models.Model):
             msg = _("Certificate is expired.")
             raise RedirectWarning(msg, action.id, _("Go to Setting"))
 
-        if ceconfig.state == 'valid' and ceconfig.days_to_expire() < 0:
+        if ceconfig.state == 'valid' and (0 < ceconfig.days_to_expire() <= 0):
             "Si el certificado esta verificado y los dias restante de vencimiento es 0."
             ceconfig.write({'state': 'expired'})
             action = self.env.ref("base.action_res_company_form")
