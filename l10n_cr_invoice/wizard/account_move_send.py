@@ -21,7 +21,7 @@ class AccountMoveSend(models.TransientModel):
         # important files that needs to be shared with the customer.
 
         attachments = super()._get_invoice_extra_attachments(move)
-        if move.document_id and move.document_id.xml_file:
+        if move.document_id and move.document_id.xml_file and move.document_id.state == 'accepted':
             doc = move.document_id
             ir_attachment = self.env['ir.attachment'].sudo()
             attachment_vals = {'name': str(doc.xml_file_name),
@@ -33,7 +33,7 @@ class AccountMoveSend(models.TransientModel):
                                }
             att = ir_attachment.create(attachment_vals)
             attachments |= att
-        if move.document_id and move.document_id.xml_mh_file:
+        if move.document_id and move.document_id.xml_mh_file and move.document_id.state == 'accepted':
             doc = move.document_id
             ir_attachment = self.env['ir.attachment'].sudo()
             attachment_vals = {'name': str(doc.xml_mh_file_name),

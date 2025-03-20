@@ -32,6 +32,7 @@ class AccountDebitNote(models.TransientModel):
 
         return result
 
+    l10n_cr_fiscal_journal = fields.Boolean(related='journal_id.l10n_cr_fiscal_journal')
     tipo_doc_reference_id = fields.Many2one('ce.reference.document', string="Tipo de Documento Referencia")
     cod_reference_id = fields.Many2one('ce.reference.code', string="Códigos de referencia")
     voucher_type_id = fields.Many2one('ce.voucher.type', 'Voucher Type', compute='_compute_document_type',

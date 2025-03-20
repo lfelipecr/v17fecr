@@ -5,9 +5,13 @@
         <field name="model">account.debit.note</field>
         <field name="inherit_id" ref="account_debit_note.view_account_debit_note"/>
         <field name="arch" type="xml">
+            <form>
+                <field name="l10n_cr_fiscal_journal" invisible="1"/>
+                <field name="voucher_type_id" invisible="1"/>
+            </form>
             <field name="reason" position="after">
-                <field name="voucher_type_id" options="{'no_open': True, 'no_create': True}" invisible="1"/>
-                <field name="cod_reference_id" options="{'no_open': True, 'no_create': True}"/>
+                <field name="cod_reference_id" options="{'no_open': True, 'no_create': True}"
+                       invisible="move_type == 'entry' or not l10n_cr_fiscal_journal"/>
             </field>
         </field>
     </record>
