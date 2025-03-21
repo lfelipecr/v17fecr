@@ -348,7 +348,6 @@ class Document(models.Model):
             msg = _("Must be selected an Environment in a Company.")
             raise RedirectWarning(msg, action.id, _("Go to Setting"))
 
-        # return self._sendXMLtoMH()
         return self._send_xml_to_MH()
 
     def action_request_state_to_hacienda(self):
@@ -638,6 +637,7 @@ class Document(models.Model):
         return other_charges_obj
 
     def _iterable_products_xml(self, lines):
+        self.ensure_one()
         return lines
 
     def _get_item_total_vals(self, cedoc, detailed_type, indicator_prod_service):
@@ -1075,7 +1075,7 @@ class Document(models.Model):
     def set_item_additional_vals(self, *args):
         """Set additional values to the item.
         """
-        return
+        pass
 
     def _add_informacion_referencia(self, cedoc, classdoc, reference_nc):
         """Informacion Referencia

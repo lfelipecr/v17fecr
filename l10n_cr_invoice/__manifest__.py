@@ -33,6 +33,7 @@
         "data/ce_reference_code_data.xml",
         "data/ce_reference_document_data.xml",
         "data/uom_data.xml",
+        "data/email_template_certificate_notify.xml",
         "views/account_move_views.xml",
         "views/ce_document_views.xml",
         "views/ce_setting_views.xml",

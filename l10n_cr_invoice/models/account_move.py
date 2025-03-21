@@ -274,7 +274,7 @@ class AccountMove(models.Model):
 
     def _post(self, soft=True):
         for inv in self.filtered(lambda x: x.move_type not in ('entry',)):
-            if inv.l10n_cr_fiscal_journal:
+            if inv.l10n_cr_fiscal_journal and inv.country_code == 'CR':
                 company_id = inv.company_id
                 ceconfig_id = company_id.setting_id or company_id.parent_id.setting_id
 
@@ -302,7 +302,7 @@ class AccountMove(models.Model):
         res = super(AccountMove, self)._post(soft)
 
         for inv in res.filtered(lambda x: x.move_type not in ('entry',)):
-            if inv.l10n_cr_fiscal_journal:
+            if inv.l10n_cr_fiscal_journal and inv.country_code == 'CR':
                 if inv.move_type in ['out_invoice', 'out_refund', 'in_invoice', 'in_refund']:
                     if not inv.l10n_cr_document_number:
                         inv.l10n_cr_document_number = inv.terminal_id.gen_numeracion_consecutiva(inv.voucher_type_id)
@@ -311,9 +311,9 @@ class AccountMove(models.Model):
                         inv.l10n_cr_document_name = self.gen_key_numeric(inv.l10n_cr_document_number)
 
                     if not inv.document_id:
-                        inv.create_document(terminal_id=inv.terminal_id)
+                        inv.l10n_cr_create_document(terminal_id=inv.terminal_id)
                     elif inv.document_id and inv.document_id.ind_state == 'rechazado':
-                        inv.recreate_document()
+                        inv.l10n_cr_recreate_document()
 
                     document_number = inv.l10n_cr_document_name
                     inv.write(
@@ -351,7 +351,7 @@ class AccountMove(models.Model):
 
         return "%s%s%s%s%s%s" % (country_code, dmy, cedula, number, situation, security_code)
 
-    def create_document(self, terminal_id, reference_nc=None, recreate=False):
+    def l10n_cr_create_document(self, terminal_id, reference_nc=None, recreate=False):
         if not self.document_id or recreate:
             if recreate:
                 self.l10n_cr_document_number = terminal_id.gen_numeracion_consecutiva(self.voucher_type_id)
@@ -401,7 +401,7 @@ class AccountMove(models.Model):
 
         }
 
-    def recreate_document(self):
+    def l10n_cr_recreate_document(self):
         if self.document_id and self.document_id.ind_state == 'rechazado':
             """Sustituye factura rechazada por el Ministerio de Hacienda
                y hace referencia al documento actual rechazado"""
@@ -420,11 +420,11 @@ class AccountMove(models.Model):
                 'company_id': company_id,
             }
             if self.numero_ref:
-                write_status = self.create_document(terminal_id=self.terminal_id,
-                                                    reference_nc=self.numero_ref,
-                                                    recreate=True)
+                write_status = self.l10n_cr_create_document(terminal_id=self.terminal_id,
+                                                            reference_nc=self.numero_ref,
+                                                            recreate=True)
             else:
-                write_status = self.create_document(terminal_id=self.terminal_id, recreate=True)
+                write_status = self.l10n_cr_create_document(terminal_id=self.terminal_id, recreate=True)
 
             if write_status:
                 self.document_id.write({'ref_ids': [Command.create(ref_doc_vals)], "is_ref": True})

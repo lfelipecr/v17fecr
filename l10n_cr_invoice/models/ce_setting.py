@@ -49,6 +49,7 @@ class CeSetting(models.Model):
         string="Serial number (certificate)", readonly=True
     )
     cert_version = fields.Char(string="Version", readonly=True)
+    days_for_notification = fields.Integer(string="Days for notification", default=30)
 
     def action_verify(self):
         self.ensure_one()
@@ -132,19 +133,20 @@ class CeSetting(models.Model):
             return (self.expire_date - fields.Date.context_today(self)).days
         return 0
 
-    # @api.model
-    # def action_email_notification(self):
-    #     email_template = self.env.ref(
-    #         "l10n_ec_account_edi.email_template_notify", False
-    #     )
-    #     all_companies = self.env["res.company"].search([])
-    #     for company in all_companies:
-    #         certificates = self.search(
-    #             [("company_id", "=", company.id), ("state", "=", "valid")]
-    #         )
-    #         for cert in certificates:
-    #             if 0 < cert.days_to_expire() <= cert.days_for_notification:
-    #                 email_template.send_mail(
-    #                     cert.id, email_layout_xmlid="mail.mail_notification_light"
-    #                 )
-    #     return True
+    @api.model
+    def action_email_notification(self):
+        email_template = self.env.ref(
+            "l10n_cr_invoice.email_template_notify", False
+        )
+        all_companies = self.env["res.company"].search([])
+        for company in all_companies:
+            certificates = self.search(
+                [("company_id", "=", company.id), ("state", "=", "valid")]
+            )
+            for cert in certificates:
+                if 0 < cert.days_to_expire() <= cert.days_for_notification:
+                    _logger.info("Enviando notificacion de recordatorio de certificado..")
+                    email_template.send_mail(
+                        cert.id, email_layout_xmlid="mail.mail_notification_light"
+                    )
+        return True

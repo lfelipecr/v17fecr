@@ -27,7 +27,6 @@ class AccountMove(models.Model):
     def _l10n_cr_action_gen_xml_MR(self):
         self.ensure_one()
         ceconfig = self.company_id.setting_id or self.company_id.parent_id.setting_id
-
         terminal_id = self.env['ce.terminal'].search([('company_id', '=', self.company_id.id)], limit=1)
         if not terminal_id:
             raise ValidationError(_("There is not active Terminal"))
@@ -42,6 +41,7 @@ class AccountMove(models.Model):
                         ref=self.ref,
                         economic_activity_id=self.economic_activity_id)
         cedoc = mr_doc.gen_mr_doc(terminal_id, state_inv_supplier_dict)
+        # cedoc = self._gen_mr_doc()
 
         file = tempfile.NamedTemporaryFile(delete=False)
         file.write(b'<?xml version="1.0" encoding="utf-8"?>')

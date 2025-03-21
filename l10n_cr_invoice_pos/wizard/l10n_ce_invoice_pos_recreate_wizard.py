@@ -1,4 +1,4 @@
-from odoo import api, fields, models, Command
+from odoo import api, fields, models
 
 
 class L10nCrInvoicePosRecreateWizard(models.Model):

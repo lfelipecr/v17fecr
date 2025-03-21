@@ -21,7 +21,7 @@ class PosOrder(models.Model):
             if not terminal_id:
                 return False
 
-            return self.create_document(terminal_id, code='04')
+            return self.l10n_cr_create_document(terminal_id, code='04')
 
         return False
 
