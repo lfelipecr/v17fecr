@@ -10,29 +10,32 @@ class PosSession(models.Model):
 
     def _loader_params_product_product(self):
         result = super()._loader_params_product_product()
-        result['search_params']['fields'].append('cabys_code')
+        if self.company_id.country_code == 'CR':
+            result['search_params']['fields'].append('cabys_code')
         return result
 
     def _loader_params_res_partner(self):
         result = super()._loader_params_res_partner()
-        result['search_params']['fields'].append('vat')
-        result['search_params']['fields'].append('identification_id')
-        result['search_params']['fields'].append('country_id')
-        result['search_params']['fields'].append('state_id')
-        result['search_params']['fields'].append('canton_id')
-        result['search_params']['fields'].append('distrito_id')
-        result['search_params']['fields'].append('neighborhood_id')
-        result['search_params']['fields'].append('street')
+        if self.company_id.country_code == 'CR':
+            result['search_params']['fields'].append('vat')
+            result['search_params']['fields'].append('identification_id')
+            result['search_params']['fields'].append('country_id')
+            result['search_params']['fields'].append('state_id')
+            result['search_params']['fields'].append('canton_id')
+            result['search_params']['fields'].append('distrito_id')
+            result['search_params']['fields'].append('neighborhood_id')
+            result['search_params']['fields'].append('street')
         return result
 
     def _pos_ui_models_to_load(self):
         result = super()._pos_ui_models_to_load()
-        result.extend([
-            'ce.identification.type',
-            'res.country.county',
-            'res.country.district',
-            'res.country.neighborhood',
-        ])
+        if self.company_id.country_code == 'CR':
+            result.extend([
+                'ce.identification.type',
+                'res.country.county',
+                'res.country.district',
+                'res.country.neighborhood',
+            ])
         return result
 
     def _loader_params_ce_identification_type(self):

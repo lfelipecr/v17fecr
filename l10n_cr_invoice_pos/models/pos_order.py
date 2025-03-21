@@ -10,10 +10,10 @@ import logging
 
 _logger = logging.getLogger(__name__)
 VOUCHER_TYPE_MAP = {
-        "FE": "01",
-        "NC": "03",
-        "TE": "04",
-    }
+    "FE": "01",
+    "NC": "03",
+    "TE": "04",
+}
 
 
 class PosOrder(models.Model):
@@ -50,18 +50,20 @@ class PosOrder(models.Model):
     @api.model
     def _order_fields(self, ui_order):
         res = super()._order_fields(ui_order)
-        res['reference_nc'] = ui_order.get('reference_nc', False)
+        if self.env.company.country_code == 'CR':
+            res['reference_nc'] = ui_order.get('reference_nc', False)
         return res
 
     def _export_for_ui(self, order):
         result = super(PosOrder, self)._export_for_ui(order)
-        result.update({
-            'consecutivo': order.number,
-            'number_electronic': order.clave_cr,
-            'reference_nc': order.reference_nc,
-            'voucher_type_id': order.voucher_type_id.name,
-            'QR_code': order.QR_code,
-        })
+        if self.env.company.country_code == 'CR':
+            result.update({
+                'consecutivo': order.number,
+                'number_electronic': order.clave_cr,
+                'reference_nc': order.reference_nc,
+                'voucher_name': order.voucher_type_id.name,
+                'QR_code': order.QR_code,
+            })
         return result
 
     def _prepare_invoice_vals(self):
@@ -139,7 +141,7 @@ class PosOrder(models.Model):
 
         order.reference_code_id = self.reference_code_id.id
         if order.session_id and not order.document_id:
-            order.create_document(order.session_id.config_id.terminal_id, code='03')
+            order.l10n_cr_create_document(order.session_id.config_id.terminal_id, code='03')
 
         return res
 
@@ -178,18 +180,21 @@ class PosOrder(models.Model):
                     if order.account_move and order.account_move.document_id:
                         order.document_id = order.account_move.document_id.id
                     else:
-                        order.create_document(terminal_id, code=VOUCHER_TYPE_MAP['NC'], reference_nc=reference_nc)
+                        order.l10n_cr_create_document(terminal_id, code=VOUCHER_TYPE_MAP['NC'],
+                                                      reference_nc=reference_nc)
                 else:
                     if order.account_move and order.account_move.document_id:
                         order.document_id = order.account_move.document_id.id
                     else:
-                        order.create_document(terminal_id, code=VOUCHER_TYPE_MAP['TE'])
+                        order.l10n_cr_create_document(terminal_id, code=VOUCHER_TYPE_MAP['TE'])
 
                 if order.document_id:
                     record['consecutivo'] = order.number
                     record['number_electronic'] = order.clave_cr
-                    record['voucher_type_id'] = order.voucher_type_id.name
+                    record['voucher_name'] = order.voucher_type_id.name
                     record['QR_code'] = order.QR_code
+                    if order.reference_nc:
+                        record['reference_nc'] = order.reference_nc
 
         return res
 
@@ -205,7 +210,7 @@ class PosOrder(models.Model):
 
         return order.config_id.invoice_journal_id.l10n_cr_fiscal_journal
 
-    def create_document(self, terminal_id, code, reference_nc=None, recreate=False):
+    def l10n_cr_create_document(self, terminal_id, code, reference_nc=None, recreate=False):
         """Crea un documento electronico
 
             :param char terminal_id: Terminal.
@@ -254,6 +259,9 @@ class PosOrder(models.Model):
             doc_id = Document.create(default_data)
             doc_id.genXML(reference_nc=reference_nc)
             self.document_id = doc_id.id
+            if self.account_move:
+                self.account_move.document_id = doc_id
+
             return doc_id
 
     def action_recreate_document(self):
@@ -287,16 +295,16 @@ class PosOrder(models.Model):
             }
 
             if self.reference_nc:
-                write_status = self.create_document(terminal_id=terminal_id,
-                                                    code=VOUCHER_TYPE_MAP['NC'],
-                                                    reference_nc=self.reference_nc,
-                                                    recreate=True,
-                                                    )
+                write_status = self.l10n_cr_create_document(terminal_id=terminal_id,
+                                                            code=VOUCHER_TYPE_MAP['NC'],
+                                                            reference_nc=self.reference_nc,
+                                                            recreate=True,
+                                                            )
             else:
-                write_status = self.create_document(terminal_id=terminal_id,
-                                                    code=voucher_type_id.code,
-                                                    recreate=True,
-                                                    )
+                write_status = self.l10n_cr_create_document(terminal_id=terminal_id,
+                                                            code=voucher_type_id.code,
+                                                            recreate=True,
+                                                            )
             if write_status:
                 self.document_id.write({'ref_ids': [Command.create(ref_doc_vals)], "is_ref": True})
 
@@ -339,7 +347,8 @@ class PosOrder(models.Model):
         }
 
     def _l10n_cr_invoice_pos_recreate_try(self):
-        orders = self.filtered(lambda o: o.document_id and o.document_id.ind_state == 'rechazado')
+        records_sorted = self.sorted('id')
+        orders = records_sorted.filtered(lambda o: o.document_id and o.document_id.ind_state == 'rechazado')
 
         if len(orders.company_id) != 1:
             raise UserError(_("You can only process orders sharing the same company."))

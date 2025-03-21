@@ -7,9 +7,9 @@
                     <t t-call="l10n_cr_invoice_pos.ReceiptHeader"/>
                     <t t-if="env.services.pos.config.l10n_cr_fiscal_journal">
                         <h4 size="double-height" style="margin:5px; padding:0px;">
-                            <span style="font-size:130%;" t-if="props.data.voucher_type_id">
+                            <span style="font-size:130%;" t-if="props.data.voucher_name">
                                 <strong>
-                                    <t t-esc="props.data.voucher_type_id"/>
+                                    <t t-esc="props.data.voucher_name"/>
                                 </strong>
                             </span>
                         </h4>

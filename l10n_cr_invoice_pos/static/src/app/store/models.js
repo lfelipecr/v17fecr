@@ -36,7 +36,7 @@ patch(PosStore.prototype, {
                         currentOrder.reference_nc = result[0].reference_nc;
                         currentOrder.consecutivo = result[0].consecutivo;
                         currentOrder.number_electronic = result[0].number_electronic;
-                        currentOrder.voucher_type_id = result[0].voucher_type_id;
+                        currentOrder.voucher_name = result[0].voucher_name;
                         currentOrder.QR_code = result[0].QR_code;
                     }
                 }
@@ -55,7 +55,7 @@ patch(Order.prototype, {
         super.init_from_JSON(...arguments);
         this.consecutivo = json.consecutivo;
         this.number_electronic = json.number_electronic;
-        this.voucher_type_id = json.voucher_type_id;
+        this.voucher_name = json.voucher_name;
         this.reference_nc = json.referene_nc;
         this.QR_code = json.QR_code;
     },
@@ -71,7 +71,7 @@ patch(Order.prototype, {
         json.invoice_id = this.invoice_id;
         json.number_electronic = this.number_electronic;
         json.to_invoice = this.to_invoice;
-        json.voucher_type_id = this.voucher_type_id;
+        json.voucher_name = this.voucher_name;
         json.QR_code = this.QR_code;
         return json;
     },
@@ -85,7 +85,7 @@ patch(Order.prototype, {
         result.number_electronic = this.number_electronic;
         result.consecutivo = this.consecutivo;
         result.reference_nc = this.reference_nc;
-        result.voucher_type_id = this.voucher_type_id;
+        result.voucher_name = this.voucher_name;
         result.QR_code = this.QR_code;
         if (this.is_copy) {
             result.is_copy = this.is_copy;
