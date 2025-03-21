@@ -302,10 +302,6 @@ class PosOrder(models.Model):
 
             return write_status
 
-    @staticmethod
-    def limit(literal, limit):
-        return (literal[:limit - 3] + '...') if len(literal) > limit else literal
-
     def gen_key_numeric(self, number):
         partner_id = self.company_id.partner_id
         tel = partner_id.phone if partner_id.phone else partner_id.mobile
