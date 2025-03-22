@@ -57,7 +57,7 @@
             </xpath>
             <xpath expr="//group[@id='header_right_group']" position="inside">
                 <field name="voucher_type_id"
-                       invisible="move_type == 'entry' or not l10n_cr_fiscal_journal"
+                       invisible="move_type == 'entry'"
                        readonly="posted_before"
                        required="l10n_cr_fiscal_journal"
                        options="{'no_open': True, 'no_create': True}"
@@ -123,7 +123,6 @@
         <field name="inherit_id" ref="account.view_invoice_tree"/>
         <field name="arch" type="xml">
             <field name="name" position="after">
-<!--                <field name="ce_number" string="Consecutive" optional="show"/>-->
                 <field name="l10n_cr_document_number" string="Consecutive" optional="show"/>
             </field>
 <!--            <field name="amount_untaxed_signed" position="replace">-->
@@ -146,7 +145,6 @@
             <xpath expr="//div[hasclass('row')][1]" position="after">
                 <div class="row mb4">
                     <div class="col-6">
-<!--                        <field name="ce_number" string="Consecutive"/>-->
                         <field name="l10n_cr_document_number" string="Consecutive"/>
                     </div>
                     <div class="col-6 text-right">
@@ -162,7 +160,6 @@
         <field name="inherit_id" ref="account.view_account_invoice_filter"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='partner_id']" position="after">
-<!--                <field name="ce_number" string="Consecutive"/>-->
                 <field name="l10n_cr_document_number" string="Consecutive"/>
                 <group expand="0" string="Group By">
                     <filter string="Exoneracion" name="filter_exoneration_id" context="{'group_by': 'exoneration_id'}"/>
