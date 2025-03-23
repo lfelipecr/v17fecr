@@ -79,6 +79,7 @@
                                     <field name="ref_number"/>
                                     <field name="ref_date"/>
                                     <button type="object" name="action_view_document_reference" string="Show"/>
+                                    <button type="object" name="action_download_file" string="Download"/>
                                 </tree>
                             </field>
                         </page>

@@ -1495,3 +1495,15 @@ class DocumentReference(models.Model):
             'view_mode': 'tree,form',
             'domain': [('name', '=', ref_number)],
         }
+
+    def action_download_file(self):
+        """ Download the XML file linked to the document.
+
+        :return: An action to download the attachment.
+        """
+        self.ensure_one()
+        reference_id = self.env["ce.document"].search([('name', '=', self.ref_number)], limit=1)
+        return {
+            'type': 'ir.actions.act_url',
+            'url': f'/web/content/ce.document/{reference_id.id}/xml_file/?download=true',
+        }
