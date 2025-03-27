@@ -1420,13 +1420,14 @@ class Document(models.Model):
         email_template = self.env.ref(
             'account.email_template_edi_invoice', False)
         if email_template:
-            email_template.attachment_ids = [(5, 0, 0)]
+            # email_template.attachment_ids = [(5, 0, 0)]
+            email_template.attachment_ids = Command.clear()
         else:
             _logger.warning('El template de factura de email no existe')
             return
 
         for doc in documents:
-            if doc.partner_id and doc.partner_id.email and doc.voucher_type_code != '04':
+            if doc.partner_id and doc.partner_id.email:
                 # Se agregan los documentos nuevamente en vista de que los metodos anteriores fallaron
                 # Adjuntos
                 ir_attachment = self.env['ir.attachment'].sudo()
@@ -1451,7 +1452,6 @@ class Document(models.Model):
                     attachment_ids.append(attachment_xml_mh.id)
 
                 if attachment_ids:
-                    # email_template.attachment_ids = [(6, 0, attachment_ids)]
                     email_template.attachment_ids = [Command.set(attachment_ids)]
                     email_template.subject = "{{ object.company_id.name }} Factura (Ref {{ object.name or 'n/a' }})"
 
@@ -1464,7 +1464,8 @@ class Document(models.Model):
                     # Se eliminan los archivos creados previamente para no generar basura
                     attachment_xml_file.unlink()
                     attachment_xml_mh.unlink()
-                    email_template.attachment_ids = [(5, 0, 0)]
+                    # email_template.attachment_ids = [(5, 0, 0)]
+                    email_template.attachment_ids = Command.clear()
                     doc.state_mail = 'sent'
                     doc.message_post(subject='Email', body='Factura enviada')
 
