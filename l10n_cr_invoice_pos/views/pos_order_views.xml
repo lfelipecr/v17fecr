@@ -6,23 +6,35 @@
         <field name="inherit_id" ref="point_of_sale.view_pos_pos_form"/>
         <field name="arch" type="xml">
             <xpath expr="//header" position="inside">
-                <button name="action_recreate_document" type="object"
+                <button name="l10n_cr_action_recreate_document" type="object"
                         string="Recreate Document" class="oe_highlight"
                         invisible="not document_id or ind_state != 'rechazado'"/>
+            </xpath>
+            <xpath expr="//header" position="after">
+                <div class="alert alert-info mb-0" role="alert"
+                     invisible="ind_state != 'not_sent' or state not in ['paid', 'done']">
+                    Este servicio de facturación electrónica procesará la factura asincronicamente
+                    <button class="btn btn-link p-0" type="object" name="action_send_to_hacienda"
+                            style="padding: 0; vertical-align: baseline;">Enviar a Hacienda ahora</button>.
+                </div>
+                <div class="alert alert-info mb-0" role="alert"
+                     invisible="ind_state not in ['recibido', 'procesando'] or state not in ['paid', 'done']">
+                    El comprobante aun no ha sido validado <button class="btn btn-link p-0" type="object"
+                                                                   name="action_request_state_to_hacienda"
+                                                                   style="padding: 0; vertical-align: baseline;">
+                    Consultar estado Hacienda ahora</button>.
+                </div>
             </xpath>
             <field name="name" position="after">
                 <field name="clave_cr" invisible="country_code != 'CR'"/>
                 <field name="voucher_type_id" invisible="country_code != 'CR'"/>
-<!--                <field name="number" invisible="country_code != 'CR'"/>-->
             </field>
             <field name="pricelist_id" position="after">
-<!--                <field name="reference_code_id" readonly="1" invisible="1"/>-->
                 <field name="pos_order_id" invisible="not pos_order_id"/>
                 <field name="QR_code" widget="image" nolabel="1" invisible="country_code != 'CR'"/>
             </field>
             <xpath expr="//group[@name='order_fields']" position="inside">
                 <field name="document_id" readonly="1" invisible="country_code != 'CR'"/>
-<!--                <field name="reference_nc" readonly="1" invisible="not reference_nc"/>-->
                 <field name="ind_state" invisible="country_code != 'CR'"/>
             </xpath>
             <xpath expr="//notebook" position="inside">

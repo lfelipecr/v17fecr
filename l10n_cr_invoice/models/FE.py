@@ -37,7 +37,6 @@ CDATA_pattern_ = re_.compile(r"<!\[CDATA\[.*?\]\]>", re_.DOTALL)
 # specific subclass module.
 CurrentSubclassModule_ = None
 
-
 #
 # Data representation classes.
 #

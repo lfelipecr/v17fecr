@@ -5,7 +5,7 @@ from .Invoice import Invoice, InvoiceLine
 from odoo.addons.l10n_cr_invoice.models import FE
 from odoo.addons.l10n_cr_invoice.models import NC
 from odoo.addons.l10n_cr_invoice.models import ND
-from . import extractor_43
+from .FE43 import extractor_43
 from odoo.addons.l10n_cr_invoice.hacienda_api import HACIENDA_VERSION, get_economic_activities
 from odoo.exceptions import UserError, ValidationError
 from datetime import datetime, timedelta

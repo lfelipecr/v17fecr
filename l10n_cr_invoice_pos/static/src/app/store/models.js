@@ -112,6 +112,31 @@ patch(Order.prototype, {
             (line) => line.product.cabys_code == undefined || line.product.cabys_code == false
         );
         return empty_product_cabys_code;
+    },
+    isFactura() {
+        let partner = this.get_partner();
+        if (!partner){
+            return false
+        }
+
+        if (!partner.identification_id){
+            return false;
+        }
+
+        if ((partner.identification_id && partner.identification_id[1] !== "Cédula jurídica")){
+            return false;
+        }
+
+        if ((partner.email == undefined || partner.email == false)) {
+            return false;
+        }
+        return true;
+    },
+    set_partner(partner) {
+        super.set_partner(...arguments);
+        if (this.pos.is_cr_country() && this.isFactura()) {
+            this.to_invoice = true;
+        }
     }
 });
 

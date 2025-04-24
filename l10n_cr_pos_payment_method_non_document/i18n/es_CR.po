@@ -19,8 +19,8 @@ msgstr ""
 
 #. module: l10n_cr_pos_payment_method_non_document
 #: model_terms:ir.ui.view,arch_db:l10n_cr_pos_payment_method_non_document.view_pos_pos_form_inherited
-msgid "Create Ticket"
-msgstr "Crear ticket "
+msgid "Create Document"
+msgstr "Crear documento"
 
 #. module: l10n_cr_pos_payment_method_non_document
 #: model:ir.model.fields,field_description:l10n_cr_pos_payment_method_non_document.field_pos_order__non_document

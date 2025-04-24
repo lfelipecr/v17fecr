@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from odoo.addons.l10n_cr_invoice.models import MR
+from odoo.addons.l10n_cr_invoice.models.ce_document import L10N_CR_DATE_FORMAT
 from odoo.exceptions import UserError
 from datetime import datetime
 import pytz
@@ -9,7 +10,8 @@ _logger = logging.getLogger(__name__)
 
 class MR_DOC:
 
-    def __init__(self, state_inv_supplier, xml_amount_total, xml_amount_tax, partner_id, company_id, ref, economic_activity_id):
+    def __init__(self, state_inv_supplier, xml_amount_total, xml_amount_tax, partner_id, company_id, ref,
+                 economic_activity_id):
         self.state_inv_supplier = state_inv_supplier
         self.xml_amount_total = xml_amount_total
         self.xml_amount_tax = xml_amount_tax
@@ -24,7 +26,7 @@ class MR_DOC:
             :returns: obj de MensajeReceptor
             """
 
-        now = datetime.now(pytz.timezone("America/Costa_Rica")).strftime('%Y-%m-%dT%H:%M:%S')
+        now = datetime.now(pytz.timezone("America/Costa_Rica")).strftime(L10N_CR_DATE_FORMAT)
 
         if not terminal_id:
             return

@@ -6,7 +6,7 @@
         <field name="model">pos.order</field>
         <field name="arch" type="xml">
             <button name="refund" position="after">
-              <button name="create_from_non_document" type="object" string="Create Ticket" class="oe_highlight"
+              <button name="create_from_non_document" type="object" string="Create Document" class="oe_highlight"
                       groups="point_of_sale.group_pos_manager" invisible="document_id != False"/>
           </button>
         </field>

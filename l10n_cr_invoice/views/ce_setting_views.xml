@@ -42,24 +42,24 @@
                             <field name="p12_pin" password="True"/>
                         </group>
                     </group>
-                    <group invisible="state == 'unverified'">
-                        <field name="issue_date" />
-                        <field name="subject_common_name" />
-                        <field
-                            name="subject_serial_number"
-                            groups="base.group_system"
-                        />
-                        <field name="expire_date" />
-                        <field name="issuer_common_name" />
-                        <field
-                            name="cert_serial_number"
-                            groups="base.group_system"
-                        />
-                        <field
-                            name="cert_version"
-                            groups="base.group_system"
-                        />
-                    </group>
+                    <notebook colspan="2">
+                        <page string="Cert Info">
+                            <group invisible="state == 'unverified'">
+                                <field name="issue_date"/>
+                                <field name="subject_common_name"/>
+                                <field name="subject_serial_number" groups="base.group_system"/>
+                                <field name="expire_date"/>
+                                <field name="issuer_common_name"/>
+                                <field name="cert_serial_number" groups="base.group_system"/>
+                                <field name="cert_version" groups="base.group_system"/>
+                            </group>
+                        </page>
+                        <page string="Notification">
+                            <group>
+                                <field name="days_for_notification" required="1" />
+                            </group>
+                        </page>
+                    </notebook>
                 </sheet>
                 <div class="oe_chatter">
                     <field name="message_follower_ids" widget="mail_followers"/>

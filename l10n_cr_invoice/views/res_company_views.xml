@@ -26,7 +26,8 @@
                 </page>
             </xpath>
             <field name="website" position="after">
-                <field name="setting_id" context="{'default_company_id': id}" domain="[('company_id', '=', id)]"/>
+                <field name="setting_id" context="{'default_company_id': id}" domain="[('company_id', '=', id)]"
+                       invisible="l10n_cr_country_code != 'CR'"/>
             </field>
         </field>
     </record>

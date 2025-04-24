@@ -446,6 +446,7 @@ msgstr "Compañías"
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_economic_activity__company_id
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_reference__company_id
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_cr_ce_setting__company_id
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_document__company_id
 msgid "Company"
 msgstr "Compañía"
 
@@ -647,6 +648,11 @@ msgid "Código Medio de Pago CR"
 msgstr ""
 
 #. module: l10n_cr_invoice
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_tax__iva_tax_rate
+msgid "IVA Tax Rate"
+msgstr "Tarifa IVA"
+
+#. module: l10n_cr_invoice
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_tax__code_pricelist
 msgid "Código Tarifa IVA"
 msgstr ""
@@ -781,8 +787,8 @@ msgstr "Tipo documento referencia"
 
 #. module: l10n_cr_invoice
 #: model:ir.model,name:l10n_cr_invoice.model_ce_document
-msgid "Documento Electronico"
-msgstr ""
+msgid "Electronic Voucher"
+msgstr "Documento Electrónico"
 
 #. module: l10n_cr_invoice
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_bank_statement_line__exoneration_id

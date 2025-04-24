@@ -60,7 +60,7 @@
                         </group>
                     </group>
                     <notebook>
-                        <page string="Mensaje de Hacienda" invisible="xml_mh_file == False">
+                        <page string="Mensaje de Hacienda" invisible="not xml_mh_file">
                             <group>
                                 <group>
                                     <field name="xml_mh_file" colspan="4" readonly="1" filename="xml_mh_file_name"/>
@@ -105,7 +105,7 @@
                 <field name="date_issue"/>
                 <field name="voucher_type_id"/>
                 <field name="partner_id"/>
-                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
                 <field name="currency_id" optional="hide"/>
                 <field name="xml_amount_tax" sum="Total Impuestos" widget="monetary"/>
                 <field name="xml_amount_total" sum="Total Comprobante" widget="monetary"/>

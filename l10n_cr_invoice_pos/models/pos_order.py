@@ -1,13 +1,12 @@
 # -*- coding: utf-8 -*-
 
 from odoo import models, fields, api, _, Command
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import UserError, ValidationError, RedirectWarning
 from datetime import datetime
 import pytz
 import random
 import phonenumbers
 import logging
-
 _logger = logging.getLogger(__name__)
 VOUCHER_TYPE_MAP = {
     "FE": "01",
@@ -36,6 +35,8 @@ class PosOrder(models.Model):
         ('doc_company_uniq', 'unique (document_id, company_id)',
          "El documento de Comprobante Electronico debe ser único por compañia"),
     ]
+
+    # === BUSINESS METHODS ===#
 
     @api.model
     def get_from_ui(self, order):
@@ -71,7 +72,6 @@ class PosOrder(models.Model):
         if self.session_id.company_id.country_id.code == 'CR' and self.config_id.invoice_journal_id.l10n_cr_fiscal_journal:
             terminal_id = self.session_id.config_id.terminal_id
             move_vals['terminal_id'] = terminal_id.id
-
             journal_pay_ids = []
             for pay in self.payment_ids:
                 if pay.payment_method_id.journal_id.code_cr:
@@ -85,9 +85,23 @@ class PosOrder(models.Model):
 
         return move_vals
 
+    def action_pos_order_invoice(self):
+        """" Convierte un TE a FE y genera la NC del TE. """
+
+        terminal_id = self.session_id.config_id.terminal_id
+        if not terminal_id:
+            raise UserError(_("Not found terminal for this TPV."))
+        reference_nc = self.clave_cr
+        self.l10n_cr_create_document(terminal_id, code=VOUCHER_TYPE_MAP['NC'], reference_nc=reference_nc, recreate=True)
+        res = super(PosOrder, self).action_pos_order_invoice()
+        if self.account_move and self.account_move.document_id:
+            self.document_id = self.account_move.document_id.id
+
+        return res
+
     @api.model
     def _process_order(self, order, draft, existing_order):
-        """" es llamado por create_from_ui """
+        """" Este metodo es llamado por create_from_ui """
 
         res = super(PosOrder, self)._process_order(order, draft, existing_order)
         nc_bool = False
@@ -135,13 +149,14 @@ class PosOrder(models.Model):
         self.reference_code_id = ReferenceCode.search([('code', '=', '01')], limit=1).id
         if order.pos_order_id:
             order.reference_code_id = ReferenceCode.search([('code', '=', '01')], limit=1).id
+            order.reference_nc = self.clave_cr
         if not self.reference_code_id:
             raise UserError(
                 "Seleccione una Codigo de referencia.\n'Informacion Extra >> Informacion Contable//Código de referencia'")
 
         order.reference_code_id = self.reference_code_id.id
         if order.session_id and not order.document_id:
-            order.l10n_cr_create_document(order.session_id.config_id.terminal_id, code='03')
+            order.l10n_cr_create_document(order.session_id.config_id.terminal_id, code=VOUCHER_TYPE_MAP['NC'])
 
         return res
 
@@ -149,21 +164,12 @@ class PosOrder(models.Model):
     def create_from_ui(self, orders, draft=False):
         """ Create and update Orders from the frontend PoS application.
 
-        Create new orders and update orders that are in draft status. If an order already exists with a status
-        diferent from 'draft'it will be discareded, otherwise it will be saved to the database. If saved with
-        'draft' status the order can be overwritten later by this function.
-
-        :param orders: dictionary with the orders to be created.
-        :type orders: dict.
-        :param draft: Indicate if the orders are ment to be finalised or temporarily saved.
-        :type draft: bool.
-        :Returns: list -- list of db-ids for the created and updated orders.
         """
 
         res = super(PosOrder, self).create_from_ui(orders, draft)
         for record in res:
             order = self.browse(record['id'])
-            if self.can_create_document(order):
+            if self.l10n_cr_can_create_document(order):
                 nc_bool = False
                 reference_nc = ''
 
@@ -198,7 +204,7 @@ class PosOrder(models.Model):
 
         return res
 
-    def can_create_document(self, order):
+    def l10n_cr_can_create_document(self, order):
         """ Return a boolean indicating the can create an electronic document.
 
         :param object order: POS Order
@@ -222,7 +228,7 @@ class PosOrder(models.Model):
             """
 
         if not self.document_id or recreate:
-            if abs(self.amount_total) == 0.0 or len(self.lines) == 0:
+            if abs(self.amount_total) == 0.00 or len(self.lines) == 0:
                 # Order is amount == 0 and no lines in it,
                 # let's not create a CE document for it
                 return False
@@ -237,8 +243,7 @@ class PosOrder(models.Model):
 
             voucher_id = self.env['ce.voucher.type'].search([('code', '=', code)])
             l10n_cr_document_number = terminal_id.gen_numeracion_consecutiva(voucher_id)
-            l10n_cr_document_name = self.gen_key_numeric(l10n_cr_document_number)
-
+            l10n_cr_document_name = self._l10n_cr_gen_key_numeric(l10n_cr_document_number)
             default_data.update(
                 order_id=self.id,
                 terminal_id=terminal_id.id,
@@ -264,7 +269,80 @@ class PosOrder(models.Model):
 
             return doc_id
 
-    def action_recreate_document(self):
+    def _l10n_cr_gen_key_numeric(self, number):
+        partner_id = self.company_id.partner_id
+        tel = partner_id.phone if partner_id.phone else partner_id.mobile
+        if not tel:
+            raise ValidationError(_('Company does not have a phone defined'))
+
+        if not partner_id.vat:
+            raise ValidationError(_('Company does not have a VAT defined'))
+
+        phone = phonenumbers.parse(tel, 'CR')
+        country_code = phone.country_code or 506
+        now_utc = datetime.now(pytz.timezone('UTC'))
+        now_cr = now_utc.astimezone(pytz.timezone('America/Costa_Rica'))
+        dmy = now_cr.strftime("%d%m%y")
+        cedula = self.env["ce.document"].NumeroCedula(self.company_id.partner_id)
+        security_code = str(random.randint(1, 99999999)).zfill(8)
+        situation = '1'  # situation == 'normal'
+
+        return "%s%s%s%s%s%s" % (country_code, dmy, cedula, number, situation, security_code)
+
+    def l10n_cr_invoice_pos_recreate_wizard(self):
+        """ Action to open the wizard allowing to recreate a document refused for the selected pos orders.
+
+        :return: An action to open the wizard.
+        """
+        return {
+            'name': _("Recreate Orders"),
+            'type': 'ir.actions.act_window',
+            'view_type': 'form',
+            'view_mode': 'form',
+            'res_model': 'l10n_cr_invoice_pos.recreate.wizard',
+            'target': 'new',
+            'context': {'default_pos_order_ids': [Command.set(self.ids)]},
+        }
+
+    def _l10n_cr_check_order_for_recreate(self):
+        failed_orders = self.filtered(lambda o: o.document_id and o.document_id.ind_state != 'rechazado')
+        if failed_orders:
+            invoices_str = ", ".join(failed_orders.mapped('name'))
+            raise UserError(_("Orders %s only state rechazado.", invoices_str))
+
+        invoices = self
+        return invoices
+
+    def _l10n_cr_invoice_pos_recreate_try(self):
+        records_sorted = self.sorted('id')
+        # orders = records_sorted.filtered(lambda o: o.document_id and o.document_id.ind_state == 'rechazado')
+        orders = records_sorted._l10n_cr_check_order_for_recreate()
+
+        if len(orders.company_id) != 1:
+            raise UserError(_("You can only process orders sharing the same company."))
+
+        for order in orders:
+            order.l10n_cr_action_recreate_document()
+
+    # ===== BUTTONS =====
+
+    def action_send_to_hacienda(self):
+        company_id = self.company_id
+        ceconfig_id = company_id.setting_id or company_id.parent_id.setting_id
+        if not ceconfig_id:
+            action = self.env.ref("base.action_res_company_form")
+            msg = _("Must be selected an Environment in a Company.")
+            raise RedirectWarning(msg, action.id, _("Go to Setting"))
+
+        return self.document_id.action_send_to_hacienda()
+
+    def action_request_state_to_hacienda(self):
+        if self.document_id.xml_file:
+            return self.document_id.action_request_state_to_hacienda()
+        else:
+            raise UserError(_('Must be a xml file.'))
+
+    def l10n_cr_action_recreate_document(self):
         voucher_type_id = self.voucher_type_id
         if not voucher_type_id:
             return False
@@ -310,48 +388,3 @@ class PosOrder(models.Model):
 
             return write_status
 
-    def gen_key_numeric(self, number):
-        partner_id = self.company_id.partner_id
-        tel = partner_id.phone if partner_id.phone else partner_id.mobile
-        if not tel:
-            raise ValidationError(_('Company does not have a phone defined'))
-
-        if not partner_id.vat:
-            raise ValidationError(_('Company does not have a VAT defined'))
-
-        phone = phonenumbers.parse(tel, 'CR')
-        country_code = phone.country_code or 506
-        now_utc = datetime.now(pytz.timezone('UTC'))
-        now_cr = now_utc.astimezone(pytz.timezone('America/Costa_Rica'))
-        dmy = now_cr.strftime("%d%m%y")
-        cedula = self.env["ce.document"].NumeroCedula(self.company_id.partner_id)
-        security_code = str(random.randint(1, 99999999)).zfill(8)
-        situation = '1'  # situation == 'normal'
-
-        return "%s%s%s%s%s%s" % (country_code, dmy, cedula, number, situation, security_code)
-
-    def l10n_cr_invoice_pos_recreate_wizard(self):
-        """ Action to open the wizard allowing to create a global invoice CFDI document for the
-        selected pos orders.
-
-        :return: An action to open the wizard.
-        """
-        return {
-            'name': _("Recreate Orders"),
-            'type': 'ir.actions.act_window',
-            'view_type': 'form',
-            'view_mode': 'form',
-            'res_model': 'l10n_cr_invoice_pos.recreate.wizard',
-            'target': 'new',
-            'context': {'default_pos_order_ids': [Command.set(self.ids)]},
-        }
-
-    def _l10n_cr_invoice_pos_recreate_try(self):
-        records_sorted = self.sorted('id')
-        orders = records_sorted.filtered(lambda o: o.document_id and o.document_id.ind_state == 'rechazado')
-
-        if len(orders.company_id) != 1:
-            raise UserError(_("You can only process orders sharing the same company."))
-
-        for order in orders:
-            order.action_recreate_document()

@@ -11,9 +11,7 @@ from . import FEE
 from . import FEC
 from . import REP
 from datetime import datetime, timedelta
-from ..hacienda_api import HaciendaApi
-from ..hacienda_api import HACIENDA_RESOLUTION_URL
-from ..hacienda_api import HACIENDA_NAMESPACE_URL
+from ..hacienda_api import HaciendaApi, HACIENDA_RESOLUTION_URL, HACIENDA_NAMESPACE_URL
 from collections import defaultdict
 import xml.etree.ElementTree as ET
 import pytz
@@ -24,9 +22,9 @@ import re
 import subprocess
 import tempfile
 import logging
-
 _logger = logging.getLogger(__name__)
 
+L10N_CR_DATE_FORMAT = '%Y-%m-%d %H:%M:%S'
 VOUCHER_TYPE_XMLNS = {
     '01': 'facturaElectronica',
     '02': 'notaDebitoElectronica',
@@ -56,7 +54,7 @@ VOUCHER_TYPE_ABBR = {
 class Document(models.Model):
     _name = "ce.document"
     _rec_name = "number"
-    _description = "Documento Electronico"
+    _description = "Electronic Voucher"
     _inherit = ['portal.mixin', 'mail.thread', 'mail.activity.mixin']
     _order = "create_date desc"
 
@@ -100,7 +98,7 @@ class Document(models.Model):
     terminal_id = fields.Many2one('ce.terminal', string="Terminal", copy=False, readonly=True)
     location_id = fields.Many2one('ce.location', related="terminal_id.location_id", string="Lugar", store=True,
                                   readonly=True, copy=False)
-    company_id = fields.Many2one('res.company', string="Compañia", readonly=True, copy=False)
+    company_id = fields.Many2one('res.company', string="Company", readonly=True, copy=False)
     economic_activity_id = fields.Many2one('ce.economic.activity', string="Economic Activity", ondelete="restrict")
     l10n_cr_buyer_activity_id = fields.Many2one('ce.economic.activity', string="Buyer Activity", ondelete="restrict")
     voucher_type_id = fields.Many2one("ce.voucher.type", string="Voucher Type",
@@ -333,7 +331,7 @@ class Document(models.Model):
         cedoc.export(file, 0, name_=rootTag, namespacedef_=ns, pretty_print=True)
         file.write(b'\n')
         file.close()
-        now = now.strftime("%Y-%m-%d %H:%M:%S")
+        now = now.strftime(L10N_CR_DATE_FORMAT)
         self.write({
             "date_issue": now,
         })
@@ -401,7 +399,7 @@ class Document(models.Model):
         if not partner_id.identification_id:
             raise ValidationError(_('Your company has not defined a Tax Identification Number Type'))
         identificacion = classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
-                                                     Numero=partner_id.vat.replace('-', ''))
+                                                     Numero=partner_id.vat)
         if (self.voucher_type_code != '08' and self.invoice_type != 'in_refund') and not partner_id.email:
             raise ValidationError(_('Your company has not defined an email which is mandatory'))
 
@@ -488,7 +486,7 @@ class Document(models.Model):
             receptor_name = self.limit(partner_id.name, 80)
             receptor = classdoc.ReceptorType(Nombre=receptor_name, Identificacion=None)
             receptor.set_Identificacion(classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
-                                                                    Numero=partner_id.vat.replace('-', '')))
+                                                                    Numero=partner_id.vat))
             if partner_id.commercial_name:
                 receptor_commercial_name = partner_id.commercial_name.replace('&', ' ')
                 receptor.set_NombreComercial(self.limit(receptor_commercial_name, 80))
@@ -519,7 +517,7 @@ class Document(models.Model):
             receptor_name = self.limit(partner_id.name, 80)
             receptor = classdoc.ReceptorType(Nombre=receptor_name, Identificacion=None)
             receptor.set_Identificacion(classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
-                                                                    Numero=partner_id.vat.replace('-', '')))
+                                                                    Numero=partner_id.vat))
             return receptor
 
         elif voucher_type_code == '09':
@@ -552,7 +550,7 @@ class Document(models.Model):
 
             if partner_id.country_id == self.env.ref("base.cr"):
                 receptor.set_Identificacion(classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
-                                                                        Numero=partner_id.vat.replace('-', '')))
+                                                                        Numero=partner_id.vat))
                 if partner_id.state_id and partner_id.canton_id and partner_id.distrito_id:
                     ubicacion = classdoc.UbicacionType(Provincia=self.char_or_int(partner_id.state_id.code),
                                                        Canton=self.char_or_int(partner_id.canton_id.code),
@@ -1260,7 +1258,7 @@ class Document(models.Model):
         if not self.xml_file:
             self.write({
                 "xml_file": base64.b64encode(xml_signed),
-                "xml_file_name": "%s_%s.xml" % (VOUCHER_TYPE_ABBR[self.voucher_type_code], self.name),
+                "xml_file_name": "%s_%s.xml" % (VOUCHER_TYPE_ABBR[self.voucher_type_code], self.number),
             })
         self.generate_qr_code(self.name)
         xml_f.close()
@@ -1279,7 +1277,7 @@ class Document(models.Model):
             ret_val = int(value)
         return ret_val
 
-    def GetTimeNow(self):
+    def get_time_now_cr(self):
         now_utc = datetime.now(pytz.timezone('UTC'))
         now_cr = now_utc.astimezone(pytz.timezone('America/Costa_Rica'))
         return now_cr
@@ -1313,7 +1311,7 @@ class Document(models.Model):
             if not doc.xml_file:
                 doc.message_post(subject='Informacion:', body='Registro sin XML, no se pudo crear el archivo.')
             else:
-                post_json = hacienda_api.postMH(doc, doc.GetTimeNow().strftime("%Y-%m-%dT%H:%M:%S-06:00"))
+                post_json = hacienda_api.postMH(doc, doc.get_time_now_cr().strftime("%Y-%m-%dT%H:%M:%S-06:00"))
                 response_status = post_json.get('status')
                 response_text = post_json.get('text')
                 if 200 <= response_status <= 299:
@@ -1370,10 +1368,10 @@ class Document(models.Model):
                 doc.ind_state = get_json.get('ind-estado')
                 doc.state = 'accepted' if get_json.get('ind-estado') == 'aceptado' else 'partially'
 
-                if doc.ind_state == 'rechazado' and doc.invoice_id:
-                    doc.invoice_id.with_context(
-                        cancelled_by_dgii=True
-                    ).action_cancel_()
+                # if doc.ind_state == 'rechazado' and doc.invoice_id:
+                #     doc.invoice_id.with_context(
+                #         cancelled_by_dgii=True
+                #     ).action_cancel_()
 
             elif status == 400:
                 _logger.warning('Documento:%s no encontrado en Hacienda.  Estado: %s', doc.number,
@@ -1390,11 +1388,15 @@ class Document(models.Model):
                 })
 
     def getDetalleMensaje(self, xml_mh_file):
-        # DetalleMensaje
-        xml = str(base64.b64decode(xml_mh_file).decode())
-        string_xml_repl = re.sub(' xmlns="[^"]+"', '', xml, count=1)  # Remplaza xmlns por un vacio
-        root = ET.fromstring(string_xml_repl)
-        message = root.findall('DetalleMensaje')[0].text
+        message = ''
+        try:
+            # DetalleMensaje
+            xml = str(base64.b64decode(xml_mh_file).decode())
+            string_xml_repl = re.sub(' xmlns="[^"]+"', '', xml, count=1)  # Remplaza xmlns por un vacio
+            root = ET.fromstring(string_xml_repl)
+            message = root.findall('DetalleMensaje')[0].text
+        except Exception as e:
+            _logger.error('Error al obtener el detalle del mensaje: %s', e)
         return message
 
     @api.model
@@ -1421,7 +1423,7 @@ class Document(models.Model):
             'account.email_template_edi_invoice', False)
         if email_template:
             # email_template.attachment_ids = [(5, 0, 0)]
-            email_template.attachment_ids = Command.clear()
+            email_template.attachment_ids = [Command.clear()]
         else:
             _logger.warning('El template de factura de email no existe')
             return
@@ -1465,7 +1467,7 @@ class Document(models.Model):
                     attachment_xml_file.unlink()
                     attachment_xml_mh.unlink()
                     # email_template.attachment_ids = [(5, 0, 0)]
-                    email_template.attachment_ids = Command.clear()
+                    email_template.attachment_ids = [Command.clear()]
                     doc.state_mail = 'sent'
                     doc.message_post(subject='Email', body='Factura enviada')
 
@@ -1506,5 +1508,5 @@ class DocumentReference(models.Model):
         reference_id = self.env["ce.document"].search([('name', '=', self.ref_number)], limit=1)
         return {
             'type': 'ir.actions.act_url',
-            'url': f'/web/content/ce.document/{reference_id.id}/xml_file/?download=true',
+            'url': f'/web/content/ce.document/{reference_id.id}/xml_file/?download=true&filename={reference_id.xml_file_name}',
         }

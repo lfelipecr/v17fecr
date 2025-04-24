@@ -32,7 +32,7 @@
         <field name="inherit_id" ref="account.res_config_settings_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//block[@id='invoicing_settings']" position="after">
-                <block title="(CR) Electronic invoicing" name="fe_setting_container" invisible="country_code != 'CR'">
+                <block title="Facturación Electrónica (CR)" name="fe_setting_container" invisible="country_code != 'CR'">
                     <setting id="activity_setting" documentation="/applications/productivity/mail_plugins.html" help="Integrate with mail client plugins">
                         <span class="o_form_label">
                             Actividades Económicas
