@@ -849,7 +849,7 @@ class Document(models.Model):
                     discount_amount = price_unit * quantity * line.discount / 100
                     total_discount += discount_amount
                     discount = classdoc.DescuentoType(MontoDescuento=discount_amount,
-                                                      CodigoDescuento=line.discount_type_code or "07",
+                                                      CodigoDescuento=line.l10n_cr_discount_type_code or "07",
                                                       NaturalezaDescuento="Descuento Comercial")
                     item.add_Descuento(discount)
 

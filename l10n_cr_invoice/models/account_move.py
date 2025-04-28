@@ -11,7 +11,7 @@ import random
 _logger = logging.getLogger(__name__)
 parser = etree.XMLParser(remove_blank_text=True)
 
-DESCRIPTION_DISCOUNT_TYPE_CODE = [
+L10N_CR_DESCRIPTION_DISCOUNT_TYPE_CODE = [
     ('01', 'Descuento por Regalía'),
     ('02', 'Descuento por Regalía IVA Cobrado al Cliente'),
     ('03', 'Descuento por Bonificación'),
@@ -481,4 +481,4 @@ class AccountMove(models.Model):
 class MoveLine(models.Model):
     _inherit = "account.move.line"
 
-    discount_type_code = fields.Selection(selection=DESCRIPTION_DISCOUNT_TYPE_CODE)
+    l10n_cr_discount_type_code = fields.Selection(selection=L10N_CR_DESCRIPTION_DISCOUNT_TYPE_CODE)
