@@ -31,7 +31,7 @@ class AccountMove(models.Model):
     @api.model
     def default_get(self, fields_list):
         result = super(AccountMove, self).default_get(fields_list)
-        economic_activity_ids = self.env.company.economic_activity_ids
+        economic_activity_ids = self.env.company.l10n_cr_economic_activity_ids
         result['economic_activity_id'] = economic_activity_ids and economic_activity_ids[0].id or False
         return result
 
@@ -264,7 +264,7 @@ class AccountMove(models.Model):
     def _get_l10n_cr_economic_activities_domain(self):
         self.ensure_one()
         company_id = self.company_id
-        domain = [('id', 'in', company_id.economic_activity_ids.ids)]
+        domain = [('id', 'in', company_id.l10n_cr_economic_activity_ids.ids)]
         return domain
 
     @api.onchange('tipo_doc_reference_id')

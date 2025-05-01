@@ -14,9 +14,8 @@ class ResCompany(models.Model):
     l10n_cr_country_code = fields.Char(related="country_id.code", search='_search_country_code',
                                        string="Country Code", readonly=True)
     setting_id = fields.Many2one('cr.ce.setting', string="Configuración Comprobante Electrónico")
-    economic_activity_ids = fields.Many2many('ce.economic.activity', string="Economic Activities")
-    provider_system = fields.Char(
-        help='Proveedor de sistemas para emisión de Comprobantes',)
+    l10n_cr_economic_activity_ids = fields.Many2many('ce.economic.activity', string="Economic Activities")
+    l10n_cr_provider_system = fields.Char(help='Proveedor de sistemas para emisión de Comprobantes')
 
     @api.model
     def _search_country_code(self, operator, operand):
@@ -40,13 +39,13 @@ class ResCompany(models.Model):
                     search_ae = EconomicActivity.search([('code', '=', a['codigo'])])
 
                     if search_ae:
-                        self.economic_activity_ids = [Command.set(search_ae.ids)]
+                        self.l10n_cr_economic_activity_ids = [Command.set(search_ae.ids)]
                     else:
                         activity = EconomicActivity.create({
                             'code': a['codigo'],
                             'name': a['descripcion'],
                         })
-                        self.economic_activity_ids = [Command.set(activity.ids)]
+                        self.l10n_cr_economic_activity_ids = [Command.set(activity.ids)]
         else:
             output = 'Codigo: ' + str(
                 peticion.status_code) + ', Mensaje: ' + str(peticion._content.decode())

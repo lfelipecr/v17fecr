@@ -48,8 +48,8 @@
                     <setting string="Provider System"
                              help="Proveedor de sistemas para emisión de Comprobantes.">
                         <div class="row">
-                            <label for="provider_system" class="col-lg-3 o_light_label"/>
-                            <field name="provider_system"/>
+                            <label for="l10n_cr_provider_system" class="col-lg-3 o_light_label"/>
+                            <field name="l10n_cr_provider_system"/>
                         </div>
                     </setting>
                 </block>

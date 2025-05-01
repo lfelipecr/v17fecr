@@ -34,7 +34,7 @@ class Document(models.Model):
             else:
                 numero_ref = self.order_id.pos_order_id.clave_cr
             info_reference.set_Numero(numero_ref)
-            date_issue = self.GetTimeNow()
+            date_issue = self.get_time_now_cr()
             info_reference.set_FechaEmision(date_issue)
             info_reference.set_Codigo(self.order_id.reference_code_id.code or "01")
             info_reference.set_Razon("Anulacion")

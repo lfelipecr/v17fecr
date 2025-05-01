@@ -14,7 +14,7 @@
                         Configure the company economic activities.
                     </p>
                     <div>
-                        <field name="economic_activity_ids" nolabel="1"
+                        <field name="l10n_cr_economic_activity_ids" nolabel="1"
                                widget="many2many_tags" options="{'no_create_edit': True}" contect="{'default_order': sequence}"/>
                     </div>
                     <group col="2">

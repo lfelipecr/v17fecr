@@ -74,7 +74,7 @@ class Document(models.Model):
         if force_economic_activity:
             result['economic_activity_id'] = force_economic_activity
         else:
-            economic_activity_ids = self.env.company.economic_activity_ids
+            economic_activity_ids = self.env.company.l10n_cr_economic_activity_ids
             result['economic_activity_id'] = economic_activity_ids and economic_activity_ids[0].id or False
 
         return result
@@ -159,7 +159,7 @@ class Document(models.Model):
         if not forzar and self.xml_file:
             raise UserError('Ya existe un XML')
 
-        if not company_id.economic_activity_ids:
+        if not company_id.l10n_cr_economic_activity_ids:
             raise UserError(_("Not exist Economic Activity for this company."))
 
         ceconfig_id = company_id.setting_id or company_id.parent_id.setting_id
@@ -172,7 +172,7 @@ class Document(models.Model):
         now = now.replace(microsecond=0)
         activity_code_sender = self.economic_activity_id.code
         provider_system = (self.company_id.provider_system
-                           if self.company_id.provider_system
+                           if self.company_id.l10n_cr_provider_system
                            else self.company_id.partner_id.vat)
         voucher_type_code = self.voucher_type_code
 
@@ -199,7 +199,7 @@ class Document(models.Model):
             if self.l10n_cr_buyer_activity_id:
                 cedoc.set_CodigoActividadReceptor(self.l10n_cr_buyer_activity_id.code)
 
-            other_charges = self._gen_other_charges(classdoc)
+            other_charges = self._get_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
 
@@ -218,7 +218,7 @@ class Document(models.Model):
                                           Receptor=receptor,
                                           CondicionVenta=get_condition_sale(),
                                           )
-            other_charges = self._gen_other_charges(classdoc)
+            other_charges = self._get_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
 
@@ -237,7 +237,7 @@ class Document(models.Model):
                                              )
             receptor = self.gen_receptor(classdoc)
             cedoc.set_Receptor(receptor)
-            other_charges = self._gen_other_charges(classdoc)
+            other_charges = self._get_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
 
@@ -257,7 +257,7 @@ class Document(models.Model):
                                               )
             receptor = self.gen_receptor(classdoc)
             cedoc.set_Receptor(receptor)
-            other_charges = self._gen_other_charges(classdoc)
+            other_charges = self._get_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
 
@@ -278,7 +278,7 @@ class Document(models.Model):
                                                  Receptor=receptor,
                                                  CondicionVenta=get_condition_sale(),
                                                  )
-            other_charges = self._gen_other_charges(classdoc)
+            other_charges = self._get_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
 
@@ -297,7 +297,7 @@ class Document(models.Model):
                                                       CondicionVenta=get_condition_sale(),
                                                       )
 
-            other_charges = self._gen_other_charges(classdoc)
+            other_charges = self._get_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
 
@@ -317,7 +317,7 @@ class Document(models.Model):
                                               Receptor=receptor,
                                               CondicionVenta=get_condition_sale(),
                                               )
-            other_charges = self._gen_other_charges(classdoc)
+            other_charges = self._get_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
 
@@ -575,7 +575,7 @@ class Document(models.Model):
 
             return receptor
 
-    def _gen_other_charges(self, classdoc):
+    def _get_other_charges(self, classdoc):
         """ Otros cargos que forman parte del costo total de la línea de detalle.
 
             :param object classdoc: Clase del tipo de documento.
@@ -1109,7 +1109,7 @@ class Document(models.Model):
             if self.invoice_id.cod_doc_ref == '08':
                 date_issue = self.date_issue_ref
             else:
-                date_issue = self.GetTimeNow()
+                date_issue = self.get_time_now_cr()
             info_reference.set_FechaEmision(date_issue)
             if self.invoice_id and self.invoice_id.cod_doc_ref != '13':
                 info_reference.set_Codigo(self.invoice_id.cod_referencia_id.code or "01")
@@ -1405,6 +1405,44 @@ class Document(models.Model):
 
             """
 
+        def _set_attachment_data(doc, email_template, voucher_type_name):
+            # Se agregan los documentos nuevamente en vista de que los metodos anteriores fallaron
+            # Adjuntos
+            ir_attachment = self.env['ir.attachment'].sudo()
+            xml_vals = {'name': str(doc.xml_file_name),
+                        'datas': doc.xml_file,
+                        'res_id': doc.id,
+                        'res_model': self._name,
+                        'type': 'binary',
+                        }
+            attachment_xml_file = ir_attachment.create(xml_vals)
+            xml_mh_vals = {'name': str(doc.xml_mh_file_name),
+                           'datas': doc.xml_mh_file,
+                           'res_id': doc.id,
+                           'res_model': self.name,
+                           'type': 'binary',
+                           }
+            attachment_xml_mh = ir_attachment.create(xml_mh_vals)
+            attachment_ids = []
+            if attachment_xml_file:
+                attachment_ids.append(attachment_xml_file.id)
+            if attachment_xml_mh:
+                attachment_ids.append(attachment_xml_mh.id)
+
+            if attachment_ids:
+                email_template.attachment_ids = [Command.set(attachment_ids)]
+                email_template.subject = "{{ object.company_id.name }} Factura (Ref {{ object.name or 'n/a' }})"
+
+                email_template.with_context(type='binary', default_type='binary').send_mail(
+                    doc.invoice_id.id, raise_exception=False, force_send=True)
+
+                # Se eliminan los archivos creados previamente para no generar basura
+                attachment_xml_file.unlink()
+                attachment_xml_mh.unlink()
+                email_template.attachment_ids = [Command.clear()]
+                doc.state_mail = 'sent'
+                doc.message_post(subject='Email', body=f'{voucher_type_name} enviada')
+
         if self:
             documents = self
         else:
@@ -1419,60 +1457,30 @@ class Document(models.Model):
         if not documents:
             return
 
-        email_template = self.env.ref(
-            'account.email_template_edi_invoice', False)
-        if email_template:
-            # email_template.attachment_ids = [(5, 0, 0)]
-            email_template.attachment_ids = [Command.clear()]
-        else:
-            _logger.warning('El template de factura de email no existe')
-            return
-
         for doc in documents:
-            if doc.partner_id and doc.partner_id.email:
-                # Se agregan los documentos nuevamente en vista de que los metodos anteriores fallaron
-                # Adjuntos
-                ir_attachment = self.env['ir.attachment'].sudo()
-                xml_vals = {'name': str(doc.xml_file_name),
-                            'datas': doc.xml_file,
-                            'res_id': doc.id,
-                            'res_model': self._name,
-                            'type': 'binary',
-                            }
-                attachment_xml_file = ir_attachment.create(xml_vals)
-                xml_mh_vals = {'name': str(doc.xml_mh_file_name),
-                               'datas': doc.xml_mh_file,
-                               'res_id': doc.id,
-                               'res_model': self.name,
-                               'type': 'binary',
-                               }
-                attachment_xml_mh = ir_attachment.create(xml_mh_vals)
-                attachment_ids = []
-                if attachment_xml_file:
-                    attachment_ids.append(attachment_xml_file.id)
-                if attachment_xml_mh:
-                    attachment_ids.append(attachment_xml_mh.id)
-
-                if attachment_ids:
-                    email_template.attachment_ids = [Command.set(attachment_ids)]
-                    email_template.subject = "{{ object.company_id.name }} Factura (Ref {{ object.name or 'n/a' }})"
-
-                    email_template.with_context(type='binary',
-                                                default_type='binary').send_mail(
-                        doc.invoice_id.id,
-                        raise_exception=False,
-                        force_send=True)
-
-                    # Se eliminan los archivos creados previamente para no generar basura
-                    attachment_xml_file.unlink()
-                    attachment_xml_mh.unlink()
-                    # email_template.attachment_ids = [(5, 0, 0)]
+            voucher_type_name = doc.voucher_type_id and doc.voucher_type_id.name or 'Factura'
+            if doc.invoice_id and doc.partner_id and doc.partner_id.email:
+                email_template = self.env.ref(
+                    'account.email_template_edi_invoice', False)
+                if email_template:
                     email_template.attachment_ids = [Command.clear()]
-                    doc.state_mail = 'sent'
-                    doc.message_post(subject='Email', body='Factura enviada')
+                else:
+                    _logger.warning('El template de factura de email no existe')
+                    continue
 
+                _set_attachment_data(doc, email_template, voucher_type_name)
+            elif doc.partner_id and doc.partner_id.email:
+                email_template = self.env.ref(
+                    'l10n_cr_invoice.email_template_document', False)
+                if email_template:
+                    email_template.attachment_ids = [Command.clear()]
+                else:
+                    _logger.warning('El template de factura de email no existe')
+                    continue
+
+                _set_attachment_data(doc, email_template, voucher_type_name)
             else:
-                doc.message_post(subject='Email', body='Factura No enviada, la Empresa no tiene email')
+                doc.message_post(subject='Email', body=f'{voucher_type_name} no enviado, la empresa no tiene email')
 
 
 class DocumentReference(models.Model):
