@@ -86,7 +86,7 @@
                         </group>
                     </group>
                 </page>
-                <page string="Información de referencia FE" invisible="(move_type not in ['out_refund', 'in_refund'] and not debit_origin_id) or not l10n_cr_fiscal_journal">
+                <page string="Información de referencia FE" invisible="move_type not in ['out_refund', 'in_refund'] or not l10n_cr_fiscal_journal">
                     <group>
                         <field name="cod_doc_ref" invisible="1"/>
                         <group>
