@@ -481,4 +481,5 @@ class AccountMove(models.Model):
 class MoveLine(models.Model):
     _inherit = "account.move.line"
 
-    l10n_cr_discount_type_code = fields.Selection(selection=L10N_CR_DESCRIPTION_DISCOUNT_TYPE_CODE)
+    l10n_cr_discount_type_code = fields.Selection(selection=L10N_CR_DESCRIPTION_DISCOUNT_TYPE_CODE,
+                                                  string="Discount Type Code")
