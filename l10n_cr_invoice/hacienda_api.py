@@ -63,7 +63,8 @@ class HaciendaApi:
         self._api_stag_url = HACIENDA_API_STAG_URL
         self._token_stag_url = HACIENDA_TOKEN_STAG_URL
         self._token_prod_url = HACIENDA_TOKEN_PROD_URL
-        self._environment = ce_config.environment
+        # self._environment = ce_config.environment
+        self._environment = 'api-stag' if ce_config.company_id.l10n_cr_test_env else 'api-prod'
         self.cert = ce_config.p12_file
         self.password = ce_config.p12_pin
 

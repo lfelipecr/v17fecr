@@ -659,8 +659,6 @@ class Document(models.Model):
             for tax in tax_list:
                 tax_code = tax.get_Codigo()
                 iva_tax_rate_code = tax.get_CodigoTarifaIVA()
-                # amount_total = tax.get_Monto()
-
                 tax_iva_id = self.env["account.tax"].search([('code_cr', '=', tax_code),
                                                              ('iva_tax_rate', '=', iva_tax_rate_code),
                                                              ('tax_scope', 'in', detailed_type),
@@ -684,6 +682,10 @@ class Document(models.Model):
                             totals_exempt_vals[tax_iva_id.id] += line.get_MontoTotal()
                         else:
                             totals_taxable_vals[tax_iva_id.id] += line.get_MontoTotal()
+
+            if not tax_list and indicator_prod_service == 1:
+                # Se establece Mercaderia por omision de impuesto.
+                totals_exempt_vals[line.get_MontoTotal()] += line.get_MontoTotal()
 
         total_taxable = sum([v for k, v in totals_taxable_vals.items()])
         dict_total["total_taxable"] = total_taxable
@@ -709,7 +711,6 @@ class Document(models.Model):
             """
 
         condicion_venta = cedoc.get_CondicionVenta()
-
         if condicion_venta != '01':  # es a credito u otros
             mayor = 1
             for pline in self.invoice_id.invoice_payment_term_id.line_ids:
@@ -916,6 +917,15 @@ class Document(models.Model):
 
                     item.add_Impuesto(impuesto)
 
+                # Taxes exempt by omission.
+                if not taxes and product_id.detailed_type:
+                    impuesto = classdoc.ImpuestoType(Codigo='01',
+                                                     Tarifa=0.00,
+                                                     CodigoTarifaIVA='01',
+                                                     Monto=0.00
+                                                     )
+                    item.add_Impuesto(impuesto)
+
                 monto_total_linea = impuesto_neto + abs(subtotal_line)
                 total_impuestos += impuesto_neto
                 if self.voucher_type_id.code != '09':
@@ -929,7 +939,6 @@ class Document(models.Model):
             totalServExonerado = 0
 
         cedoc.set_DetalleServicio(detail)
-
         total_service = self._get_item_total_vals(cedoc, detailed_type=['service'], indicator_prod_service=2)
         total_product = self._get_item_total_vals(cedoc, detailed_type=['consu'], indicator_prod_service=1)
         totals_vals = {"TotalServ": total_service,

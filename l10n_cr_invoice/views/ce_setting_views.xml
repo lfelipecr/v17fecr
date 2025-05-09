@@ -19,7 +19,7 @@
                     <group string="General">
                         <group>
                             <field name="name"/>
-                            <field name="environment"/>
+<!--                            <field name="environment"/>-->
                         </group>
                         <group>
                             <field name="company_id" options="{'no_create': True}" groups="base.group_multi_company"/>
@@ -28,17 +28,26 @@
                     <group string="API Autentificacion">
                         <group>
                             <field name="auth_user"/>
+<!--                            <field name="auth_pass" password="True"/>-->
+                        </group>
+                        <group>
+<!--                            <field name="auth_user"/>-->
                             <field name="auth_pass" password="True"/>
                         </group>
-                        <div>
-                            <button name="action_verify" type="object" string="PROBAR CONEXION" class="oe_highlight"
-                                    invisible="not auth_user or not auth_pass"/>
-                        </div>
+<!--                        <div>-->
+<!--                            <button name="action_verify" type="object" string="PROBAR CONEXION" class="oe_highlight"-->
+<!--                                    invisible="not auth_user or not auth_pass"/>-->
+<!--                        </div>-->
                     </group>
                     <group string="Informacion de Certificado">
                         <group>
                             <field name="p12_name" invisible="1"/>
                             <field name="p12_file" filename="p12_name"/>
+<!--                            <field name="p12_pin" password="True"/>-->
+                        </group>
+                        <group>
+<!--                            <field name="p12_name" invisible="1"/>-->
+<!--                            <field name="p12_file" filename="p12_name"/>-->
                             <field name="p12_pin" password="True"/>
                         </group>
                     </group>
@@ -74,7 +83,7 @@
         <field name="arch" type="xml">
             <tree string="Electronic Vouchers Configuration">
                 <field name="name"/>
-                <field name="environment"/>
+<!--                <field name="environment"/>-->
                 <field name="auth_user"/>
                 <field name="company_id" groups="base.group_multi_company"/>
             </tree>

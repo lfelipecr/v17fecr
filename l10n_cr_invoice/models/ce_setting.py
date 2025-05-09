@@ -18,10 +18,10 @@ class CeSetting(models.Model):
     _description = "Electronic Vouchers Configuration"
 
     name = fields.Char(required=True, tracking=True)
-    environment = fields.Selection([
-        ('api-stag', 'Pruebas'),
-        ('api-prod', 'Producción'),
-    ], required=True, tracking=True)
+    # environment = fields.Selection([
+    #     ('api-stag', 'Pruebas'),
+    #     ('api-prod', 'Producción'),
+    # ], required=True, tracking=True)
     auth_user = fields.Char(string="Usuario de API", tracking=True)
     auth_pass = fields.Char(string="Password de API")
     p12_file = fields.Binary(string="Llave Criptografica")
