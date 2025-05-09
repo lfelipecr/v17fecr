@@ -13,8 +13,6 @@ class ResConfigSettings(models.TransientModel):
 
     def l10n_cr_action_verify(self):
         self.ensure_one()
-        # environment = 'api-stag' if self.l10n_cr_test_env else 'api-prod'
-
         interface = self.env["cr.ce.setting"].search([('company_id', '=', self.company_id.id)], limit=1)
         if not interface:
             return

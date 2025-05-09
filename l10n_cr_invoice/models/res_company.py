@@ -15,7 +15,8 @@ class ResCompany(models.Model):
                                        string="Country Code", readonly=True)
     setting_id = fields.Many2one('cr.ce.setting', string="Configuración Comprobante Electrónico")
     l10n_cr_economic_activity_ids = fields.Many2many('ce.economic.activity', string="Economic Activities")
-    l10n_cr_provider_system = fields.Char(help='Proveedor de sistemas para emisión de Comprobantes')
+    l10n_cr_provider_system = fields.Char(help='Proveedor de sistemas para emisión de Comprobantes',
+                                          string="Provider System")
     l10n_cr_test_env = fields.Boolean(
         string='Test environment',
         help='Enable the usage of test credentials',

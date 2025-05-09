@@ -53,7 +53,7 @@
                         </div>
                     </setting>
                     <setting string="Environment to Hacienda"
-                             help="Configure your subdomain to sign your electronic documents.">
+                             help="Configure your environment to sign your electronic documents.">
                         <div class="row">
                             <label string="Testing" for="l10n_cr_test_env" class="col-lg-3 o_light_label"/>
                             <field name="l10n_cr_test_env" class="oe_inline"/>
