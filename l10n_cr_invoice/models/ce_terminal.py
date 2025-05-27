@@ -101,7 +101,7 @@ class CRTerminal(models.Model):
     def _get_l10n_cr_economic_activities_domain(self):
         self.ensure_one()
         company_id = self.company_id
-        domain = [('id', 'in', company_id.economic_activity_ids.ids)]
+        domain = [('id', 'in', company_id.l10n_cr_economic_activity_ids.ids)]
         return domain
 
     def _validate_vat(self):
