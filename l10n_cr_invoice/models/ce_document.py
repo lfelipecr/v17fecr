@@ -1255,7 +1255,8 @@ class Document(models.Model):
         xml_file = xml_f.read()
         xml_encoded = bytes(xml_file)
         subprocess.call(['rm', '-f', signed_filename])
-        hacienda_api = HaciendaApi(ceconfig)
+        # hacienda_api = HaciendaApi(ceconfig)
+        hacienda_api = HaciendaApi(company_id=self.company_id)
         try:
             xml_signed = hacienda_api.generate_signature(xml_encoded, HACIENDA_RESOLUTION_URL)
         except Exception as e:
@@ -1312,7 +1313,8 @@ class Document(models.Model):
             if not ceconfig:
                 return
 
-            hacienda_api = HaciendaApi(ceconfig)
+            # hacienda_api = HaciendaApi(ceconfig)
+            hacienda_api = HaciendaApi(company_id=company_id)
 
             if not doc.xml_file:
                 doc.genXML()
@@ -1370,18 +1372,13 @@ class Document(models.Model):
             if not ceconfig:
                 return
 
-            hacienda_api = HaciendaApi(ceconfig)
+            # hacienda_api = HaciendaApi(ceconfig)
+            hacienda_api = HaciendaApi(company_id=company_id)
             get_json = hacienda_api.getMH(doc)
             status = get_json['status']
             if 200 <= status <= 299:
                 doc.ind_state = get_json.get('ind-estado')
                 doc.state = 'accepted' if get_json.get('ind-estado') == 'aceptado' else 'partially'
-
-                # if doc.ind_state == 'rechazado' and doc.invoice_id:
-                #     doc.invoice_id.with_context(
-                #         cancelled_by_dgii=True
-                #     ).action_cancel_()
-
             elif status == 400:
                 _logger.warning('Documento:%s no encontrado en Hacienda.  Estado: %s', doc.number,
                                 get_json.get('ind-estado'))

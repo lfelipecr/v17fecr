@@ -17,6 +17,8 @@ class ResCompany(models.Model):
     l10n_cr_economic_activity_ids = fields.Many2many('ce.economic.activity', string="Economic Activities")
     l10n_cr_provider_system = fields.Char(help='Proveedor de sistemas para emisión de Comprobantes',
                                           string="Provider System")
+    l10n_cr_auth_user = fields.Char(string="Usuario de API", tracking=True)
+    l10n_cr_auth_pass = fields.Char(string="Password de API")
     l10n_cr_test_env = fields.Boolean(
         string='Test environment',
         help='Enable the usage of test credentials',

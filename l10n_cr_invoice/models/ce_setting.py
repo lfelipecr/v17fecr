@@ -18,12 +18,8 @@ class CeSetting(models.Model):
     _description = "Electronic Vouchers Configuration"
 
     name = fields.Char(required=True, tracking=True)
-    # environment = fields.Selection([
-    #     ('api-stag', 'Pruebas'),
-    #     ('api-prod', 'Producción'),
-    # ], required=True, tracking=True)  # TODO: Eliminar en un futuro.
-    auth_user = fields.Char(string="Usuario de API", tracking=True)
-    auth_pass = fields.Char(string="Password de API")
+    # auth_user = fields.Char(string="Usuario de API", tracking=True)
+    # auth_pass = fields.Char(string="Password de API")
     p12_file = fields.Binary(string="Llave Criptografica")
     p12_name = fields.Char(string="Llave Criptografica")
     p12_pin = fields.Char(string="PIN p12")
@@ -51,26 +47,26 @@ class CeSetting(models.Model):
     cert_version = fields.Char(string="Version", readonly=True)
     days_for_notification = fields.Integer(string="Days for notification", default=30)
 
-    def action_verify(self):
-        self.ensure_one()
-        hacienda_api = HaciendaApi(self)
-        try:
-            kernel = hacienda_api.getToken()
-            return {
-                'type': 'ir.actions.client',
-                'tag': 'display_notification',
-                'params': {
-                    'type': 'info',
-                    'sticky': False,
-                    'message': kernel,
-                }
-            }
-
-        except requests.exceptions.MissingSchema:
-            raise ValidationError(_("Wrong external service URL"))
-
-        except requests.exceptions.ConnectionError:
-            raise ValidationError(_("Check you connection"))
+    # def action_verify(self):
+    #     self.ensure_one()
+    #     hacienda_api = HaciendaApi(self)
+    #     try:
+    #         kernel = hacienda_api.getToken()
+    #         return {
+    #             'type': 'ir.actions.client',
+    #             'tag': 'display_notification',
+    #             'params': {
+    #                 'type': 'info',
+    #                 'sticky': False,
+    #                 'message': kernel,
+    #             }
+    #         }
+    #
+    #     except requests.exceptions.MissingSchema:
+    #         raise ValidationError(_("Wrong external service URL"))
+    #
+    #     except requests.exceptions.ConnectionError:
+    #         raise ValidationError(_("Check you connection"))
 
     def _decode_certificate(self):
         self.ensure_one()
