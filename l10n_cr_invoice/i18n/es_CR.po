@@ -512,7 +512,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_ce_ce_setting_tree
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_setting_form
 msgid "Electronic Vouchers Settings"
-msgstr "Interfaces"
+msgstr "Certificados digitales"
 
 #. module: l10n_cr_invoice
 #: model:ir.ui.menu,name:l10n_cr_invoice.ecf_setting_main
