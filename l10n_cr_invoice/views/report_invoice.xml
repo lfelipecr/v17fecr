@@ -95,6 +95,15 @@
                             <span t-if="o.partner_id.country_id.name" style="color:#111 !important;">
                                 <t t-esc="o.partner_id.country_id.name"/>
                             </span>
+                            <br/>
+                            <span t-if="o.partner_id.commercial_name" style="color:#111 !important;">Nombre comercial:
+                                <t t-esc="o.partner_id.commercial_name"/>
+                                <br/>
+                            </span>
+                            <span t-if="o.partner_id.l10n_cr_activity_id" style="color:#111 !important;">Actividad económica:
+                                <t t-esc="o.partner_id.l10n_cr_activity_id.name"/>
+                                <br/>
+                            </span>
                         </address>
                     </div>
                     <div name="shipping_address_block" groups="account.group_delivery_invoice_address">
