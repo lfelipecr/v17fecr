@@ -3,7 +3,7 @@
 from odoo import models, fields, api
 
 
-class AccountMoveSend(models.TransientModel):
+class AccountMoveSend(models.AbstractModel):
     _inherit = 'account.move.send'
 
     # -------------------------------------------------------------------------

@@ -18,5 +18,5 @@ access_reference_doc_ref_usr,reference.document,model_ce_reference_document,,1,0
 access_ce_economic_activity,access_ce_economic_activity,model_ce_economic_activity,base.group_user,1,1,1,1
 access_ce_reference,access_ce_reference,l10n_cr_invoice.model_ce_reference,base.group_user,1,1,1,1
 access_ce_exoneration_type,access_ce_exoneration_type,l10n_cr_invoice.model_ce_exoneration_type,base.group_user,1,1,1,1
-access_ce_exoneration,access_ce_exoneration,l10n_cr_invoice.model_ce_exoneration,base.group_user,1,1,1,1
 l10n_cr_invoice.access_l10n_cr_terminal_validate_wizard,access_l10n_cr_terminal_validate_wizard,l10n_cr_invoice.model_l10n_cr_terminal_validate_wizard,base.group_user,1,1,1,1
+l10n_cr_invoice.access_res_partner_cabys_line,access_res_partner_cabys_line,l10n_cr_invoice.model_res_partner_cabys_line,base.group_user,1,1,1,1

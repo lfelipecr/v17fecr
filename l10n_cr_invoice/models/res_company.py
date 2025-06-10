@@ -62,7 +62,7 @@ class ResCompany(models.Model):
         self.ensure_one()
         action = self.env.ref("l10n_cr_invoice.action_res_caecr").read()[0]
         if self.economic_activity_ids:
-            action["views"] = [(self.env.ref("l10n_cr_invoice.view_res_caecr_tree").id, "tree"),
+            action["views"] = [(self.env.ref("l10n_cr_invoice.view_res_caecr_tree").id, "list"),
                                (self.env.ref("l10n_cr_invoice.view_res_caecr_form").id, "form")]
             action["domain"] = [('id', 'in', self.economic_activity_ids.ids)]
         else:

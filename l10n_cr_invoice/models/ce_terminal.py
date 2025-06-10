@@ -161,7 +161,7 @@ class CRTerminal(models.Model):
                   self.sequence_fec.id, self.sequence_fee.id, self.sequence_cace.id, self.sequence_capce.id,
                   self.sequence_crce.id]
         if domain:
-            action["views"] = [(self.env.ref("base.sequence_view_tree").id, "tree"),
+            action["views"] = [(self.env.ref("base.sequence_view_tree").id, "list"),
                                (self.env.ref("base.sequence_view").id, "form")]
             action["domain"] = [('id', 'in', domain)]
         else:
