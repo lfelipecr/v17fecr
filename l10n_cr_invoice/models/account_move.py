@@ -35,23 +35,7 @@ class AccountMove(models.Model):
         result['economic_activity_id'] = economic_activity_ids and economic_activity_ids[0].id or False
         return result
 
-    # def _get_l10n_cr_cancellation_type(self):
-    #     """ Return the list of cancellation types required. """
-    #     return [
-    #         ("01", _("01 - Pre-printed Invoice Impairment")),
-    #         ("02", _("02 - Printing Errors (Pre-printed Invoice)")),
-    #         ("03", _("03 - Defective Printing")),
-    #         ("04", _("04 - Correction of Product Information")),
-    #         ("05", _("05 - Product Change")),
-    #         ("06", _("06 - Product Return")),
-    #         ("07", _("07 - Product Omission")),
-    #         ("08", _("08 - NCF Sequence Errors")),
-    #         ("09", _("09 - For Cessation of Operations")),
-    #         ("10", _("10 - Lossing or Hurting Of Counterfoil")),
-    #         ("11", _("11 - Cancelled by Hacienda")),
-    #     ]
-
-    situation = fields.Selection(
+    l10n_cr_situation = fields.Selection(
         [('normal', 'Normal'),
          ('contingency', 'Contingencia'),
          ('no_internet', 'Sin Internet'),
@@ -70,28 +54,25 @@ class AccountMove(models.Model):
                                            compute="_compute_payment_term_type_id", store=True)
     amount_discount = fields.Monetary(store=True, readonly=True, compute='_compute_amount',
                                       tracking=True)
+    amount_exonerated = fields.Monetary(string="Monto Exonerado", readonly=True)
     QR_code = fields.Binary(string="QR", related="document_id.QR_code")
     xml_amount_total = fields.Monetary(string="Monto total de documento")
     xml_amount_tax = fields.Monetary(string="Monto total de impuestos")
-    is_exportation = fields.Boolean(string="Factura de exportación?", compute="_compute_is_exportation", store=True)
+    is_exportation = fields.Boolean(string="Exportation Invoice", compute="_compute_is_exportation", store=True)
     currency_rate = fields.Float(string="Tipo de cambio", compute='_compute_currency_rate', readonly=False, store=True)
     voucher_type_id = fields.Many2one("ce.voucher.type", string="Voucher Type", compute='_compute_l10n_cr_voucher_type',
                                       store=True, readonly=False, auto_join=True, index=True)
     l10n_cr_available_voucher_type_ids = fields.Many2many('ce.voucher.type',
                                                           compute='_compute_l10n_cr_available_document_types')
     l10n_cr_fiscal_journal = fields.Boolean(related='journal_id.l10n_cr_fiscal_journal')
-    exoneration_id = fields.Many2one('ce.exoneration', string='Documento de Exoneracion', copy=False)
+    l10n_cr_has_exoneration = fields.Boolean(compute="_compute_l10n_cr_has_exoneration")
     economic_activity_id = fields.Many2one('ce.economic.activity', string="Economic Activity", ondelete="restrict")
     l10n_cr_buyer_activity_id = fields.Many2one('ce.economic.activity', string="Buyer Economic Activity", store=True,
                                                 ondelete="restrict", compute="_compute_l10n_cr_buyer_activity_id")
     l10n_cr_available_economic_activities_ids = fields.Many2many('ce.economic.activity',
                                                                  compute='_compute_l10n_cr_available_economic_activities')
     xml_file = fields.Binary("XML File", related="document_id.xml_file")
-    # l10n_cr_cancellation_type = fields.Selection(
-    #     selection="_get_l10n_cr_cancellation_type",
-    #     string="Cancellation Type",
-    #     copy=False,
-    # )
+
     # Reference
     tipo_doc_reference_id = fields.Many2one('ce.reference.document',
                                             string="Tipo de documento de referencia",
@@ -121,6 +102,11 @@ class AccountMove(models.Model):
                                               ('reject', 'Reject')], string="Estado Hacienda")
 
     # === COMPUTE METHODS ===#
+
+    @api.depends('partner_id')
+    def _compute_l10n_cr_has_exoneration(self):
+        for move in self:
+            move.l10n_cr_has_exoneration = True if move.partner_id.l10n_cr_exoneration_authorization else False
 
     @api.depends("journal_id", "voucher_type_id")
     def _compute_is_exportation(self):
@@ -156,7 +142,7 @@ class AccountMove(models.Model):
             voucher_types = self.env["ce.voucher.type"].search(domain)
             rec.l10n_cr_available_voucher_type_ids = voucher_types
 
-    @api.depends('move_type', 'debit_origin_id')
+    @api.depends('move_type', 'debit_origin_id', 'partner_id')
     def _compute_l10n_cr_voucher_type(self):
         for rec in self.filtered(lambda x: x.move_type in ['out_invoice', 'out_refund', 'in_refund', 'in_invoice']
                                            and x.company_id.country_id == self.env.ref("base.cr")):
@@ -171,6 +157,8 @@ class AccountMove(models.Model):
                 code = '09'
             elif rec.debit_origin_id:
                 code = "02"
+            elif rec.partner_id and not rec.partner_id.vat:
+                code = "04"
             else:
                 code = sequence[rec.move_type]
 
@@ -440,13 +428,6 @@ class AccountMove(models.Model):
             if inv.voucher_type_id.code == '01':
                 if inv.partner_id.identification_id and inv.partner_id.identification_id.code == '05':
                     raise UserError("FE no aplica para clientes con tipo de identificación extranjero.")
-
-    # def action_cancel_(self):
-    #     # TODO: Hacer q rompa la conciliacion de los pagos
-    #     if 'pos_order_ids' in self._fields and self.pos_order_ids:
-    #         return
-    #
-    #     self.write({'state': 'cancel', 'l10n_cr_cancellation_type': "11"})
 
     # ===== BUTTONS =====
 
