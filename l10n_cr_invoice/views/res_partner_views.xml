@@ -25,6 +25,44 @@
             <field name="vat" position="attributes">
                 <attribute name="required">identification_id != False</attribute>
             </field>
+            <xpath expr="//page[3]" position="after">
+                <page name="exoneration_config" string="Exoneration" invisible="l10n_cr_exoneration_authorization != True">
+                    <group>
+                        <group>
+                            <field name="l10n_cr_exoneration_name"/>
+                            <field name="l10n_cr_document_number"/>
+                            <field name="l10n_cr_document_type_id"/>
+                            <field name="l10n_cr_institution_name"/>
+                        </group>
+                        <group>
+                            <field name="l10n_cr_issue_date"/>
+                            <label for="l10n_cr_percentage_exoneration"/>
+                            <div>
+                                <field name="l10n_cr_percentage_exoneration" class="oe_inline"/>%
+                            </div>
+                            <field name="l10n_cr_date_expiration" invisible="'CR' not in fiscal_country_codes"/>
+                        </group>
+                    </group>
+                    <field name="l10n_cr_allowed_cabys_ids">
+                        <list editable="bottom" decoration-warning="cabys_code != exoneration_code">
+                            <field name="parent_id" column_invisible="1" context="{'default_parent_id': id}"/>
+                            <field name="product_id"/>
+                            <field name="cabys_code" readonly="False"/>
+                            <field name="exoneration_code"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+            <xpath expr="//div[hasclass('alert')]" position="after">
+                <div class="alert alert-warning" role="alert"
+                     invisible="l10n_cr_exoneration_state != 'close_to_expiring'">
+                    Warning: this exoneration is next to expire on.
+                </div>
+                <div class="alert alert-warning" role="alert"
+                     invisible="l10n_cr_exoneration_state != 'expired'">
+                    Warning: this exoneration is expired.
+                </div>
+            </xpath>
         </field>
     </record>
 </odoo>

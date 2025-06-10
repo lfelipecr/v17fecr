@@ -154,7 +154,7 @@ class Document(models.Model):
 
     # ===== BUTTONS =====
 
-    def genXML(self, reference_nc=None, forzar=False):
+    def action_gen_xml(self, reference_nc=None, forzar=False):
         company_id = self.company_id
         if not forzar and self.xml_file:
             raise UserError('Ya existe un XML')

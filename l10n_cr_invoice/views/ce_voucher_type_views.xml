@@ -23,18 +23,18 @@
       <field name="name">ce.voucher.type.tree</field>
       <field name="model">ce.voucher.type</field>
       <field name="arch" type="xml">
-          <tree string="Voucher Type">
+          <list string="Voucher Type">
               <field name="name"/>
               <field name="code"/>
               <field name="internal_type"/>
-          </tree>
+          </list>
       </field>
     </record>
     <record id="action_voucher_type" model="ir.actions.act_window">
       <field name="name">Voucher Types</field>
       <field name="res_model">ce.voucher.type</field>
       <field name="type">ir.actions.act_window</field>
-      <field name="view_mode">tree,form</field>
+      <field name="view_mode">list,form</field>
     </record>
     <menuitem id="menu_voucher_type" parent="menu_electronic_invoice" sequence="5" action="action_voucher_type"/>
 </odoo>

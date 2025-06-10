@@ -6,7 +6,7 @@
         <field name="arch" type="xml">
             <form string="Document" create="0" duplicate="false" delete="0">
                 <header>
-                    <button name="genXML" type="object" string="GenXML" class="oe_highlight"
+                    <button name="action_gen_xml" type="object" string="Gen XML" class="oe_highlight"
                             invisible="xml_file != False"/>
                     <button name="action_send_to_hacienda" type="object" string="Enviar a Hacienda"
                             invisible="ind_state != 'not_sent'"
@@ -71,26 +71,21 @@
                         </page>
                         <page string="References" invisible="not is_ref">
                             <field name="ref_ids" readonly="True">
-                                <tree>
+                                <list>
                                     <field name="name"/>
                                     <field name="ref_code"/>
                                     <field name="ref_reason"/>
                                     <field name="ref_doctype"/>
                                     <field name="ref_number"/>
                                     <field name="ref_date"/>
-                                    <button type="object" name="action_view_document_reference" string="Show"/>
+				    <button type="object" name="action_view_document_reference" string="Show"/>
                                     <button type="object" name="action_download_file" string="Download"/>
-                                </tree>
+                                </list>
                             </field>
                         </page>
                     </notebook>
                 </sheet>
-                <div class="o_attachment_preview" invisible="ind_state == 'not_sent'"/>
-                <div class="oe_chatter">
-                    <field name="message_follower_ids" widget="mail_followers"/>
-                    <field name="activity_ids" widget="mail_activity"/>
-                    <field name="message_ids" widget="mail_thread"/>
-                </div>
+                <chatter reload_on_attachment="True"/>
             </form>
         </field>
     </record>
@@ -98,7 +93,7 @@
         <field name="name">ce.document.tree</field>
         <field name="model">ce.document</field>
         <field name="arch" type="xml">
-            <tree string="Documentos" create="0" delete="0" duplicate="0">
+            <list string="Documentos" create="0" delete="0" duplicate="0">
                 <field name="name"/>
                 <field name="number"/>
                 <field name="create_date" optional="hide"/>
@@ -112,7 +107,7 @@
                 <field name="state_mail" widget="badge" decoration-success="state_mail == 'sent'"/>
                 <field name="ind_state" widget="badge" decoration-success="ind_state == 'aceptado'"/>
                 <field name="state" optional="hide"/>
-            </tree>
+            </list>
         </field>
     </record>
     <record id="view_document_kanban" model="ir.ui.view">
@@ -214,7 +209,7 @@
         <field name="name">Documentos Electronicos</field>
         <field name="res_model">ce.document</field>
         <field name="type">ir.actions.act_window</field>
-        <field name="view_mode">tree,kanban,form</field>
+        <field name="view_mode">list,kanban,form</field>
         <field name="view_id" ref="view_document_tree"/>
         <field name="help" type="html">
             <p class="oe_view_nocontent_create">
@@ -228,7 +223,7 @@
     </record>
     <record id="action_document_tree_view" model="ir.actions.act_window.view">
         <field eval="1" name="sequence"/>
-        <field name="view_mode">tree</field>
+        <field name="view_mode">list</field>
         <field name="view_id" ref="view_document_tree"/>
         <field name="act_window_id" ref="action_document_form"/>
     </record>

@@ -13,12 +13,11 @@
     <record id="view_ce_reference_document_tree" model="ir.ui.view">
         <field name="name">view.ce.reference.document.tree</field>
         <field name="model">ce.reference.document</field>
-        <field name="type">tree</field>
         <field name="arch" type="xml">
-            <tree string="Reference Document">
+            <list string="Reference Document">
                 <field name="code"/>
                 <field name="name"/>
-            </tree>
+            </list>
         </field>
     </record>
     <record id="view_ce_reference_code_search" model="ir.ui.view">
@@ -34,12 +33,11 @@
     <record id="view_ce_reference_code_tree" model="ir.ui.view">
         <field name="name">view.ce.reference.code.tree</field>
         <field name="model">ce.reference.code</field>
-        <field name="type">tree</field>
         <field name="arch" type="xml">
-            <tree string="Reference Code">
+            <list string="Reference Code">
                 <field name="code"/>
                 <field name="name"/>
-            </tree>
+            </list>
         </field>
     </record>
 </odoo>
