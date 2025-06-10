@@ -126,9 +126,12 @@ class ProductCabys(models.Model):
             rec.display_name = f"({rec.code}) {rec.name}"
 
     @api.model
-    def _name_search(self, search_value, args=None, operator='ilike', limit=100, order=None):
+    def name_search(self, name='', args=None, operator='ilike', limit=100):
         """ search in name, code and category"""
         args = args or []
         # search in name and code
-        domain = args + ['|', ('name', operator, search_value), ('code', operator, search_value)]
-        return self._search(domain, limit=limit, order=order)
+        domain = args + ['|', ('name', operator, name), ('code', operator, name)]
+        product_cabys = self.search_fetch(
+            domain, ['display_name'], limit=limit,
+        )
+        return [(sol.id, sol.display_name) for sol in product_cabys]

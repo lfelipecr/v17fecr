@@ -1,0 +1,49 @@
+# -*- coding: utf-8 -*-
+
+from odoo import models, fields, api, _, Command
+
+
+class AccountMoveLine(models.Model):
+    _inherit = "account.move.line"
+
+    l10n_cr_has_exoneration = fields.Boolean(compute="_compute_l10n_cr_has_exoneration")
+
+    @api.depends('move_id.partner_id', 'product_id')
+    def _compute_l10n_cr_has_exoneration(self):
+        for line in self:
+            line.l10n_cr_has_exoneration = False
+            if line.move_id.partner_id.l10n_cr_exoneration_authorization and line.product_id and line.product_id.cabys_code:
+                allowed_cabys = line.partner_id.l10n_cr_allowed_cabys_ids
+                if allowed_cabys.filtered(lambda x: x.exoneration_code and x.exoneration_code in line.product_id.cabys_code):
+                    line.l10n_cr_has_exoneration = True
+
+    # override
+    def _get_computed_taxes(self):
+        # TODO: Tratar de cambiar la logica para extender y no sobreescribir.
+        self.ensure_one()
+
+        company_domain = self.env['account.tax']._check_company_domain(self.move_id.company_id)
+        if self.move_id.is_sale_document(include_receipts=True):
+            # Out invoice.
+            filtered_taxes_id = self.product_id.taxes_id.filtered_domain(company_domain)
+            tax_ids = filtered_taxes_id or self.account_id.tax_ids.filtered(lambda tax: tax.type_tax_use == 'sale')
+
+        elif self.move_id.is_purchase_document(include_receipts=True):
+            # In invoice.
+            filtered_supplier_taxes_id = self.product_id.supplier_taxes_id.filtered_domain(company_domain)
+            tax_ids = filtered_supplier_taxes_id or self.account_id.tax_ids.filtered(lambda tax: tax.type_tax_use == 'purchase')
+
+        else:
+            tax_ids = False if self.env.context.get('skip_computed_taxes') else self.account_id.tax_ids
+
+        if self.company_id and tax_ids:
+            tax_ids = tax_ids._filter_taxes_by_company(self.company_id)
+
+        if self.move_id.l10n_cr_has_exoneration and self.move_id.country_code == 'CR':
+            if tax_ids and self.move_id.fiscal_position_id and self.l10n_cr_has_exoneration:
+                tax_ids = self.move_id.fiscal_position_id.map_tax(tax_ids)
+        else:
+            if tax_ids and self.move_id.fiscal_position_id:
+                tax_ids = self.move_id.fiscal_position_id.map_tax(tax_ids)
+
+        return tax_ids

@@ -17,3 +17,14 @@ class EconomicActivity(models.Model):
     def _compute_display_name(self):
         for record in self:
             record.display_name = f"({record.code}) {record.name}"
+
+    @api.model
+    def name_search(self, name='', args=None, operator='ilike', limit=100):
+        """ search in name, code and category"""
+        args = args or []
+        # search in name and code
+        domain = args + ['|', ('name', operator, name), ('code', operator, name)]
+        activities = self.search_fetch(
+            domain, ['display_name'], limit=limit,
+        )
+        return [(activity.id, activity.display_name) for activity in activities]

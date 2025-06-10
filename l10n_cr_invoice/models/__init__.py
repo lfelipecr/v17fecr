@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 
 from . import account_chart_template
-from . import ce_exoneration
-from . import account_fiscal_position
+from . import ce_exoneration_type
 from . import account_journal
 from . import account_move
+from . import account_move_line
 from . import account_payment_term
 from . import account_tax
 from . import ce_document

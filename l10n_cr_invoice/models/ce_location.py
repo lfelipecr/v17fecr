@@ -12,7 +12,7 @@ class CRLocation(models.Model):
     code = fields.Char(required=True, size=3, copy=False,
                        help="001 para Sede Principal, 002 para Primera Tienda, etc.")
     active = fields.Boolean(default=True)
-    company_id = fields.Many2one('res.company', string="Compañia",
+    company_id = fields.Many2one('res.company', string="Company",
                                  default=lambda self: self.env.company)
 
     _sql_constraints = [

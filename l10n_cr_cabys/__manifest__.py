@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 
 {
-    "name": "Datos de CABYS para Comprobantes Electronicos de Costa Rica",
+    "name": "CABYS para Costa Rica",
     'countries': ['cr'],
-    "version": "17.0.1.0.0",
+    "summary": "Datos de CABYS para Comprobantes Electronicos de Costa Rica.",
+    "version": "18.0.1.0.0",
     "author": "SEGU",
     "license": "LGPL-3",
     "category": "Localization",

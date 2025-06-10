@@ -23,14 +23,6 @@ class AccountJournal(models.Model):
         string="Fiscal Journal"
     )
 
-    def init(self):
-        for j in self.search([('type', 'in', ['sale', 'purchase', 'bank', 'cash'])]):
-            if j.type in ['sale', 'purchase']:
-                j.secure_sequence_id.update({'use_date_range': None})
-            if j.type == 'cash' and j.name == 'Efectivo':
-                j.code_cr = '01'
-                continue
-
     @api.model
     def _create_sequence(self, vals, refund=False):
         res = super(AccountJournal, self)._create_sequence(vals, refund)

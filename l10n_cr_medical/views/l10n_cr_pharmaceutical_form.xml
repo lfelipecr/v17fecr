@@ -4,10 +4,10 @@
         <field name="name">view.l10n_cr.pharmaceutical.form.tree</field>
         <field name="model">l10n_cr.pharmaceutical.form</field>
         <field name="arch" type="xml">
-            <tree string="l10n_cr.pharmaceutical.form">
+            <list string="l10n_cr.pharmaceutical.form">
                 <field name="code"/>
                 <field name="name"/>
-            </tree>
+            </list>
         </field>
     </record>
     <record id="view_l10n_cr_pharmaceutical_form_form" model="ir.ui.view">
