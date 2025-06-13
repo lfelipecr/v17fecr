@@ -7,6 +7,7 @@ from . import account_move
 from . import account_move_line
 from . import account_payment_term
 from . import account_tax
+from . import account_tax_group
 from . import ce_document
 from . import ce_economic_activity
 from . import ce_identification_type

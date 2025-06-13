@@ -902,13 +902,16 @@ class Document(models.Model):
                     impuesto.set_Monto(abs(monto_impuesto))
                     if self.voucher_type_id.code not in ['09', '10']:
                         impuesto_neto += (0
-                                          if self.invoice_id.exoneration_id.purchase_amount == 100.00
+                                          # if line.l10n_cr_has_exoneration and self.invoice_id.exoneration_id.purchase_amount == 100.00
+                                          if self.invoice_id
+                                             and line.l10n_cr_has_exoneration
+                                             and self.partner_id.l10n_cr_percentage_exoneration == 100.00
                                           else (
-                                              impuesto.get_Monto()
-                                              if not impuesto.get_Exoneracion()
-                                              else
-                                              impuesto.get_Monto() - impuesto.get_Exoneracion().get_MontoExoneracion()
-                                          ))
+                            impuesto.get_Monto()
+                            if not impuesto.get_Exoneracion()
+                            else
+                            impuesto.get_Monto() - impuesto.get_Exoneracion().get_MontoExoneracion()
+                        ))
                     else:
                         impuesto_neto = impuesto.get_Monto()
 

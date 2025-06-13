@@ -45,6 +45,7 @@
         "views/uom_views.xml",
         "views/account_payment_term_views.xml",
         "views/account_tax_views.xml",
+        "views/account_tax_group_views.xml",
         "views/ce_exoneration_type_views.xml",
         "views/account_journal_views.xml",
         "views/ce_payment_term_type.xml",

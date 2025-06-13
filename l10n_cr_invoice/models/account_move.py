@@ -174,23 +174,10 @@ class AccountMove(models.Model):
         super(AccountMove, self)._compute_amount()
         for inv in self:
             if inv.is_invoice(include_receipts=False):
-                amount_untaxed = sum(line.price_subtotal for line in inv.invoice_line_ids)
-                amount_taxed = sum(line.price_total for line in inv.invoice_line_ids)
-                amount_tax = 0
-
-                if inv.tax_totals:
-                    amount_tax = amount_taxed - inv.tax_totals['amount_untaxed']
-                elif inv.amount_untaxed:
-                    amount_tax = amount_taxed - inv.amount_untaxed
-
-                # line_total_discount = sum(
-                #     (line.quantity * line.price_unit - line.price_subtotal) for line in inv.invoice_line_ids)
                 line_total_discount = sum(
                     (line.price_unit * line.quantity * line.discount / 100) for line in inv.invoice_line_ids)
                 total_discount = line_total_discount
                 inv.amount_discount = total_discount
-                inv.amount_untaxed = amount_untaxed
-                inv.amount_tax = amount_tax
 
     @api.depends("invoice_payment_term_id")
     def _compute_payment_term_type_id(self):
@@ -330,11 +317,11 @@ class AccountMove(models.Model):
         cedula = self.env["ce.document"].NumeroCedula(self.company_id.partner_id)
         security_code = str(random.randint(1, 99999999)).zfill(8)
 
-        if self.situation == 'normal':
+        if self.l10n_cr_situation == 'normal':
             situation = '1'
-        elif self.situation == 'contingency':
+        elif self.l10n_cr_situation == 'contingency':
             situation = '2'
-        elif self.situation == 'no_internet':
+        elif self.l10n_cr_situation == 'no_internet':
             situation = '3'
 
         return "%s%s%s%s%s%s" % (country_code, dmy, cedula, number, situation, security_code)
@@ -347,7 +334,8 @@ class AccountMove(models.Model):
 
             Document = self.env['ce.document']
             default_data = (Document.with_context(force_economic_activity=self.economic_activity_id.id).
-                            default_get(['state', 'company_id', 'situation', 'ind_state', 'economic_activity_id']))
+                            default_get(
+                ['state', 'company_id', 'l10n_cr_situation', 'ind_state', 'economic_activity_id']))
 
             default_data.update(
                 invoice_id=self.id,
@@ -356,7 +344,7 @@ class AccountMove(models.Model):
                 partner_id=self.partner_id.id,
                 company_id=self.company_id.id,
                 currency_id=self.currency_id.id,
-                situation=self.situation,
+                situation=self.l10n_cr_situation,
                 number=self.l10n_cr_document_number,
                 name=self.l10n_cr_document_name,
                 payment_term_type_id=self.payment_term_type_id.id,
@@ -366,9 +354,6 @@ class AccountMove(models.Model):
             else:
                 default_data.update({'invoice_type': self.move_type})
 
-            if self.l10n_cr_buyer_activity_id:
-                default_data.update({'l10n_cr_buyer_activity_id': self.l10n_cr_buyer_activity_id.id})
-
             default_data.update(self._prepare_document_additional_values())
             doc_id = Document.create(default_data)
 
@@ -376,7 +361,7 @@ class AccountMove(models.Model):
                 doc_id.date_issue_ref = self.date_issue_ref or None
 
             self.document_id = doc_id.id
-            doc_id.genXML(reference_nc)
+            doc_id.action_gen_xml(reference_nc)
             return doc_id
 
     def _prepare_document_additional_values(self):
