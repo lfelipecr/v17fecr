@@ -820,13 +820,13 @@ class Document(models.Model):
                 self.set_item_additional_vals(line, item, cedoc, classdoc)
 
                 if self.voucher_type_code == "09":
-                    if product_id.partida_arancelaria and len(product_id.partida_arancelaria) < 12:
+                    if product_id.l10n_sv_tariff_item and len(product_id.l10n_sv_tariff_item) < 12:
                         raise UserError(
                             "Partida arancelaria del producto %s debe tener 12 digitos. Digitos actuales: %s" % (
-                                product_id.name, len(product_id.partida_arancelaria)))
+                                product_id.name, len(product_id.l10n_sv_tariff_item)))
 
-                if self.voucher_type_code == '09' and product_id.partida_arancelaria:
-                    item.set_PartidaArancelaria(self.limit(product_id.partida_arancelaria, 12))
+                if self.voucher_type_code == '09' and product_id.l10n_sv_tariff_item:
+                    item.set_PartidaArancelaria(self.limit(product_id.l10n_sv_tariff_item, 12))
                 if product_id.barcode:
                     item.add_CodigoComercial(
                         classdoc.CodigoType(Tipo='03', Codigo=self.limit(product_id.barcode, 20)))
