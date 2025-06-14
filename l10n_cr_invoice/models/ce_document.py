@@ -1344,9 +1344,9 @@ class Document(models.Model):
                         doc.ind_state = 'error'
                         doc.message_post(subject='Error', body=response_text)
 
-                if not doc.partner_id.email and doc.voucher_type_code != '04':
-                    doc.message_post(subject='Email', body='No se envio el email porque la Empresa No tiene un e-mail')
-                    doc.state_mail = 'not_mail'
+                # if not doc.partner_id.email and doc.voucher_type_code != '04':
+                #     doc.message_post(subject='Email', body='No se envio el email porque la Empresa No tiene un e-mail')
+                #     doc.state_mail = 'not_mail'
 
     @api.model
     def _send_request_to_MH(self, max_doc=10, max_dias=1, tipo=None):
@@ -1488,7 +1488,9 @@ class Document(models.Model):
                     continue
 
                 _set_attachment_data(doc, email_template, voucher_type_name)
-            else:
+            # else:
+            if not doc.partner_id.email:
+                doc.state_mail = 'not_mail'
                 doc.message_post(subject='Email', body=f'{voucher_type_name} no enviado, la empresa no tiene email')
 
 
