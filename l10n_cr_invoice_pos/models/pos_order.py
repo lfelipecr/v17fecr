@@ -7,6 +7,7 @@ import pytz
 import random
 import phonenumbers
 import logging
+
 _logger = logging.getLogger(__name__)
 VOUCHER_TYPE_MAP = {
     "FE": "01",
@@ -22,6 +23,7 @@ class PosOrder(models.Model):
     pos_order_id = fields.Many2one("pos.order", string="Documento de referencia", required=False, copy=False)
     document_id = fields.Many2one('ce.document', string="Document", readonly=True, copy=False)
     voucher_type_id = fields.Many2one(related="document_id.voucher_type_id", string="Tipo de documento", store=True)
+    voucher_number = fields.Char(string="Voucher Number")
     date_issue = fields.Datetime(related="document_id.date_issue", string="Fecha y Hora Creacion documento", store=True)
     number = fields.Char(related="document_id.number", string="Consecutive", store=True)
     clave_cr = fields.Char(related="document_id.name", string="Clave", store=True)
@@ -41,73 +43,34 @@ class PosOrder(models.Model):
     @api.model
     def get_from_ui(self, order):
         """Este metodo es llamado desde el POS al dar clik en Refund"""
-        pos_order = self.sudo().search([('pos_reference', '=', order)])
+        pos_order = self.sudo().search([('name', '=', order)])  # TODO: Hacer la busqueda por el consecutivo fiscal.
         voucher_type_code = pos_order.voucher_type_id.code
         return {
             'reference_nc': pos_order.clave_cr,
             'voucher_code': voucher_type_code,
         }
 
-    @api.model
-    def _order_fields(self, ui_order):
-        res = super()._order_fields(ui_order)
-        if self.env.company.country_code == 'CR':
-            res['reference_nc'] = ui_order.get('reference_nc', False)
-        return res
-
-    def _export_for_ui(self, order):
-        result = super(PosOrder, self)._export_for_ui(order)
-        if self.env.company.country_code == 'CR':
-            result.update({
-                'consecutivo': order.number,
-                'number_electronic': order.clave_cr,
-                'reference_nc': order.reference_nc,
-                'voucher_name': order.voucher_type_id.name,
-                'QR_code': order.QR_code,
-            })
-        return result
-
     def _prepare_invoice_vals(self):
-        move_vals = super(PosOrder, self)._prepare_invoice_vals()
+        result = super(PosOrder, self)._prepare_invoice_vals()
         if self.session_id.company_id.country_id.code == 'CR' and self.config_id.invoice_journal_id.l10n_cr_fiscal_journal:
             terminal_id = self.session_id.config_id.terminal_id
-            move_vals['terminal_id'] = terminal_id.id
-            journal_pay_ids = []
-            for pay in self.payment_ids:
-                if pay.payment_method_id.journal_id.code_cr:
-                    journal_pay_ids.append(pay.payment_method_id.journal_id.id)
+            result['terminal_id'] = terminal_id.id
 
-            if journal_pay_ids:
-                move_vals['journal_pay_ids'] = [Command.set(journal_pay_ids)]
+            if result['move_type'] == 'out_refund' and self.config_id.invoice_journal_id.l10n_cr_fiscal_journal:
+                result["numero_ref"] = self.reference_nc
 
-            if move_vals['move_type'] == 'out_refund' and move_vals.get("reversed_entry_id"):
-                move_vals["numero_ref"] = self.reference_nc
-
-        return move_vals
-
-    def action_pos_order_invoice(self):
-        """" Convierte un TE a FE y genera la NC del TE. """
-
-        terminal_id = self.session_id.config_id.terminal_id
-        if not terminal_id:
-            raise UserError(_("Not found terminal for this TPV."))
-        reference_nc = self.clave_cr
-        self.l10n_cr_create_document(terminal_id, code=VOUCHER_TYPE_MAP['NC'], reference_nc=reference_nc, recreate=True)
-        res = super(PosOrder, self).action_pos_order_invoice()
-        if self.account_move and self.account_move.document_id:
-            self.document_id = self.account_move.document_id.id
-
-        return res
+        return result
 
     @api.model
-    def _process_order(self, order, draft, existing_order):
-        """" Este metodo es llamado por create_from_ui """
+    def _process_order(self, order, existing_order):
+        """" es llamado por create_from_ui """
 
-        res = super(PosOrder, self)._process_order(order, draft, existing_order)
+        res = super(PosOrder, self)._process_order(order, existing_order)
         nc_bool = False
         reference_nc = ''
 
-        for line in order.get('data').get('lines'):
+        # for line in order.get('data').get('lines'):
+        for line in order.get('lines'):
             if line[2].get('refunded_orderline_id'):
                 nc_bool = True
                 refunded_orderline_id = line[2].get('refunded_orderline_id')
@@ -127,47 +90,14 @@ class PosOrder(models.Model):
 
         return res
 
-    def refund(self):
-        """
-        Create a copy of order  for refund order.
-        Este metodo es llamadao desde el bton refund del backend.
-        """
-
-        res = super(PosOrder, self).refund()
-        ReferenceCode = self.env["ce.reference.code"]
-        order = self.browse(res['res_id'])
-        payment_obj = self.env['pos.make.payment']
-        default_data = payment_obj.with_context(active_ids=order.ids, active_id=order.id).default_get(
-            ['session_id', 'journal_id', 'amount', 'payment_date'])
-        return_wiz = payment_obj.with_context(active_ids=order.ids, active_id=order.id).create(default_data)
-        return_wiz.check()
-
-        if self.account_move:
-            return res
-
-        order.pos_order_id = self.id
-        self.reference_code_id = ReferenceCode.search([('code', '=', '01')], limit=1).id
-        if order.pos_order_id:
-            order.reference_code_id = ReferenceCode.search([('code', '=', '01')], limit=1).id
-            order.reference_nc = self.clave_cr
-        if not self.reference_code_id:
-            raise UserError(
-                "Seleccione una Codigo de referencia.\n'Informacion Extra >> Informacion Contable//Código de referencia'")
-
-        order.reference_code_id = self.reference_code_id.id
-        if order.session_id and not order.document_id:
-            order.l10n_cr_create_document(order.session_id.config_id.terminal_id, code=VOUCHER_TYPE_MAP['NC'])
-
-        return res
-
     @api.model
-    def create_from_ui(self, orders, draft=False):
-        """ Create and update Orders from the frontend PoS application.
-
+    def sync_from_ui(self, orders):
+        """
         """
 
-        res = super(PosOrder, self).create_from_ui(orders, draft)
-        for record in res:
+        res = super(PosOrder, self).sync_from_ui(orders)
+
+        for record in res['pos.order']:
             order = self.browse(record['id'])
             if self.l10n_cr_can_create_document(order):
                 nc_bool = False
@@ -186,7 +116,8 @@ class PosOrder(models.Model):
                     if order.account_move and order.account_move.document_id:
                         order.document_id = order.account_move.document_id.id
                     else:
-                        order.l10n_cr_create_document(terminal_id, code=VOUCHER_TYPE_MAP['NC'],
+                        order.l10n_cr_create_document(terminal_id,
+                                                      code=VOUCHER_TYPE_MAP['NC'],
                                                       reference_nc=reference_nc)
                 else:
                     if order.account_move and order.account_move.document_id:
@@ -195,12 +126,10 @@ class PosOrder(models.Model):
                         order.l10n_cr_create_document(terminal_id, code=VOUCHER_TYPE_MAP['TE'])
 
                 if order.document_id:
-                    record['consecutivo'] = order.number
-                    record['number_electronic'] = order.clave_cr
-                    record['voucher_name'] = order.voucher_type_id.name
+                    record['number'] = order.number
+                    record['clave_cr'] = order.clave_cr
+                    record['voucher_number'] = order.voucher_type_id.name
                     record['QR_code'] = order.QR_code
-                    if order.reference_nc:
-                        record['reference_nc'] = order.reference_nc
 
         return res
 
@@ -211,8 +140,8 @@ class PosOrder(models.Model):
         :rtype: boolean
         """
 
-        if order.refunded_orders_count and not order.reference_nc:
-            return False
+        # if order.refunded_orders_count and not order.reference_nc:
+        #     return False
 
         return order.config_id.invoice_journal_id.l10n_cr_fiscal_journal
 
@@ -234,7 +163,8 @@ class PosOrder(models.Model):
                 return False
 
             Document = self.env['ce.document']
-            default_data = Document.default_get(['state', 'company_id', 'situation', 'ind_state', 'economic_activity_id'])
+            default_data = Document.default_get(
+                ['state', 'company_id', 'situation', 'ind_state', 'economic_activity_id'])
 
             if terminal_id.economic_activity_id:
                 default_data.update(
@@ -255,14 +185,8 @@ class PosOrder(models.Model):
                 name=l10n_cr_document_name,
                 number=l10n_cr_document_number,
             )
-
-            if code == "03":
-                origin_document = self.env["ce.document"].search([('name', '=', reference_nc)])
-                if origin_document.voucher_type_code == "04":
-                    default_data.update(partner_id=False)
-
             doc_id = Document.create(default_data)
-            doc_id.genXML(reference_nc=reference_nc)
+            doc_id.action_gen_xml(reference_nc=reference_nc)
             self.document_id = doc_id.id
             if self.account_move:
                 self.account_move.document_id = doc_id
@@ -315,7 +239,6 @@ class PosOrder(models.Model):
 
     def _l10n_cr_invoice_pos_recreate_try(self):
         records_sorted = self.sorted('id')
-        # orders = records_sorted.filtered(lambda o: o.document_id and o.document_id.ind_state == 'rechazado')
         orders = records_sorted._l10n_cr_check_order_for_recreate()
 
         if len(orders.company_id) != 1:
@@ -387,4 +310,3 @@ class PosOrder(models.Model):
                 self.document_id.write({'ref_ids': [Command.create(ref_doc_vals)], "is_ref": True})
 
             return write_status
-

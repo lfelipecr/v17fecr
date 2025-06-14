@@ -28,17 +28,20 @@
             <field name="name" position="after">
                 <field name="clave_cr" invisible="country_code != 'CR'"/>
                 <field name="voucher_type_id" invisible="country_code != 'CR'"/>
+                <field name="number"/>
             </field>
             <field name="pricelist_id" position="after">
+                <field name="reference_code_id" readonly="1" invisible="1"/>
                 <field name="pos_order_id" invisible="not pos_order_id"/>
                 <field name="QR_code" widget="image" nolabel="1" invisible="country_code != 'CR'"/>
             </field>
             <xpath expr="//group[@name='order_fields']" position="inside">
                 <field name="document_id" readonly="1" invisible="country_code != 'CR'"/>
+                <field name="reference_nc" readonly="1" invisible="not reference_nc"/>
                 <field name="ind_state" invisible="country_code != 'CR'"/>
             </xpath>
             <xpath expr="//notebook" position="inside">
-                <page string="Información de referencia FE" invisible="country_code != 'CR' or not refunded_orders_count">
+                <page string="Información de referencia FE" invisible="country_code != 'CR'">
                     <group>
                         <group>
                             <field name="reference_code_id" readonly="1"/>
@@ -60,8 +63,8 @@
                 <field name="number" optional="show"/>
                 <field name="voucher_type_id" optional="hidden"/>
             </field>
-            <field name="state" position="after">
-                <field name="ind_state" widget="badge" optional="show"
+            <field name="state" position="before">
+                <field name="ind_state" widget="badge"
                        decoration-success="ind_state == 'aceptado'"
                        decoration-danger="ind_state == 'rechazado'"
                        decoration-info="ind_state == 'procesando'"/>
