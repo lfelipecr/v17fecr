@@ -28,7 +28,7 @@ class ProductTemplate(models.Model):
     commercial_measurement = fields.Char(string="Unidad de Medida Comercial")
     code_type_id = fields.Many2one(comodel_name="code.type.product", string="Tipo de código",
                                    default=_default_code_type_id)
-    cabys_code = fields.Char(string="Código CAByS", size=13, help='Código CAByS del Ministerio de Hacienda')
+    # cabys_code = fields.Char(string="Código CAByS", size=13, help='Código CAByS del Ministerio de Hacienda')
     product_cabys_id = fields.Many2one('ce.product.cabys', string="Cabys Relacionado")
 
     @api.onchange('product_cabys_id')

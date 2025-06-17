@@ -8,6 +8,9 @@
             <form>
                 <field name="l10n_cr_country_code" invisible="1"/>
                 <field name="setting_id" invisible="1"/>
+                <field name="l10n_cr_auth_user" invisible="1"/>
+                <field name="l10n_cr_auth_pass" invisible="1"/>
+                <field name="l10n_cr_test_env" invisible="1"/>
             </form>
             <xpath expr="//page[1]" position="after">
                 <page string="Facturación Electrónica" invisible="l10n_cr_country_code != 'CR'">

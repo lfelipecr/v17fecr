@@ -17,5 +17,5 @@
          "views/cabys_relacionados_views.xml",
          "views/res_config_settings_view.xml",
      ],
-    "auto_install": True,
+    "auto_install": False,
 }
