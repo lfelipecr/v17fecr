@@ -69,7 +69,7 @@
                        invisible="move_type == 'entry' or not l10n_cr_fiscal_journal"
                        domain="[('id', 'in', l10n_cr_available_economic_activities_ids)]"/>
                 <field name="currency_rate" groups="base.group_multi_currency"
-                       invisible="move_type == 'entry' or not l10n_cr_fiscal_journal" readonly="state != 'draft'"/>
+                       invisible="move_type == 'entry' or not l10n_cr_fiscal_journal or currency_id == company_currency_id" readonly="state != 'draft'"/>
             </xpath>
             <xpath expr="//notebook" position="inside">
                 <page string="Facturación Electrónica" id="page_fe"

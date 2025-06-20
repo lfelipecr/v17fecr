@@ -171,7 +171,7 @@ class Document(models.Model):
         now = datetime.now(pytz.timezone('America/Costa_Rica'))
         now = now.replace(microsecond=0)
         activity_code_sender = self.economic_activity_id.code
-        provider_system = (self.company_id.provider_system
+        provider_system = (self.company_id.l10n_cr_provider_system
                            if self.company_id.l10n_cr_provider_system
                            else self.company_id.partner_id.vat)
         voucher_type_code = self.voucher_type_code
