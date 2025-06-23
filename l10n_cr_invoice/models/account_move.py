@@ -157,7 +157,7 @@ class AccountMove(models.Model):
                 code = '09'
             elif rec.debit_origin_id:
                 code = "02"
-            elif rec.partner_id and not rec.partner_id.vat:
+            elif rec.partner_id and not rec.partner_id.vat and rec.move_type in ['out_invoice', 'in_invoice']:
                 code = "04"
             else:
                 code = sequence[rec.move_type]
@@ -250,14 +250,6 @@ class AccountMove(models.Model):
     def _post(self, soft=True):
         for inv in self.filtered(lambda x: x.move_type not in ('entry',)):
             if inv.l10n_cr_fiscal_journal and inv.country_code == 'CR':
-                company_id = inv.company_id
-                ceconfig_id = company_id.setting_id or company_id.parent_id.setting_id
-
-                if not ceconfig_id:
-                    action = self.env.ref("base.action_res_company_form")
-                    msg = _("Must be selected an Environment in a Company.")
-                    raise RedirectWarning(msg, action.id, _("Go to Setting"))
-
                 if not inv.voucher_type_id:
                     error_msg = _(
                         "No Voucher Type could be found",
@@ -275,16 +267,14 @@ class AccountMove(models.Model):
                     inv.terminal_id = terminal_id
 
         res = super(AccountMove, self)._post(soft)
-
-        for inv in res.filtered(lambda x: x.move_type not in ('entry',)):
+        invoices = self._l10n_cr_check_moves_for_send()
+        for inv in invoices.filtered(lambda x: x.move_type not in ('entry',)):
             if inv.l10n_cr_fiscal_journal and inv.country_code == 'CR':
                 if inv.move_type in ['out_invoice', 'out_refund', 'in_invoice', 'in_refund']:
                     if not inv.l10n_cr_document_number:
                         inv.l10n_cr_document_number = inv.terminal_id.gen_numeracion_consecutiva(inv.voucher_type_id)
-
                     if not inv.l10n_cr_document_name:
                         inv.l10n_cr_document_name = self.gen_key_numeric(inv.l10n_cr_document_number)
-
                     if not inv.document_id:
                         inv.l10n_cr_create_document(terminal_id=inv.terminal_id)
                     elif inv.document_id and inv.document_id.ind_state == 'rechazado':
@@ -297,8 +287,26 @@ class AccountMove(models.Model):
                         }
                     )
         # TODO: Mostrar los errores como en el conector de RD.
-
         return res
+
+    def _l10n_cr_check_moves_for_send(self):
+        """ Ensure the current records are eligible for sent to Hacienda.
+
+                """
+        failed_moves = self.filtered(
+            lambda o: not (o.company_id.l10n_cr_auth_user or o.company_id.l10n_cr_auth_pass) and o.country_code == 'CR')
+        if failed_moves:
+            invoices_str = ", ".join(failed_moves.mapped('name'))
+            raise UserError(_("Invoices %s not selected an interface in a company.", invoices_str))
+
+        # failed_moves = self.filtered(
+        #     lambda o: not o.company_id.setting_id.environment and o.country_code == 'CR')
+        # if failed_moves:
+        #     invoices_str = ", ".join(failed_moves.mapped('name'))
+        #     raise UserError(_("Invoices %s not selected an environment in a interface.", invoices_str))
+
+        invoices = self
+        return invoices
 
     def gen_key_numeric(self, number):
         partner_id = self.company_id.partner_id
@@ -428,20 +436,17 @@ class AccountMove(models.Model):
         return res
 
     def action_send_to_hacienda(self):
-        company_id = self.company_id
-        ceconfig_id = company_id.setting_id or company_id.parent_id.setting_id
-        if not ceconfig_id:
-            action = self.env.ref("base.action_res_company_form")
-            msg = _("Must be selected an Environment in a Company.")
-            raise RedirectWarning(msg, action.id, _("Go to Setting"))
-
-        return self.document_id.action_send_to_hacienda()
+        invoices = self._l10n_cr_check_moves_for_send()
+        for move in invoices:
+            move.document_id.action_send_to_hacienda()
 
     def action_request_state_to_hacienda(self):
-        if self.document_id.xml_file:
-            return self.document_id.action_request_state_to_hacienda()
-        else:
-            raise UserError(_('Must be a xml file.'))
+        invoices = self._l10n_cr_check_moves_for_send()
+        for move in invoices:
+            if move.document_id.xml_file:
+                move.document_id.action_request_state_to_hacienda()
+            else:
+                raise UserError(_('Must be a xml file.'))
 
 
 class MoveLine(models.Model):

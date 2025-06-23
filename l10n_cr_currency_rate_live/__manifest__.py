@@ -2,6 +2,7 @@
 
 {
     'name': "Tipo de Cambio BCCR",
+    'countries': ['cr'],
     "version": "18.0.1.0.0",
     'author': "SEGU",
     'license': "LGPL-3",

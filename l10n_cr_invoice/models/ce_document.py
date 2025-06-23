@@ -203,7 +203,7 @@ class Document(models.Model):
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
 
-            cedoc = self._gen_detail_and_resumen(cedoc, classdoc)
+            cedoc = self._gen_detail_and_summary(cedoc, classdoc)
         if voucher_type_code == '04':
             rootTag = 'TiqueteElectronico'
             classdoc = TE
@@ -363,15 +363,6 @@ class Document(models.Model):
         self._send_mail()
 
     # === BUSINESS METHODS ===#
-    def generate_qr_code(self, name):
-        qr = qrcode.QRCode(version=1, error_correction=qrcode.constants.ERROR_CORRECT_L, box_size=20, border=4)
-        qr.add_data(name)
-        qr.make(fit=True)
-        img = qr.make_image()
-        buffer = BytesIO()
-        img.save(buffer, format="PNG")
-        qrcode_img = base64.b64encode(buffer.getvalue())
-        self.QR_code = qrcode_img
 
     def gen_emisor(self, classdoc):
         """Retorna la instancia del emisor
@@ -453,6 +444,9 @@ class Document(models.Model):
             partner_id = self.company_id.partner_id
         else:
             partner_id = self.partner_id
+
+        if not partner_id.country_id:
+            raise ValidationError(_('Debe especificar el pais.'))
 
         if voucher_type_code in ['01', '08']:
             """Factura electrónica"""
@@ -583,10 +577,6 @@ class Document(models.Model):
             """
 
         other_charges = []
-        other_group_id = self.env["account.tax.group"].search(
-            [("name", '=', 'Impuesto de servicio 10%'),
-             ('company_id', 'parent_of', self.company_id.ids),
-             ('country_id', '=', self.env.ref("base.cr").id)], limit=1)
         if self.invoice_id:
             lines = self.invoice_id.invoice_line_ids
         else:
@@ -606,25 +596,27 @@ class Document(models.Model):
                 else:
                     taxes = line.tax_ids_after_fiscal_position
 
-                for t in taxes.filtered(lambda l: l.tax_group_id.id == other_group_id.id):
-                    charges = {"document_type": "06", "charge_amount": abs(line.price_subtotal * (t.amount / 100)), "percent": t.amount, "detail": t.name}
+                for t in taxes.filtered(lambda l: l.tax_group_id.l10n_cr_billing_indicator):
+                    charges = {"document_type": t.tax_group_id.l10n_cr_billing_indicator,
+                               "charge_amount": abs(line.price_subtotal * (t.amount / 100)),
+                               "percent": t.amount,
+                               "detail": t.name}
                     other_charges.append(charges)
 
         # Usamos defaultdict para agrupar los cargos por tipo de documento y porcentaje
-        group_charge = defaultdict(lambda: {"detail": "", "charge_amount": 0})
+        group_charge_info = defaultdict(lambda: {"detail": "", "charge_amount": 0})
         for item in other_charges:
             clave = (item["document_type"], item["percent"])
-            group_charge[clave]["detail"] = item["detail"]
-            group_charge[clave]["charge_amount"] += item["charge_amount"]
+            group_charge_info[clave]["detail"] = item["detail"]
+            group_charge_info[clave]["charge_amount"] += item["charge_amount"]
 
-        # Convertimos el resultado a una lista de diccionarios
-        result = [
+        result_charge = [
             {"document_type": k[0], "percent": k[1], "detail": v["detail"], "charge_amount": v["charge_amount"]}
-            for k, v in group_charge.items()
+            for k, v in group_charge_info.items()
         ]
 
         other_charges_obj = []
-        for r in result:
+        for r in result_charge:
             charges = classdoc.OtrosCargosType(TipoDocumentoOC=r["document_type"],
                                                MontoCargo=r["charge_amount"],
                                                PorcentajeOC=r["percent"],
@@ -700,7 +692,7 @@ class Document(models.Model):
         excluded = res['total_excluded']
         return excluded
 
-    def _gen_detail_and_resumen(self, cedoc, classdoc):
+    def _gen_detail_and_summary(self, cedoc, classdoc):
         """Detalle y Resumen
 
             :param object cedoc: Instancia del Elemento raiz.
@@ -710,8 +702,8 @@ class Document(models.Model):
             :returns: object cedoc
             """
 
-        condicion_venta = cedoc.get_CondicionVenta()
-        if condicion_venta != '01':  # es a credito u otros
+        condition_sale = cedoc.get_CondicionVenta()
+        if condition_sale != '01':  # es a credito u otros
             mayor = 1
             for pline in self.invoice_id.invoice_payment_term_id.line_ids:
                 if pline.nb_days > mayor:
@@ -783,17 +775,10 @@ class Document(models.Model):
                     quantity = line.qty
                     taxes = line.tax_ids_after_fiscal_position
 
-                for tax in taxes:
-                    if not tax.code_cr:
-                        raise ValidationError(
-                            'Por favor configure los campos código y tarifa '
-                            'para el impuesto {}'.format(tax.name)
-                        )
-                    # if not tax.tax_scope:
-                    #     raise ValidationError(
-                    #         'Por favor configure el campo ámbito de impuesto '
-                    #         'para el impuesto {}'.format(tax.name)
-                    #     )
+                if not all([tax.code_cr for tax in taxes]):
+                    raise ValidationError(
+                        'Por favor configure los campos código y tarifa para los impuesto.'
+                    )
 
                 if self.voucher_type_code != "10" and not product_id.cabys_code:
                     raise ValidationError(
@@ -1087,6 +1072,11 @@ class Document(models.Model):
         """
         pass
 
+    # def set_summary_additional_vals(self, *args):
+    #     """Set additional values to the summary.
+    #     """
+    #     pass
+
     def _add_informacion_referencia(self, cedoc, classdoc, reference_nc):
         """Informacion Referencia
 
@@ -1277,6 +1267,35 @@ class Document(models.Model):
         xml_f.close()
         return True
 
+    def generate_qr_code(self, name):
+        qr = qrcode.QRCode(version=1, error_correction=qrcode.constants.ERROR_CORRECT_L, box_size=20, border=4)
+        qr.add_data(name)
+        qr.make(fit=True)
+        img = qr.make_image()
+        buffer = BytesIO()
+        img.save(buffer, format="PNG")
+        qrcode_img = base64.b64encode(buffer.getvalue())
+        self.QR_code = qrcode_img
+
+    def _l10n_cr_check_document_for_send(self):
+        """ Ensure the current records are eligible for sent to NETVUX.
+
+                """
+        failed_documents = self.filtered(
+            lambda o: not (o.company_id.setting_id or o.company_id.parent_id.setting_id) and o.company_id.l10n_cr_country_code == 'CR')
+        if failed_documents:
+            invoices_str = ", ".join(failed_documents.mapped('name'))
+            raise UserError(_("Documents %s not selected an interface in a company.", invoices_str))
+
+        failed_documents = self.filtered(
+            lambda o: not o.company_id.setting_id.environment and o.company_id.l10n_cr_country_code == 'CR')
+        if failed_documents:
+            invoices_str = ", ".join(failed_documents.mapped('name'))
+            raise UserError(_("Documents %s not selected an environment in a interface.", invoices_str))
+
+        invoices = self
+        return invoices
+
     def get_origin_name(self):
         return self.invoice_id and self.invoice_id.name or ''
 
@@ -1320,7 +1339,7 @@ class Document(models.Model):
             hacienda_api = HaciendaApi(company_id=company_id)
 
             if not doc.xml_file:
-                doc.genXML()
+                doc.action_gen_xml()
 
             if not doc.xml_file:
                 doc.message_post(subject='Informacion:', body='Registro sin XML, no se pudo crear el archivo.')
@@ -1382,6 +1401,7 @@ class Document(models.Model):
             if 200 <= status <= 299:
                 doc.ind_state = get_json.get('ind-estado')
                 doc.state = 'accepted' if get_json.get('ind-estado') == 'aceptado' else 'partially'
+
             elif status == 400:
                 _logger.warning('Documento:%s no encontrado en Hacienda.  Estado: %s', doc.number,
                                 get_json.get('ind-estado'))
@@ -1514,7 +1534,7 @@ class DocumentReference(models.Model):
             'type': 'ir.actions.act_window',
             'name': _('Document Reference'),
             'res_model': 'ce.document',
-            'view_mode': 'tree,form',
+            'view_mode': 'list,form',
             'domain': [('name', '=', ref_number)],
         }
 
