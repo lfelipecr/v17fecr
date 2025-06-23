@@ -1,4 +1,2 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_code_type_product_p,code.type.product,model_code_type_product,base.group_user,1,0,0,0
-access_code_type_product,code.type.product,model_code_type_product,base.group_user,1,0,0,0
 access_product_cabys,access.product.cabys,model_ce_product_cabys,base.group_user,1,1,1,1

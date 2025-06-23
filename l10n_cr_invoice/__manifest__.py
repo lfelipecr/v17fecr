@@ -33,6 +33,7 @@
         "data/ce_reference_code_data.xml",
         "data/ce_reference_document_data.xml",
         "data/uom_data.xml",
+        "data/l10n_cr_code_type_product.xml",
         "data/email_template_certificate_notify_data.xml",
         "data/email_template_document_data.xml",
         "views/account_move_views.xml",

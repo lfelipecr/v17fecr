@@ -20,15 +20,7 @@ class ProductProduct(models.Model):
 class ProductTemplate(models.Model):
     _inherit = "product.template"
 
-    @api.model
-    def _default_code_type_id(self):
-        code_type_id = self.env['code.type.product'].search([('code', '=', '04')], limit=1)
-        return code_type_id or False
-
-    commercial_measurement = fields.Char(string="Unidad de Medida Comercial")
-    code_type_id = fields.Many2one(comodel_name="code.type.product", string="Tipo de código",
-                                   default=_default_code_type_id)
-    # cabys_code = fields.Char(string="Código CAByS", size=13, help='Código CAByS del Ministerio de Hacienda')
+    cabys_code = fields.Char(string="Código CAByS", size=13, help='Código CAByS del Ministerio de Hacienda')
     product_cabys_id = fields.Many2one('ce.product.cabys', string="Cabys Relacionado")
 
     @api.onchange('product_cabys_id')
