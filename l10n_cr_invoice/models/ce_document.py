@@ -222,7 +222,7 @@ class Document(models.Model):
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
 
-            cedoc = self._gen_detail_and_resumen(cedoc, classdoc)
+            cedoc = self._gen_detail_and_summary(cedoc, classdoc)
         if voucher_type_code == '02':
             rootTag = 'NotaDebitoElectronica'
             classdoc = ND
@@ -241,7 +241,7 @@ class Document(models.Model):
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
 
-            cedoc = self._gen_detail_and_resumen(cedoc, classdoc)
+            cedoc = self._gen_detail_and_summary(cedoc, classdoc)
             self._add_informacion_referencia(cedoc, classdoc, reference_nc)
         if voucher_type_code == '03':
             rootTag = 'NotaCreditoElectronica'
@@ -261,7 +261,7 @@ class Document(models.Model):
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
 
-            cedoc = self._gen_detail_and_resumen(cedoc, classdoc)
+            cedoc = self._gen_detail_and_summary(cedoc, classdoc)
             self._add_informacion_referencia(cedoc, classdoc, reference_nc)
         if voucher_type_code == '08':
             rootTag = 'FacturaElectronicaCompra'
@@ -282,7 +282,7 @@ class Document(models.Model):
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
 
-            cedoc = self._gen_detail_and_resumen(cedoc, classdoc)
+            cedoc = self._gen_detail_and_summary(cedoc, classdoc)
             self._add_informacion_referencia(cedoc, classdoc, None)
         if voucher_type_code == '09':
             rootTag = 'FacturaElectronicaExportacion'
@@ -302,7 +302,7 @@ class Document(models.Model):
                 cedoc.set_OtrosCargos(other_charges)
 
             receptor = self.gen_receptor(classdoc)
-            cedoc = self._gen_detail_and_resumen(cedoc, classdoc)
+            cedoc = self._gen_detail_and_summary(cedoc, classdoc)
             cedoc.set_Receptor(receptor)
         if voucher_type_code == '10':
             rootTag = 'ReciboElectronicoPago'
@@ -322,7 +322,7 @@ class Document(models.Model):
                 cedoc.set_OtrosCargos(other_charges)
 
             receptor = self.gen_receptor(classdoc)
-            cedoc = self._gen_detail_and_resumen(cedoc, classdoc)
+            cedoc = self._gen_detail_and_summary(cedoc, classdoc)
             cedoc.set_Receptor(receptor)
 
         xmlType = VOUCHER_TYPE_XMLNS[voucher_type_code]
