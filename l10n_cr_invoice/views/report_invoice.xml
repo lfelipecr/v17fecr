@@ -167,6 +167,13 @@
                 </div>
             </t>
         </xpath>
+        <template id="document_tax_totals_company_currency_template_inherit" name="ANY2CLOUD Invoice"
+              inherit_id="account.document_tax_totals_company_currency_template">
+
+        <xpath expr="//t[@t-set='show_company_taxes']" position="attributes">
+            <attribute name="t-value">False</attribute>
+        </xpath>
+    </template>
         <xpath expr="//div[@id='right-elements']/div/div/table/t[@t-set='tax_totals']" position="after">
             <tr t-if="display_discount">
                 <td>Total Discount</td>
