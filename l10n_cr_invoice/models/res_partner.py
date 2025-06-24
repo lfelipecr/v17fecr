@@ -32,7 +32,6 @@ class ResPartner(models.Model):
         inverse_name='parent_id',
         string='Allowed CABYS Codes'
     )
-    # l10n_cr_exoneration_expired = fields.Boolean(default=False, compute="_compute_l10n_cr_exoneration_expired")
     l10n_cr_exoneration_state = fields.Selection([('active', 'Active'),
                                                   ('close_to_expiring', 'Close to expiring'),
                                                   ('expired', 'Expired')], default='active',
@@ -50,7 +49,7 @@ class ResPartner(models.Model):
                 partner.l10n_cr_exoneration_state = 'active'
 
     @api.constrains('l10n_cr_percentage_exoneration')
-    def _check_cl10n_cr_percentage_exoneration(self):
+    def _check_l10n_cr_percentage_exoneration(self):
         for partner in self:
             if partner.l10n_cr_percentage_exoneration < 0.00:
                 raise ValidationError(_("The percentage exoneration cannot be negative."))
