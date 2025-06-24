@@ -250,14 +250,9 @@ class PosOrder(models.Model):
     # ===== BUTTONS =====
 
     def action_send_to_hacienda(self):
-        company_id = self.company_id
-        ceconfig_id = company_id.setting_id or company_id.parent_id.setting_id
-        if not ceconfig_id:
-            action = self.env.ref("base.action_res_company_form")
-            msg = _("Must be selected an Environment in a Company.")
-            raise RedirectWarning(msg, action.id, _("Go to Setting"))
-
-        return self.document_id.action_send_to_hacienda()
+        invoices = self._l10n_cr_check_documents_for_send()
+        for move in invoices:
+            move.document_id.action_send_to_hacienda()
 
     def action_request_state_to_hacienda(self):
         if self.document_id.xml_file:
@@ -310,3 +305,22 @@ class PosOrder(models.Model):
                 self.document_id.write({'ref_ids': [Command.create(ref_doc_vals)], "is_ref": True})
 
             return write_status
+
+    def _l10n_cr_check_documents_for_send(self):
+        """ Ensure the current records are eligible for sent to Hacienda.
+
+                """
+        failed_moves = self.filtered(
+            lambda o: not (o.company_id.l10n_cr_auth_user or o.company_id.l10n_cr_auth_pass) and o.country_code == 'CR')
+        if failed_moves:
+            invoices_str = ", ".join(failed_moves.mapped('name'))
+            raise UserError(_("Invoices %s not selected an interface in a company.", invoices_str))
+
+        # failed_moves = self.filtered(
+        #     lambda o: not o.company_id.setting_id.environment and o.country_code == 'CR')
+        # if failed_moves:
+        #     invoices_str = ", ".join(failed_moves.mapped('name'))
+        #     raise UserError(_("Invoices %s not selected an environment in a interface.", invoices_str))
+
+        invoices = self
+        return invoices
