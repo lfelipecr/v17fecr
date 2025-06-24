@@ -30,10 +30,10 @@ class Document(models.Model):
         if self.order_id and not self.invoice_id:
             info_reference.set_TipoDoc("04")
             if reference_nc:
-                numero_ref = reference_nc
+                key_numeric_ref = reference_nc
             else:
-                numero_ref = self.order_id.pos_order_id.clave_cr
-            info_reference.set_Numero(numero_ref)
+                key_numeric_ref = self.order_id.pos_order_id.clave_cr
+            info_reference.set_Numero(key_numeric_ref)
             date_issue = self.get_time_now_cr()
             info_reference.set_FechaEmision(date_issue)
             info_reference.set_Codigo(self.order_id.reference_code_id.code or "01")
