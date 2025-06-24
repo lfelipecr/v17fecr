@@ -1507,7 +1507,7 @@ class Document(models.Model):
                 doc.message_post(subject='Email', body=f'{voucher_type_name} no enviado, la empresa no tiene email')
 
 
-class DocumentReference(models.Model):
+class DocumentReference(models.Model):  # TODO: Eliminar esto objeto en un futuro.
     _name = 'ce.reference'
     _description = 'Document Reference'
 
