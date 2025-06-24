@@ -273,12 +273,8 @@ class AccountMove(models.Model):
                 if inv.move_type in ['out_invoice', 'out_refund', 'in_invoice', 'in_refund']:
                     if not inv.l10n_cr_document_number:
                         inv.l10n_cr_document_number = inv.terminal_id.gen_numeracion_consecutiva(inv.voucher_type_id)
-                    # if not inv.l10n_cr_document_name:
-                    #     inv.l10n_cr_document_name = self.gen_key_numeric(inv.l10n_cr_document_number)
                     if not inv.document_id:
                         inv.l10n_cr_create_document(terminal_id=inv.terminal_id)
-                    # elif inv.document_id and inv.document_id.ind_state == 'rechazado':
-                    #     inv.l10n_cr_recreate_document()
 
                     document_number = inv.document_id and inv.document_id.name
                     inv.l10n_cr_document_name = document_number
@@ -337,10 +333,6 @@ class AccountMove(models.Model):
 
     def l10n_cr_create_document(self, terminal_id, reference_nc=None, recreate=False):
         if not self.document_id or recreate:
-            # if recreate:
-            #     self.l10n_cr_document_number = terminal_id.gen_numeracion_consecutiva(self.voucher_type_id)
-            #     self.l10n_cr_document_name = self.gen_key_numeric(self.l10n_cr_document_number)
-
             Document = self.env['ce.document']
             default_data = (Document.with_context(force_economic_activity=self.economic_activity_id.id).
                             default_get(
@@ -355,7 +347,6 @@ class AccountMove(models.Model):
                 currency_id=self.currency_id.id,
                 situation=self.l10n_cr_situation,
                 number=self.l10n_cr_document_number,
-                # name=self.l10n_cr_document_name,
                 name=self.gen_key_numeric(self.l10n_cr_document_number),
                 payment_term_type_id=self.payment_term_type_id.id,
             )
@@ -383,36 +374,6 @@ class AccountMove(models.Model):
         return {
 
         }
-
-        # def l10n_cr_recreate_document(self):
-        #     if self.document_id and self.document_id.ind_state == 'rechazado':
-        #         """Sustituye factura rechazada por el Ministerio de Hacienda
-        #            y hace referencia al documento actual rechazado"""
-        #
-        #         company_id = self.company_id.id
-        #         ref_type = self.env['ce.reference.document'].search([('code', '=', '10')], limit=1)
-        #         ref_code = self.env['ce.reference.code'].search([('code', '=', '01')], limit=1)
-        #
-        #         ref_doc_vals = {
-        #             'name': 'Sustituye factura rechazada por MH',
-        #             'ref_doctype': ref_type.id,
-        #             'ref_number': self.document_id.name,
-        #             'ref_date': self.document_id.create_date,
-        #             'ref_code': ref_code.id,
-        #             'ref_reason': 'Sustituye factura rechazada por MH',
-        #             'company_id': company_id,
-        #         }
-        #         if self.numero_ref:
-        #             write_status = self.l10n_cr_create_document(terminal_id=self.terminal_id,
-        #                                                         reference_nc=self.numero_ref,
-        #                                                         recreate=True)
-        #         else:
-        #             write_status = self.l10n_cr_create_document(terminal_id=self.terminal_id, recreate=True)
-        #
-        #         if write_status:
-        #             self.document_id.write({'ref_ids': [Command.create(ref_doc_vals)], "is_ref": True})
-        #
-        #         return write_status
 
     def ticket_print(self):
         return self.env.ref('l10n_cr_invoice.account_invoices_rollo').report_action(self)
