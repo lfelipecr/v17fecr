@@ -647,7 +647,7 @@ class Document(models.Model):
                                                              ], limit=1)
                 if tax_iva_id:
                     if self.voucher_type_code in ["09", "10"]:
-                        if iva_tax_rate_code == '01':
+                        if iva_tax_rate_code in ['01', '10']:
                             totals_exempt_vals[tax_iva_id.id] += line.get_MontoTotal()
                         else:
                             totals_taxable_vals[tax_iva_id.id] += line.get_MontoTotal()
@@ -658,7 +658,7 @@ class Document(models.Model):
                         totals_taxable_vals[tax_iva_id.id] += line.get_MontoTotal() * cc
                         totals_exoneration_vals[tax_iva_id.id] += line.get_MontoTotal() - (line.get_MontoTotal() * cc)
                     else:
-                        if iva_tax_rate_code == '01':
+                        if iva_tax_rate_code in ['01', '10']:
                             totals_exempt_vals[tax_iva_id.id] += line.get_MontoTotal()
                         else:
                             totals_taxable_vals[tax_iva_id.id] += line.get_MontoTotal()
@@ -735,6 +735,7 @@ class Document(models.Model):
                 tax_data["07_taxed_amount"],
                 tax_data["08_taxed_amount"],
                 tax_data["09_taxed_amount"],
+                tax_data["10_taxed_amount"],
             ]
         )
 
@@ -843,7 +844,7 @@ class Document(models.Model):
 
                 # Only taxes with codes IVA.
                 for t in taxes.filtered(
-                        lambda l: l.iva_tax_rate in ["01", "02", "03", "04", "05", "06", "07", "08", "09"]):
+                        lambda l: l.iva_tax_rate in ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10"]):
                     imp = t
                     if exoneration and self.invoice_id.fiscal_position_id:
                         for tax_map in self.invoice_id.fiscal_position_id.tax_ids:
@@ -1144,6 +1145,7 @@ class Document(models.Model):
         07 Transitorio 8%
         08 Tarifa General 13%
         09 Tarifa reducida 0.5%
+        10 Tarifa Exenta
 
         :param list lines: Lines of document.
         """
@@ -1158,6 +1160,7 @@ class Document(models.Model):
             "07_taxed_base": 0,
             "08_taxed_base": 0,
             "09_taxed_base": 0,
+            "10_taxed_base": 0,
 
             "02_taxed_amount": 0,
             "03_taxed_amount": 0,
@@ -1167,6 +1170,7 @@ class Document(models.Model):
             "07_taxed_amount": 0,
             "08_taxed_amount": 0,
             "09_taxed_amount": 0,
+            "10_taxed_amount": 0,
             "exempt_amount": 0,
         }
 
@@ -1215,6 +1219,9 @@ class Document(models.Model):
                 if tax_id.iva_tax_rate == '09':
                     iva_data["09_taxed_base"] += tax["base"]
                     iva_data["09_taxed_amount"] += tax["amount"]
+                if tax_id.iva_tax_rate == '10':
+                    iva_data["10_taxed_base"] += tax["base"]
+                    iva_data["10_taxed_amount"] += tax["amount"]
 
         return iva_data
 

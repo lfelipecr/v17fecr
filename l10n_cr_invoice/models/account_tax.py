@@ -33,6 +33,8 @@ class AccountTax(models.Model):
             ("07", "07 - Transitorio 8%"),
             ("08", "08 - Tarifa general 13%"),
             ("09", "09 - Tarifa reducida 0.5%)"),
+            ("10", "10 - Tarifa Exenta"),
+            ("11", "11 - Tarifa 0% sin derecho a crédito"),
         ]
 
     code_cr = fields.Selection(string="Código de impuesto", selection="_get_l10n_cr_taxes_code")
