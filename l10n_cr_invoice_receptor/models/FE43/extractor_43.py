@@ -141,7 +141,6 @@ def l10n_cr_create_partner_from_doc(self, partner):
         'vat': cedula,
         'phone': str(partner.get_Telefono().get_NumTelefono()) if partner.get_Telefono() else '',
         'email': partner.get_CorreoElectronico(),
-        'fax': str(partner.get_Fax().get_NumTelefono()) if partner.Fax else '',
         'street': otras_senas if otras_senas else '',
         'country_id': country_id.id,
         'state_id': state_id.id if state_id else None,

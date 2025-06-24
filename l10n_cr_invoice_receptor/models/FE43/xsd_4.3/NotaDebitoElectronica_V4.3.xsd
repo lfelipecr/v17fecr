@@ -832,8 +832,9 @@
 					<xs:documentation>Porcentaje de la exoneración</xs:documentation>
 				</xs:annotation>
 				<xs:simpleType>
-					<xs:restriction base="xs:positiveInteger">
-						<xs:totalDigits value="3"/>
+					<xs:restriction base="xs:decimal">
+						<xs:totalDigits value="4"/>
+						<xs:fractionDigits value="2"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
@@ -921,6 +922,7 @@
 						<xs:enumeration value="06"/>
 						<xs:enumeration value="07"/>
 						<xs:enumeration value="08"/>
+						<xs:enumeration value="09"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
