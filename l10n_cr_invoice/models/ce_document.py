@@ -1275,16 +1275,11 @@ class Document(models.Model):
 
                 """
         failed_documents = self.filtered(
-            lambda o: not (o.company_id.l10n_cr_auth_user or o.company_id.l10n_cr_auth_pass) and o.company_id.l10n_cr_country_code == 'CR')
+            lambda o: (not o.company_id.l10n_cr_auth_user or not o.company_id.l10n_cr_auth_pass)
+                      and o.company_id.l10n_cr_country_code == 'CR')
         if failed_documents:
             invoices_str = ", ".join(failed_documents.mapped('name'))
             raise UserError(_("Documents %s not selected an interface in a company.", invoices_str))
-
-        # failed_documents = self.filtered(
-        #     lambda o: not o.company_id.setting_id.environment and o.company_id.l10n_cr_country_code == 'CR')
-        # if failed_documents:
-        #     invoices_str = ", ".join(failed_documents.mapped('name'))
-        #     raise UserError(_("Documents %s not selected an environment in a interface.", invoices_str))
 
         invoices = self
         return invoices

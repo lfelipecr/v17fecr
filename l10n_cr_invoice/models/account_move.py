@@ -291,16 +291,11 @@ class AccountMove(models.Model):
 
                 """
         failed_moves = self.filtered(
-            lambda o: not (o.company_id.l10n_cr_auth_user or o.company_id.l10n_cr_auth_pass) and o.country_code == 'CR')
+            lambda o: (not o.company_id.l10n_cr_auth_user or not o.company_id.l10n_cr_auth_pass)
+                      and o.country_code == 'CR')
         if failed_moves:
             invoices_str = ", ".join(failed_moves.mapped('name'))
-            raise UserError(_("Invoices %s not selected an interface in a company.", invoices_str))
-
-        # failed_moves = self.filtered(
-        #     lambda o: not o.company_id.setting_id.environment and o.country_code == 'CR')
-        # if failed_moves:
-        #     invoices_str = ", ".join(failed_moves.mapped('name'))
-        #     raise UserError(_("Invoices %s not selected an environment in a interface.", invoices_str))
+            raise UserError(_("Invoices %s not eligible to sent (Not exist credentials to auth)", invoices_str))
 
         invoices = self
         return invoices
