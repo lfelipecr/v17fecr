@@ -338,26 +338,14 @@ class Document(models.Model):
         return self.sign_doc(file.name, ceconfig_id)
 
     def action_send_to_hacienda(self):
-        self.ensure_one()
-        company_id = self.company_id
-        ceconfig_id = company_id.setting_id or company_id.parent_id.setting_id
-        if not ceconfig_id:
-            action = self.env.ref("base.action_res_company_form")
-            msg = _("Must be selected an Environment in a Company.")
-            raise RedirectWarning(msg, action.id, _("Go to Setting"))
-
-        return self._send_xml_to_MH()
+        documents = self._l10n_cr_check_documents_for_send()
+        for document in documents:
+            document._send_xml_to_MH()
 
     def action_request_state_to_hacienda(self):
-        self.ensure_one()
-        company_id = self.company_id
-        ceconfig_id = company_id.setting_id or company_id.parent_id.setting_id
-        if not ceconfig_id:
-            action = self.env.ref("base.action_res_company_form")
-            msg = _("Must be selected an Environment in a Company.")
-            raise RedirectWarning(msg, action.id, _("Go to Setting"))
-
-        return self._send_request_to_MH()
+        documents = self._l10n_cr_check_documents_for_send()
+        for document in documents:
+            document._send_request_to_MH()
 
     def action_send_mail(self):
         self._send_mail()
@@ -642,7 +630,7 @@ class Document(models.Model):
         """
         dict_total = {}
         totals_taxable_vals = defaultdict(int)
-        totals_exonerado_vals = defaultdict(int)
+        totals_exoneration_vals = defaultdict(int)
         totals_exempt_vals = defaultdict(int)
         detail_lines = cedoc.get_DetalleServicio().get_LineaDetalle()
         for line in detail_lines:
@@ -668,7 +656,7 @@ class Document(models.Model):
                         bb = tax.get_Tarifa() / 100
                         cc = aa / bb
                         totals_taxable_vals[tax_iva_id.id] += line.get_MontoTotal() * cc
-                        totals_exonerado_vals[tax_iva_id.id] += line.get_MontoTotal() - (line.get_MontoTotal() * cc)
+                        totals_exoneration_vals[tax_iva_id.id] += line.get_MontoTotal() - (line.get_MontoTotal() * cc)
                     else:
                         if iva_tax_rate_code == '01':
                             totals_exempt_vals[tax_iva_id.id] += line.get_MontoTotal()
@@ -683,8 +671,8 @@ class Document(models.Model):
         dict_total["total_taxable"] = total_taxable
         total_exempt = sum([v for k, v in totals_exempt_vals.items()])
         dict_total["total_exempt"] = total_exempt
-        total_exonerado = sum([v for k, v in totals_exonerado_vals.items()])
-        dict_total["total_exonerado"] = total_exonerado
+        total_exoneration = sum([v for k, v in totals_exoneration_vals.items()])
+        dict_total["total_exonerado"] = total_exoneration
         return dict_total
 
     def _construct_tax_excluded(self, price, line):
@@ -750,12 +738,12 @@ class Document(models.Model):
             ]
         )
 
-        total_servicio_gravado = 0.0
-        total_servicio_exento = 0.0
-        total_mercaderia_gravado = 0.0
-        total_mercaderia_exento = 0.0
-        total_mercaderia_exonerado = 0.0
-        totalServExonerado = 0.0
+        total_taxed_service = 0.00
+        total_exempt_service = 0.00
+        total_taxed_product = 0.00
+        total_exempt_product = 0.00
+        total_product_exonerated = 0.00
+        total_service_exonerated = 0.00
         base_subtotal = 0.0
         for i, line in enumerate(self._iterable_products_xml(lines),  1):
             discount_amount = 0.0
@@ -767,7 +755,6 @@ class Document(models.Model):
             if not display_type:
                 total_impuestos = 0.0
                 product_id = line.product_id
-
                 if self.invoice_id:
                     quantity = line.quantity
                     taxes = line.tax_ids
@@ -826,8 +813,14 @@ class Document(models.Model):
                 else:
                     item.set_UnidadMedida('Unid')
 
-                item.set_Detalle(self.limit(line.name, 160))
+                if self.invoice_id:
+                    line_name = line.name or line.product_id.name
+                else:
+                    if 'order_id' in self._fields:
+                        line_name = line.full_product_name
 
+                # item.set_Detalle(self.limit(line.name, 160))
+                item.set_Detalle(self.limit(line_name, 160))
                 price_unit = round(price_unit_untaxed, 5)
                 base_line = abs(round(price_unit * quantity, 5))
                 item.set_MontoTotal(base_line)
@@ -921,10 +914,10 @@ class Document(models.Model):
                 item.set_MontoTotalLinea(abs(monto_total_linea))
                 detail.add_LineaDetalle(item)
 
-        if total_mercaderia_exonerado == total_mercaderia_exento:
-            total_mercaderia_exonerado = 0
-        if totalServExonerado == total_servicio_exento:
-            totalServExonerado = 0
+        if total_product_exonerated == total_taxed_product:
+            total_product_exonerated = 0
+        if total_service_exonerated == total_exempt_service:
+            total_service_exonerated = 0
 
         cedoc.set_DetalleServicio(detail)
         total_service = self._get_item_total_vals(cedoc, detailed_type=['service'], indicator_prod_service=2)
@@ -932,13 +925,13 @@ class Document(models.Model):
         totals_vals = {"TotalServ": total_service,
                        "TotalMercancias": total_product}
         if totals_vals["TotalServ"]:
-            total_servicio_gravado = totals_vals["TotalServ"]['total_taxable']
-            total_servicio_exento = totals_vals["TotalServ"]['total_exempt']
-            totalServExonerado = totals_vals["TotalServ"]['total_exonerado']
+            total_taxed_service = totals_vals["TotalServ"]['total_taxable']
+            total_exempt_service = totals_vals["TotalServ"]['total_exempt']
+            total_service_exonerated = totals_vals["TotalServ"]['total_exonerado']
         if totals_vals["TotalMercancias"]:
-            total_mercaderia_gravado = totals_vals["TotalMercancias"]['total_taxable']
-            total_mercaderia_exento = totals_vals["TotalMercancias"]['total_exempt']
-            total_mercaderia_exonerado = totals_vals["TotalMercancias"]['total_exonerado']
+            total_taxed_product = totals_vals["TotalMercancias"]['total_taxable']
+            total_exempt_product = totals_vals["TotalMercancias"]['total_exempt']
+            total_product_exonerated = totals_vals["TotalMercancias"]['total_exonerado']
 
         # resumen = classdoc.ResumenFacturaType(TotalComprobante=abs(self.xml_amount_total), CodigoTipoMoneda=None)
         resumen = classdoc.ResumenFacturaType(TotalComprobante=0.00, CodigoTipoMoneda=None)
@@ -955,20 +948,20 @@ class Document(models.Model):
             code_currency_type.set_TipoCambio(abs(rate))
 
         resumen.set_CodigoTipoMoneda(code_currency_type)
-        resumen.set_TotalServGravados(abs(total_servicio_gravado))
-        if self.voucher_type_id.code != '09' and totalServExonerado > 0.0:
-            resumen.set_TotalServExonerado(totalServExonerado)
-        resumen.set_TotalMercanciasGravadas(abs(total_mercaderia_gravado))
-        resumen.set_TotalMercanciasExentas(abs(total_mercaderia_exento))
-        resumen.set_TotalServExentos(abs(total_servicio_exento))
-        if self.voucher_type_id.code != '09' and total_mercaderia_exonerado > 0.0:
-            resumen.set_TotalMercExonerada(total_mercaderia_exonerado)
-        total_taxed = total_servicio_gravado + total_mercaderia_gravado
+        resumen.set_TotalServGravados(abs(total_taxed_service))
+        if self.voucher_type_id.code != '09' and total_service_exonerated > 0.0:
+            resumen.set_TotalServExonerado(total_service_exonerated)
+        resumen.set_TotalMercanciasGravadas(abs(total_taxed_product))
+        resumen.set_TotalMercanciasExentas(abs(total_exempt_product))
+        resumen.set_TotalServExentos(abs(total_exempt_service))
+        if self.voucher_type_id.code != '09' and total_service_exonerated > 0.0:
+            resumen.set_TotalMercExonerada(total_product_exonerated)
+        total_taxed = total_taxed_service + total_taxed_product
         resumen.set_TotalGravado(round(abs(total_taxed), 5))
         resumen.set_TotalExento(resumen.get_TotalMercanciasExentas() + resumen.get_TotalServExentos())
 
         if self.voucher_type_id.code not in ['09', '10']:
-            resumen.set_TotalExonerado(round(abs(totalServExonerado + total_mercaderia_exonerado), 5))
+            resumen.set_TotalExonerado(round(abs(total_service_exonerated + total_product_exonerated), 5))
         if self.voucher_type_id.code not in ['09', '10']:
             total_sale = float(resumen.get_TotalGravado()) + float(resumen.get_TotalExento()) + float(
                 resumen.get_TotalExonerado())
@@ -1094,19 +1087,19 @@ class Document(models.Model):
                 info_reference.set_TipoDoc(self.invoice_id.cod_doc_ref or "04")
             if self.invoice_id and self.invoice_id.cod_doc_ref != '13':
                 if self.voucher_type_code == '02':
-                    numero_ref = self.invoice_id.debit_origin_id.document_id.name
+                    key_numeric_ref = self.invoice_id.debit_origin_id.document_id.name
                 elif self.voucher_type_code == '03':
-                    numero_ref = self.invoice_id.numero_ref or reference_nc
+                    key_numeric_ref = self.invoice_id.numero_ref or reference_nc
                 else:
-                    numero_ref = "%s%s%s%s" % (
+                    key_numeric_ref = "%s%s%s%s" % (
                         self.terminal_id.location_id.code,
                         self.terminal_id.code,
                         self.invoice_id.cod_doc_ref,
                         str(self.invoice_id.numero_ref).zfill(10))
-                    numero_ref = self.invoice_id.gen_key_numeric(numero_ref)
-                if not numero_ref:
+                    key_numeric_ref = self.invoice_id.gen_key_numeric(key_numeric_ref)
+                if not key_numeric_ref:
                     raise UserError(_("There is not Clave numerica to modifier."))
-                info_reference.set_Numero(numero_ref)
+                info_reference.set_Numero(key_numeric_ref)
 
             if self.invoice_id.cod_doc_ref == '08':
                 date_issue = self.date_issue_ref
@@ -1277,21 +1270,21 @@ class Document(models.Model):
         qrcode_img = base64.b64encode(buffer.getvalue())
         self.QR_code = qrcode_img
 
-    def _l10n_cr_check_document_for_send(self):
+    def _l10n_cr_check_documents_for_send(self):
         """ Ensure the current records are eligible for sent to NETVUX.
 
                 """
         failed_documents = self.filtered(
-            lambda o: not (o.company_id.setting_id or o.company_id.parent_id.setting_id) and o.company_id.l10n_cr_country_code == 'CR')
+            lambda o: not (o.company_id.l10n_cr_auth_user or o.company_id.l10n_cr_auth_pass) and o.company_id.l10n_cr_country_code == 'CR')
         if failed_documents:
             invoices_str = ", ".join(failed_documents.mapped('name'))
             raise UserError(_("Documents %s not selected an interface in a company.", invoices_str))
 
-        failed_documents = self.filtered(
-            lambda o: not o.company_id.setting_id.environment and o.company_id.l10n_cr_country_code == 'CR')
-        if failed_documents:
-            invoices_str = ", ".join(failed_documents.mapped('name'))
-            raise UserError(_("Documents %s not selected an environment in a interface.", invoices_str))
+        # failed_documents = self.filtered(
+        #     lambda o: not o.company_id.setting_id.environment and o.company_id.l10n_cr_country_code == 'CR')
+        # if failed_documents:
+        #     invoices_str = ", ".join(failed_documents.mapped('name'))
+        #     raise UserError(_("Documents %s not selected an environment in a interface.", invoices_str))
 
         invoices = self
         return invoices

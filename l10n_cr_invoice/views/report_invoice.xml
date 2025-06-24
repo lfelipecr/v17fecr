@@ -177,6 +177,13 @@
             </tr>
         </xpath>
     </template>
+    <template id="document_tax_totals_company_currency_template_inherit"
+              inherit_id="account.document_tax_totals_company_currency_template">
+
+        <xpath expr="//div[hasclass('totals_taxes_company_currency')]" position="attributes">
+            <attribute name="t-if">not is_l10n_cr_invoice</attribute>
+        </xpath>
+    </template>
     <template id="l10n_cr_document_tax_totals_template" inherit_id="account.document_tax_totals_template">
         <xpath expr="//tr[@class='o_subtotal']" position="after">
             <t t-set="display_exonerated" t-value="is_l10n_cr_invoice and o.l10n_cr_has_exoneration and o.amount_exonerated and o.state == 'posted'"/>
