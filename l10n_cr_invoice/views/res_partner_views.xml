@@ -19,12 +19,20 @@
             <field name="vat" position="before">
                 <field name="identification_id" options="{'no_open': 1,'no_create': 1, 'no_create_edit': 1}"
                        invisible="'CR' not in fiscal_country_codes"/>
-                <field name="l10n_cr_activity_id" options="{'no_open': 1,'no_create': 1, 'no_create_edit': 1}"
-                       invisible="'CR' not in fiscal_country_codes"/>
+<!--                <field name="l10n_cr_activity_id" options="{'no_open': 1,'no_create': 1, 'no_create_edit': 1}"-->
+<!--                       invisible="'CR' not in fiscal_country_codes"/>-->
             </field>
             <field name="vat" position="attributes">
                 <attribute name="required">identification_id != False</attribute>
             </field>
+            <xpath expr="//form/sheet/notebook" position="before">
+                <group invisible="'CR' not in fiscal_country_codes">
+                    <group>
+                        <separator colspan="7"/>
+                        <field name="l10n_cr_activity_id"/>
+                    </group>
+                </group>
+            </xpath>
         </field>
     </record>
 </odoo>

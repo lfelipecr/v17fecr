@@ -26,7 +26,7 @@ class AccountMove(models.Model):
     # === BUSINESS METHODS ===#
     def _l10n_cr_action_gen_xml_MR(self):
         self.ensure_one()
-        ceconfig = self.company_id.setting_id or self.company_id.parent_id.setting_id
+        # ceconfig = self.company_id.setting_id or self.company_id.parent_id.setting_id
         terminal_id = self.env['ce.terminal'].search([('company_id', '=', self.company_id.id)], limit=1)
         if not terminal_id:
             raise ValidationError(_("There is not active Terminal"))
@@ -57,7 +57,8 @@ class AccountMove(models.Model):
         xml_f = open(signed_filename, 'rb')
         xml_file = xml_f.read()
         xml_encoded = bytes(xml_file)
-        hacienda_api = HaciendaApi(ceconfig)
+        # hacienda_api = HaciendaApi(ceconfig)
+        hacienda_api = HaciendaApi(company_id=self.company_id)
         xml_signed = hacienda_api.generate_signature(xml_encoded, HACIENDA_RESOLUTION_URL)
         _logger.info("##### MR FIRMADO: " + signed_filename)
         consecutivo = cedoc.get_NumeroConsecutivoReceptor()
@@ -68,8 +69,9 @@ class AccountMove(models.Model):
 
     def _l10n_cr_get_hacienda_status(self):
         company_id = self.company_id
-        ceconfig = company_id.setting_id or self.company_id.parent_id.setting_id
-        hacienda_api = HaciendaApi(ceconfig)
+        # ceconfig = company_id.setting_id or self.company_id.parent_id.setting_id
+        # hacienda_api = HaciendaApi(ceconfig)
+        hacienda_api = HaciendaApi(company_id=company_id)
         get_json = hacienda_api.getHaciendaStatus(self.l10n_cr_document_number)
         return get_json
 
@@ -119,7 +121,8 @@ class AccountMove(models.Model):
         xml_signed, consecutivo = self._l10n_cr_action_gen_xml_MR()
         data_sent['consecutivo'] = consecutivo
         ceconfig = company_id.setting_id
-        hacienda_api = HaciendaApi(ceconfig)
+        # hacienda_api = HaciendaApi(ceconfig)
+        hacienda_api = HaciendaApi(company_id=company_id)
 
         try:
             post_json = hacienda_api.postMR(data_sent, xml_signed)
