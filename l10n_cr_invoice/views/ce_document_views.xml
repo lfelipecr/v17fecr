@@ -6,7 +6,7 @@
         <field name="arch" type="xml">
             <form string="Document" create="0" duplicate="false" delete="0">
                 <header>
-                    <button name="genXML" type="object" string="GenXML" class="oe_highlight"
+                    <button name="action_gen_xml" type="object" string="GenXML" class="oe_highlight"
                             invisible="xml_file != False"/>
                     <button name="action_send_to_hacienda" type="object" string="Enviar a Hacienda"
                             invisible="ind_state != 'not_sent'"

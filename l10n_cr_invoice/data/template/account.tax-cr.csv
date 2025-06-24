@@ -10,6 +10,7 @@
 "account_tax_01_07","01","07","consu","IVA 8% (Transitorio)","IVA 8% (Transitorio)","8.0","percent","sale","tax_group_07"
 "account_tax_01_08","01","01","consu","IVA 0% (No deducible)","IVA 0% (No deducible)","0.0","percent","purchase","tax_group_01"
 "account_tax_01_09","01","08","consu","IVA","IVA General 13%","0.0","percent","purchase","tax_group_01"
+"account_tax_01_10","01","10","consu","IVA (Exento exportacion)","IVA (Exento exportacion)","0.0","percent","sale","tax_group_01"
 "account_tax_01_99","99","","consu","Otros","Otros","","percent","sale","tax_group_99"
 "account_tax_01_011","01","01","consu","IVA (Exento)","IVA (Exento)","0.0","percent","purchase","tax_group_01"
 "account_tax_01_022","01","02","consu","IVA 1% (Tarifa Reducida)","IVA 1% (Tarifa Reducida)","1.0","percent","purchase","tax_group_02"

@@ -368,7 +368,7 @@ class AccountMove(models.Model):
                 doc_id.date_issue_ref = self.date_issue_ref or None
 
             self.document_id = doc_id.id
-            doc_id.genXML(reference_nc)
+            doc_id.action_gen_xml(reference_nc)
             return doc_id
 
     def _prepare_document_additional_values(self):

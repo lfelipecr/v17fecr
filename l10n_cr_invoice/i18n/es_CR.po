@@ -478,7 +478,10 @@ msgstr ""
 
 #. module: l10n_cr_invoice
 #: model:ir.actions.act_window,name:l10n_cr_invoice.action_payment_term_type
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_bank_statement_line__payment_term_type_id
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_move__payment_term_type_id
 #: model:ir.ui.menu,name:l10n_cr_invoice.menu_payment_term_type
+#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.ce_document_view_search
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_payment_term_type_form
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_payment_term_type_tree
 msgid "Condition Sale"
@@ -844,6 +847,7 @@ msgstr "Actividades económicas"
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_document__economic_activity_id
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_res_company__economic_activity_ids
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_terminal__economic_activity_id
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_res_partner__l10n_cr_activity_id
 msgid "Economic Activity"
 msgstr "Actividad económica"
 
