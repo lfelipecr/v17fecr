@@ -71,29 +71,13 @@ class AccountMove(models.Model):
         invoices = self._l10n_cr_check_moves_for_send()
         for move in invoices:
             company_id = move.company_id
-            # ceconfig = company_id.setting_id or self.company_id.parent_id.setting_id
-            # hacienda_api = HaciendaApi(ceconfig)
             hacienda_api = HaciendaApi(company_id=company_id)
             get_json = hacienda_api.getHaciendaStatus(move.l10n_cr_document_number)
             return get_json
 
-        # company_id = self.company_id
-        # # ceconfig = company_id.setting_id or self.company_id.parent_id.setting_id
-        # # hacienda_api = HaciendaApi(ceconfig)
-        # hacienda_api = HaciendaApi(company_id=company_id)
-        # get_json = hacienda_api.getHaciendaStatus(self.l10n_cr_document_number)
-        # return get_json
-
     # ===== BUTTONS =====
 
     def action_consultatrackids(self):
-        # company_id = self.company_id
-        # ceconfig_id = company_id.setting_id or company_id.parent_id.setting_id
-        # if not ceconfig_id:
-        #     action = self.env.ref("base.action_res_company_form")
-        #     msg = _("Must be selected an Environment in a Company.")
-        #     raise RedirectWarning(msg, action.id, _("Go to Setting"))
-
         vals = self._l10n_cr_get_hacienda_status()
         return {
             'type': 'ir.actions.client',

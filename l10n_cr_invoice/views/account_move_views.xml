@@ -130,10 +130,6 @@
             <field name="name" position="after">
                 <field name="l10n_cr_document_number" string="Consecutive" optional="show"/>
             </field>
-<!--            <field name="amount_untaxed_signed" position="replace">-->
-<!--                <field name="amount_untaxed" string="Subtotal" sum="Subtotal" optional="show"/>-->
-<!--                <field name="amount_tax" string="Impuesto" sum="Total" optional="show"/>-->
-<!--            </field>-->
             <field name="status_in_payment" position="before">
                 <field name="ind_state" widget="badge" optional="show"
                        decoration-success="ind_state == 'aceptado'"
