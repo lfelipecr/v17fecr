@@ -4,6 +4,22 @@ from odoo import models, fields, api, _
 from datetime import datetime, timedelta, date
 from odoo.exceptions import ValidationError
 
+DESCRIPTION_INSTITUTION_CODE = [
+    ('01', 'Ministerio de Hacienda'),
+    ('02', 'Ministerio de Relaciones Exteriores y Culto'),
+    ('03', 'Ministerio de Agricultura y Ganadería'),
+    ('04', 'Ministerio de Economía, Industria y Comercio'),
+    ('05', 'Cruz Roja Costarricense'),
+    ('06', 'Asociación Obras del Espíritu Santo'),
+    ('07', 'Asociación Obras del Espíritu Santo'),
+    ('08', 'Federación Cruzada Nacional de protección al Anciano (Fecrunapa)'),
+    ('09', 'Escuela de Agricultura de la Región Húmeda (EARTH)'),
+    ('10', 'Instituto Centroamericano de Administración de Empresas (INCAE)'),
+    ('11', 'Instituto Centroamericano de Administración de Empresas (INCAE)'),
+    ('12', 'Autoridad Reguladora de los Servicios Públicos (Aresep)'),
+    ('99', 'Otros'),
+]
+
 
 class ResPartner(models.Model):
     _inherit = "res.partner"
@@ -16,7 +32,8 @@ class ResPartner(models.Model):
     l10n_cr_exoneration_authorization = fields.Boolean('Exoneration or Authorization')
     l10n_cr_document_type_id = fields.Many2one('ce.exoneration.type',
                                                string='Tipo de Documento de Exoneracion o Autorizacion')
-    l10n_cr_institution_name = fields.Char('Nombre de Institucion', size=160)
+    # l10n_cr_institution_name = fields.Char('Nombre de Institucion', size=160)
+    l10n_cr_institution_name = fields.Selection(DESCRIPTION_INSTITUTION_CODE, 'Nombre de Institucion')
     l10n_cr_exoneration_name = fields.Char(string='Nombre')
     l10n_cr_document_number = fields.Char('Numero de Documento', size=17)
     l10n_cr_issue_date = fields.Datetime('Fecha de Emision')
