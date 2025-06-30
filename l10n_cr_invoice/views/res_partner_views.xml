@@ -22,6 +22,9 @@
 <!--                <field name="l10n_cr_activity_id" options="{'no_open': 1,'no_create': 1, 'no_create_edit': 1}"-->
 <!--                       invisible="'CR' not in fiscal_country_codes"/>-->
             </field>
+            <xpath expr="//div[hasclass('o_address_format')]/.." position="inside">
+                <field name="l10n_cr_exoneration_authorization" invisible="'CR' not in fiscal_country_codes"/>
+            </xpath>
             <field name="vat" position="attributes">
                 <attribute name="required">identification_id != False</attribute>
             </field>
