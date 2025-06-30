@@ -100,11 +100,11 @@ class FacturaElectronicaCompra(GeneratedsSuper):
     def set_ProveedorSistemas(self, ProveedorSistemas):
         self.ProveedorSistemas = ProveedorSistemas
 
-    def get_CodigoActividad(self):
-        return self.CodigoActividad
+    def get_CodigoActividadReceptor(self):
+        return self.CodigoActividadReceptor
 
-    def set_CodigoActividad(self, CodigoActividad):
-        self.CodigoActividad = CodigoActividad
+    def set_CodigoActividadReceptor(self, CodigoActividadReceptor):
+        self.CodigoActividadReceptor = CodigoActividadReceptor
 
     def get_NumeroConsecutivo(self):
         return self.NumeroConsecutivo
@@ -200,7 +200,7 @@ class FacturaElectronicaCompra(GeneratedsSuper):
         if (
                 self.Clave is not None or
                 self.ProveedorSistemas is not None or
-                self.CodigoActividad is not None or
+                self.CodigoActividadReceptor is not None or
                 self.NumeroConsecutivo is not None or
                 self.FechaEmision is not None or
                 self.Emisor is not None or
