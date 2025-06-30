@@ -221,6 +221,9 @@ class AccountMove(models.Model):
             if partner.identification_id.code == "06" and voucher_type_id.code != "08":
                 raise UserError(_("El código del tipo de No Contribuyente sole se Se permite en la FEC."))
 
+            if voucher_type_id.code == "09" and partner.l10n_cr_exoneration_authorization:
+                raise UserError(_("No debe de ser utilizado exoneraciones en el tipo de comprobante “Factura electrónica de Exportación”"))
+
     def _get_invoice_report_filename(self, extension='pdf'):
         """ Get the filename of the generated invoice report with extension file. """
         self.ensure_one()
@@ -412,4 +415,4 @@ class MoveLine(models.Model):
     _inherit = "account.move.line"
 
     l10n_cr_discount_type_code = fields.Selection(selection=L10N_CR_DESCRIPTION_DISCOUNT_TYPE_CODE,
-                                                  string="Discount Type Code")
+                                                  string="Discount Type Code", help="NOTA 20: ANEXOS y ESTRCUTURAS",)
