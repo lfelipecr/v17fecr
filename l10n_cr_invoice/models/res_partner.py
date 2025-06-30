@@ -33,7 +33,7 @@ class ResPartner(models.Model):
     l10n_cr_document_type_id = fields.Many2one('ce.exoneration.type',
                                                string='Tipo de Documento de Exoneracion o Autorizacion')
     # l10n_cr_institution_name = fields.Char('Nombre de Institucion', size=160)
-    l10n_cr_institution_name = fields.Selection(DESCRIPTION_INSTITUTION_CODE, 'Nombre de Institucion')
+    l10n_cr_institution_name = fields.Selection(DESCRIPTION_INSTITUTION_CODE, 'Nombre de Institucion', help="NOTA 23: ANEXOS y ESTRCUTURAS")
     l10n_cr_exoneration_name = fields.Char(string='Nombre')
     l10n_cr_document_number = fields.Char('Numero de Documento', size=17)
     l10n_cr_issue_date = fields.Datetime('Fecha de Emision')
