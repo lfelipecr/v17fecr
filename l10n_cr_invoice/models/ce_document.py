@@ -373,11 +373,11 @@ class Document(models.Model):
         else:
             partner_id = self.company_id.partner_id
 
-        emisor_name = partner_id.name.replace('&', ' ')
-        emisor_name = self.limit(emisor_name, 80)
+        sender_name = partner_id.name.replace('&', ' ')
+        sender_name = self.limit(sender_name, 80)
         if not partner_id.identification_id:
             raise ValidationError(_('Your company has not defined a Tax Identification Number Type'))
-        identificacion = classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
+        identification = classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
                                                      Numero=partner_id.vat)
         if (self.voucher_type_code != '08' and self.invoice_type != 'in_refund') and not partner_id.email:
             raise ValidationError(_('Your company has not defined an email which is mandatory'))
@@ -388,10 +388,29 @@ class Document(models.Model):
             raise ValidationError(_('Your Company is missing some address required values (State, Canton or Distrito)'))
 
         if voucher_type_code == '10':
-            emisor = classdoc.EmisorType(Nombre=emisor_name,
-                                         Identificacion=identificacion,
+            sender = classdoc.EmisorType(Nombre=sender_name,
+                                         Identificacion=identification,
                                          CorreoElectronico=partner_id.email)
         else:
+            if not partner_id.state_id:
+                raise ValidationError(_('The province of partner must be required.'))
+            if partner_id.state_id:
+                if not partner_id.state_id.code:
+                    raise ValidationError(
+                        'La Provincia del cliente seleccionado no tiene codigo para Hacienda, favor corregir!')
+            if not partner_id.canton_id:
+                raise ValidationError(_('Then canton of partner must be required.'))
+            if partner_id.canton_id:
+                if not partner_id.canton_id.code:
+                    raise ValidationError(
+                        'El canton del cliente seleccionado no tiene codigo para Hacienda, favor corregir!')
+            if not partner_id.distrito_id:
+                raise ValidationError(_('Then distrito of partner must be required.'))
+            if partner_id.distrito_id:
+                if not partner_id.distrito_id.code:
+                    raise ValidationError(
+                        'El distrito del cliente seleccionado no tiene codigo para Hacienda, favor corregir!')
+
             ubicacion = classdoc.UbicacionType(Provincia=self.char_or_int(partner_id.state_id.code),
                                                Canton=self.char_or_int(partner_id.canton_id.code),
                                                Distrito=self.char_or_int(partner_id.distrito_id.code),
@@ -401,21 +420,21 @@ class Document(models.Model):
             if partner_id.neighborhood_id.name:
                 ubicacion.set_Barrio(self.limit(partner_id.neighborhood_id.name, 50))
 
-            emisor = classdoc.EmisorType(Nombre=emisor_name,
-                                         Identificacion=identificacion,
+            sender = classdoc.EmisorType(Nombre=sender_name,
+                                         Identificacion=identification,
                                          Ubicacion=ubicacion if self.voucher_type_code != '08' else None,
                                          CorreoElectronico=self.voucher_type_code != '08' and partner_id.email or None)
 
         if voucher_type_code != '10' and partner_id.commercial_name:
-            emisor_commercial_name = partner_id.commercial_name.replace('&', ' ')
-            emisor.set_NombreComercial(self.limit(emisor_commercial_name, 80))
+            sender_commercial_name = partner_id.commercial_name.replace('&', ' ')
+            sender.set_NombreComercial(self.limit(sender_commercial_name, 80))
         if voucher_type_code != '10' and partner_id.phone or partner_id.mobile:
             tel = partner_id.phone if partner_id.phone else partner_id.mobile
             phone = phonenumbers.parse(tel, 'CR')
-            emisor.set_Telefono(classdoc.TelefonoType(CodigoPais=phone.country_code,
+            sender.set_Telefono(classdoc.TelefonoType(CodigoPais=phone.country_code,
                                                       NumTelefono=phone.national_number))
 
-        return emisor
+        return sender
 
     def gen_receptor(self, classdoc):
         """Logica y validaciones del receptor de tipo de documento.
@@ -465,13 +484,13 @@ class Document(models.Model):
             if not partner_id.street:
                 raise ValidationError(_('The buyer has not defined a street.'))
 
-            receptor_name = self.limit(partner_id.name, 80)
-            receptor = classdoc.ReceptorType(Nombre=receptor_name, Identificacion=None)
-            receptor.set_Identificacion(classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
+            receiver_name = self.limit(partner_id.name, 80)
+            receiver = classdoc.ReceptorType(Nombre=receiver_name, Identificacion=None)
+            receiver.set_Identificacion(classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
                                                                     Numero=partner_id.vat))
             if partner_id.commercial_name:
-                receptor_commercial_name = partner_id.commercial_name.replace('&', ' ')
-                receptor.set_NombreComercial(self.limit(receptor_commercial_name, 80))
+                receiver_commercial_name = partner_id.commercial_name.replace('&', ' ')
+                receiver.set_NombreComercial(self.limit(receiver_commercial_name, 80))
 
             # if voucher_type_code != '10':
             if partner_id.state_id and partner_id.canton_id and partner_id.distrito_id:
@@ -483,24 +502,24 @@ class Document(models.Model):
                 if partner_id.neighborhood_id.name:
                     ubicacion.set_Barrio(self.limit(partner_id.neighborhood_id.name, 50))
 
-                receptor.set_Ubicacion(ubicacion)
+                receiver.set_Ubicacion(ubicacion)
 
             if partner_id.phone or partner_id.mobile:
                 tel = partner_id.phone if partner_id.phone else partner_id.mobile
                 phone = phonenumbers.parse(tel, 'CR')
-                receptor.set_Telefono(
+                receiver.set_Telefono(
                     classdoc.TelefonoType(CodigoPais=phone.country_code,
                                           NumTelefono=phone.national_number))
             if partner_id.email:
-                receptor.set_CorreoElectronico(partner_id.email)
+                receiver.set_CorreoElectronico(partner_id.email)
 
-            return receptor
+            return receiver
         elif voucher_type_code == '10':
-            receptor_name = self.limit(partner_id.name, 80)
-            receptor = classdoc.ReceptorType(Nombre=receptor_name, Identificacion=None)
-            receptor.set_Identificacion(classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
+            receiver_name = self.limit(partner_id.name, 80)
+            receiver = classdoc.ReceptorType(Nombre=receiver_name, Identificacion=None)
+            receiver.set_Identificacion(classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
                                                                     Numero=partner_id.vat))
-            return receptor
+            return receiver
 
         elif voucher_type_code == '09':
             """Factura electrónica de exportación"""
@@ -509,12 +528,12 @@ class Document(models.Model):
                 raise ValidationError(_('Debe especificar Tipo de identificacion.'))
             if not partner_id.vat:
                 raise ValidationError(_('Debe especificar VAT.'))
-            receptor_name = self.limit(partner_id.name, 80)
-            receptor = classdoc.ReceptorType(Nombre=receptor_name, Identificacion=None)
+            receiver_name = self.limit(partner_id.name, 80)
+            receiver = classdoc.ReceptorType(Nombre=receiver_name, Identificacion=None)
             if partner_id.email:
-                receptor.set_CorreoElectronico(partner_id.email)
+                receiver.set_CorreoElectronico(partner_id.email)
 
-            return receptor
+            return receiver
         else:
             """ TE, NC y ND"""
 
@@ -523,15 +542,15 @@ class Document(models.Model):
             if not partner_id.vat:
                 raise ValidationError(_('Debe especificar VAT.'))
 
-            receptor_name = self.limit(partner_id.name, 80)
-            receptor = classdoc.ReceptorType(Nombre=receptor_name, Identificacion=None)
+            receiver_name = self.limit(partner_id.name, 80)
+            receiver = classdoc.ReceptorType(Nombre=receiver_name, Identificacion=None)
 
             if partner_id.commercial_name:
                 receptor_commercial_name = partner_id.commercial_name.replace('&', ' ')
-                receptor.set_NombreComercial(self.limit(receptor_commercial_name, 80))
+                receiver.set_NombreComercial(self.limit(receptor_commercial_name, 80))
 
             if partner_id.country_id == self.env.ref("base.cr"):
-                receptor.set_Identificacion(classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
+                receiver.set_Identificacion(classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
                                                                         Numero=partner_id.vat))
                 if partner_id.state_id and partner_id.canton_id and partner_id.distrito_id:
                     ubicacion = classdoc.UbicacionType(Provincia=self.char_or_int(partner_id.state_id.code),
@@ -541,21 +560,21 @@ class Document(models.Model):
                         ubicacion.set_Barrio(self.limit(partner_id.neighborhood_id.name, 50))
 
                     ubicacion.set_OtrasSenas(self.limit(partner_id.street or "NA", 250))
-                    receptor.set_Ubicacion(ubicacion)
+                    receiver.set_Ubicacion(ubicacion)
             else:
-                receptor.set_IdentificacionExtranjero(self.limit(partner_id.vat, 20))
-                receptor.set_OtrasSenasExtranjero(partner_id.street or "NA")
+                receiver.set_IdentificacionExtranjero(self.limit(partner_id.vat, 20))
+                receiver.set_OtrasSenasExtranjero(partner_id.street or "NA")
 
             if partner_id.phone or partner_id.mobile:
                 tel = partner_id.phone if partner_id.phone else partner_id.mobile
                 phone = phonenumbers.parse(tel, 'CR')
-                receptor.set_Telefono(
+                receiver.set_Telefono(
                     classdoc.TelefonoType(CodigoPais=phone.country_code,
                                           NumTelefono=phone.national_number))
             if partner_id.email:
-                receptor.set_CorreoElectronico(partner_id.email)
+                receiver.set_CorreoElectronico(partner_id.email)
 
-            return receptor
+            return receiver
 
     def _get_other_charges(self, classdoc):
         """ Otros cargos que forman parte del costo total de la línea de detalle.
