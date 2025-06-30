@@ -713,15 +713,8 @@ class Document(models.Model):
 
         exoneration = False
 
-        if (self.invoice_id.fiscal_position_id
-                and self.invoice_id.fiscal_position_id.exoneration_id
-                and not self.invoice_id.exoneration_id
+        if (self.invoice_id.partner_id.l10n_cr_exoneration_authorization
                 and self.voucher_type_id.code != '09'):
-            exoneration = True
-            self.invoice_id.exoneration_id = self.invoice_id.fiscal_position_id.exoneration_id
-        elif (self.invoice_id.fiscal_position_id
-              and self.invoice_id.exoneration_id
-              and self.voucher_type_id.code != '09'):
             exoneration = True
 
         tax_data = self.get_taxed_amount_data(lines)
@@ -860,22 +853,37 @@ class Document(models.Model):
 
                     if exoneration:
                         fpos = self.invoice_id.fiscal_position_id
-                        exo_doc = self.invoice_id.exoneration_id
+                        # exo_doc = self.invoice_id.exoneration_id
 
                         for tax_map in fpos.tax_ids:
                             if tax_map.tax_dest_id.id == t.id and tax_map.tax_src_id.id == imp.id:
                                 purchase_amount = int(imp.amount - t.amount)
                                 porcentaje_exoneracion_calculo = float(purchase_amount) / 100
                                 monto_exoneracion = line.price_subtotal * porcentaje_exoneracion_calculo
-                                exoneration = classdoc.ExoneracionType(TipoDocumento=exo_doc.document_type_id.ce_code,
-                                                                       NumeroDocumento=exo_doc.document_number,
-                                                                       NombreInstitucion=exo_doc.institution_name,
-                                                                       FechaEmision=exo_doc.issue_date,
+                                exoneration = classdoc.ExoneracionType(TipoDocumento=self.partner_id.l10n_cr_document_type_id.ce_code,
+                                                                       NumeroDocumento=self.partner_id.l10n_cr_document_number,
+                                                                       NombreInstitucion=self.partner_id.l10n_cr_exoneration_name,
+                                                                       FechaEmision=self.partner_id.l10n_cr_issue_date,
                                                                        TarifaExonerada=purchase_amount,
                                                                        MontoExoneracion=monto_exoneracion,
                                                                        )
                                 impuesto.set_Exoneracion(exoneration)
                                 break
+
+                        # for tax_map in fpos.tax_ids:
+                        #     if tax_map.tax_dest_id.id == t.id and tax_map.tax_src_id.id == imp.id:
+                        #         purchase_amount = int(imp.amount - t.amount)
+                        #         porcentaje_exoneracion_calculo = float(purchase_amount) / 100
+                        #         monto_exoneracion = line.price_subtotal * porcentaje_exoneracion_calculo
+                        #         exoneration = classdoc.ExoneracionType(TipoDocumento=exo_doc.document_type_id.ce_code,
+                        #                                                NumeroDocumento=exo_doc.document_number,
+                        #                                                NombreInstitucion=exo_doc.institution_name,
+                        #                                                FechaEmision=exo_doc.issue_date,
+                        #                                                TarifaExonerada=purchase_amount,
+                        #                                                MontoExoneracion=monto_exoneracion,
+                        #                                                )
+                        #         impuesto.set_Exoneracion(exoneration)
+                        #         break
 
                     monto_impuesto = float(subtotal_line * imp.amount) / 100
                     impuesto.set_Monto(abs(monto_impuesto))
