@@ -68,6 +68,9 @@
         "web.report_assets_common": [
             "/l10n_cr_invoice/static/src/scss/layout_boxes_fe.scss",
         ],
+        'web.assets_backend': [
+            'l10n_cr_invoice/static/src/components/**/*',
+        ],
     },
     "external_dependencies": {
         "python": [
