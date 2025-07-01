@@ -110,7 +110,10 @@
                 <field name="xml_amount_tax" sum="Total Impuestos" widget="monetary"/>
                 <field name="xml_amount_total" sum="Total Comprobante" widget="monetary"/>
                 <field name="state_mail" widget="badge" decoration-success="state_mail == 'sent'"/>
-                <field name="ind_state" widget="badge" decoration-success="ind_state == 'aceptado'"/>
+                <field name="ind_state" widget="badge" optional="show"
+                       decoration-success="ind_state == 'aceptado'"
+                       decoration-danger="ind_state == 'rechazado'"
+                       decoration-info="ind_state == 'procesando'"/>
                 <field name="state" optional="hide"/>
             </tree>
         </field>
