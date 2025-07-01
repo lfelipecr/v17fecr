@@ -915,7 +915,7 @@ class Document(models.Model):
 
         cedoc.set_DetalleServicio(detail)
         total_service = self._get_item_total_vals(cedoc, detailed_type=['service'], indicator_prod_service=2)
-        total_product = self._get_item_total_vals(cedoc, detailed_type=['consu'], indicator_prod_service=1)
+        total_product = self._get_item_total_vals(cedoc, detailed_type=['consu', 'product'], indicator_prod_service=1)
         totals_vals = {"TotalServ": total_service,
                        "TotalMercancias": total_product}
         if totals_vals["TotalServ"]:

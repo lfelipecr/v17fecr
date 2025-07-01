@@ -149,7 +149,7 @@ class ReportIVADetails(models.AbstractModel):
         # report_iva = self.env["account.report.iva.analysis"].search_read(domain)
         # total_iva = sum([a['taxed_amount_1'] + a['taxed_amount_13'] for a in report_iva])
 
-        economic_activities = self.env.company.economic_activity_ids
+        economic_activities = self.env.company.l10n_cr_economic_activity_ids
 
         return {
             'economic_activities': economic_activities,
