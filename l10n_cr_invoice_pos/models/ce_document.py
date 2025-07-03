@@ -23,7 +23,7 @@ class Document(models.Model):
         res = super().get_origin_name()
         return self.order_id and self.order_id.name or res
 
-    def _add_informacion_referencia(self, cedoc, classdoc, reference_nc):
+    def _add_reference_information(self, cedoc, classdoc, reference_nc):
         # EXTENDS 'l10n_cr_invoice'
 
         info_reference = classdoc.InformacionReferenciaType()
@@ -40,7 +40,7 @@ class Document(models.Model):
             info_reference.set_Razon("Anulacion")
             cedoc.add_InformacionReferencia(info_reference)
         else:
-            super()._add_informacion_referencia(cedoc, classdoc, reference_nc)
+            super()._add_reference_information(cedoc, classdoc, reference_nc)
 
     def get_payment_way(self, cedoc=None, classdoc=None):
         # EXTENDS 'l10n_cr_invoice'

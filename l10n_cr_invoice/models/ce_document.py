@@ -242,7 +242,8 @@ class Document(models.Model):
                 cedoc.set_OtrosCargos(other_charges)
 
             cedoc = self._gen_detail_and_summary(cedoc, classdoc)
-            self._add_informacion_referencia(cedoc, classdoc, reference_nc)
+            # self._add_informacion_referencia(cedoc, classdoc, reference_nc)
+            self._add_reference_information(cedoc, classdoc, reference_nc)
         if voucher_type_code == '03':
             rootTag = 'NotaCreditoElectronica'
             classdoc = NC
@@ -262,7 +263,8 @@ class Document(models.Model):
                 cedoc.set_OtrosCargos(other_charges)
 
             cedoc = self._gen_detail_and_summary(cedoc, classdoc)
-            self._add_informacion_referencia(cedoc, classdoc, reference_nc)
+            # self._add_informacion_referencia(cedoc, classdoc, reference_nc)
+            self._add_reference_information(cedoc, classdoc, reference_nc)
         if voucher_type_code == '08':
             rootTag = 'FacturaElectronicaCompra'
             activity_code_buyer = '722003'
@@ -283,7 +285,8 @@ class Document(models.Model):
                 cedoc.set_OtrosCargos(other_charges)
 
             cedoc = self._gen_detail_and_summary(cedoc, classdoc)
-            self._add_informacion_referencia(cedoc, classdoc, None)
+            # self._add_informacion_referencia(cedoc, classdoc, None)
+            self._add_reference_information(cedoc, classdoc, None)
         if voucher_type_code == '09':
             rootTag = 'FacturaElectronicaExportacion'
             classdoc = FEE
@@ -682,9 +685,12 @@ class Document(models.Model):
                         else:
                             totals_taxable_vals[tax_iva_id.id] += line.get_MontoTotal()
 
-            if not tax_list and indicator_prod_service == 1:
-                # Se establece Mercaderia por omision de impuesto.
-                totals_exempt_vals[line.get_MontoTotal()] += line.get_MontoTotal()
+            # if not tax_list and indicator_prod_service == 1:
+            #     # Se establece Mercaderia por omision de impuesto.
+            #     totals_exempt_vals[line.get_MontoTotal()] += line.get_MontoTotal()
+
+            # if not tax_list and indicator_prod_service == line.indicator_prod_service:
+            #     totals_exempt_vals[line.get_MontoTotal()] += line.get_MontoTotal()
 
         total_taxable = sum([v for k, v in totals_taxable_vals.items()])
         dict_total["total_taxable"] = total_taxable
@@ -901,11 +907,11 @@ class Document(models.Model):
                                              and line.l10n_cr_has_exoneration
                                              and self.partner_id.l10n_cr_percentage_exoneration == 100.00
                                           else (
-                            impuesto.get_Monto()
-                            if not impuesto.get_Exoneracion()
-                            else
-                            impuesto.get_Monto() - impuesto.get_Exoneracion().get_MontoExoneracion()
-                        ))
+                                              impuesto.get_Monto()
+                                              if not impuesto.get_Exoneracion()
+                                              else
+                                              impuesto.get_Monto() - impuesto.get_Exoneracion().get_MontoExoneracion()
+                                          ))
                     else:
                         impuesto_neto = impuesto.get_Monto()
 
@@ -919,7 +925,8 @@ class Document(models.Model):
                     impuesto = classdoc.ImpuestoType(Codigo='01',
                                                      Tarifa=0.00,
                                                      CodigoTarifaIVA='01',
-                                                     Monto=0.00
+                                                     Monto=0.00,
+                                                     indicator_prod_service=2 if imp.tax_scope == 'service' else 1
                                                      )
                     item.add_Impuesto(impuesto)
 
@@ -930,16 +937,17 @@ class Document(models.Model):
                 item.set_MontoTotalLinea(abs(monto_total_linea))
                 detail.add_LineaDetalle(item)
 
-        if total_product_exonerated == total_taxed_product:
+        if total_product_exonerated == total_exempt_product:
             total_product_exonerated = 0
         if total_service_exonerated == total_exempt_service:
             total_service_exonerated = 0
 
         cedoc.set_DetalleServicio(detail)
-        total_service = self._get_item_total_vals(cedoc, detailed_type=['service'], indicator_prod_service=2)
-        total_product = self._get_item_total_vals(cedoc, detailed_type=['consu'], indicator_prod_service=1)
+        total_product = self._get_item_total_vals(cedoc, ['consu'], indicator_prod_service=1)  #1: product
+        total_service = self._get_item_total_vals(cedoc, ['service'], indicator_prod_service=2)  # 2: service
         totals_vals = {"TotalServ": total_service,
                        "TotalMercancias": total_product}
+        # totals_vals = totals_vals
         if totals_vals["TotalServ"]:
             total_taxed_service = totals_vals["TotalServ"]['total_taxable']
             total_exempt_service = totals_vals["TotalServ"]['total_exempt']
@@ -950,7 +958,7 @@ class Document(models.Model):
             total_product_exonerated = totals_vals["TotalMercancias"]['total_exonerado']
 
         # resumen = classdoc.ResumenFacturaType(TotalComprobante=abs(self.xml_amount_total), CodigoTipoMoneda=None)
-        resumen = classdoc.ResumenFacturaType(TotalComprobante=0.00, CodigoTipoMoneda=None)
+        summary = classdoc.ResumenFacturaType(TotalComprobante=0.00, CodigoTipoMoneda=None)
 
         if self.invoice_id:
             code_currency_type = classdoc.CodigoMonedaType(CodigoMoneda=self.invoice_id.currency_id.name)
@@ -963,31 +971,31 @@ class Document(models.Model):
             rate = round(1.0 / rate, 5)
             code_currency_type.set_TipoCambio(abs(rate))
 
-        resumen.set_CodigoTipoMoneda(code_currency_type)
-        resumen.set_TotalServGravados(abs(total_taxed_service))
+        summary.set_CodigoTipoMoneda(code_currency_type)
+        summary.set_TotalServGravados(abs(total_taxed_service))
         if self.voucher_type_id.code != '09' and total_service_exonerated > 0.0:
-            resumen.set_TotalServExonerado(total_service_exonerated)
-        resumen.set_TotalMercanciasGravadas(abs(total_taxed_product))
-        resumen.set_TotalMercanciasExentas(abs(total_exempt_product))
-        resumen.set_TotalServExentos(abs(total_exempt_service))
-        if self.voucher_type_id.code != '09' and total_service_exonerated > 0.0:
-            resumen.set_TotalMercExonerada(total_product_exonerated)
+            summary.set_TotalServExonerado(total_service_exonerated)
+        summary.set_TotalMercanciasGravadas(abs(total_taxed_product))
+        summary.set_TotalMercanciasExentas(abs(total_exempt_product))
+        summary.set_TotalServExentos(abs(total_exempt_service))
+        if self.voucher_type_id.code != '09' and total_product_exonerated > 0.0:
+            summary.set_TotalMercExonerada(total_product_exonerated)
         total_taxed = total_taxed_service + total_taxed_product
-        resumen.set_TotalGravado(round(abs(total_taxed), 5))
-        resumen.set_TotalExento(resumen.get_TotalMercanciasExentas() + resumen.get_TotalServExentos())
+        summary.set_TotalGravado(round(abs(total_taxed), 5))
+        summary.set_TotalExento(summary.get_TotalMercanciasExentas() + summary.get_TotalServExentos())
 
         if self.voucher_type_id.code not in ['09', '10']:
-            resumen.set_TotalExonerado(round(abs(total_service_exonerated + total_product_exonerated), 5))
+            summary.set_TotalExonerado(round(abs(total_service_exonerated + total_product_exonerated), 5))
         if self.voucher_type_id.code not in ['09', '10']:
-            total_sale = float(resumen.get_TotalGravado()) + float(resumen.get_TotalExento()) + float(
-                resumen.get_TotalExonerado())
+            total_sale = float(summary.get_TotalGravado()) + float(summary.get_TotalExento()) + float(
+                summary.get_TotalExonerado())
         else:
-            total_sale = float(resumen.get_TotalGravado()) + float(resumen.get_TotalExento())
+            total_sale = float(summary.get_TotalGravado()) + float(summary.get_TotalExento())
 
         if total_discount > 0.0:
-            resumen.set_TotalDescuentos(total_discount)
+            summary.set_TotalDescuentos(total_discount)
 
-        resumen.set_TotalVenta(abs(total_sale))
+        summary.set_TotalVenta(abs(total_sale))
 
         desglose_impuesto_data = self.get_desglose_impuesto_data(cedoc, classdoc)
         for impuesto_data in desglose_impuesto_data.values():
@@ -995,21 +1003,21 @@ class Document(models.Model):
                                                                      # CodigoTarifaIVA=impuesto_data['iva_tax_rate_code'],
                                                                      CodigoTarifaIVA=impuesto_data.get('iva_tax_rate_code', None),
                                                                      TotalMontoImpuesto=impuesto_data['amount_total'])
-            resumen.add_TotalDesgloseImpuesto(total_desglose_impuesto)
+            summary.add_TotalDesgloseImpuesto(total_desglose_impuesto)
 
-        resumen.set_TotalVentaNeta(float(resumen.get_TotalVenta()) - float(resumen.get_TotalDescuentos()))
-        resumen.set_TotalImpuesto(abs(total_iva))
+        summary.set_TotalVentaNeta(float(summary.get_TotalVenta()) - float(summary.get_TotalDescuentos()))
+        summary.set_TotalImpuesto(abs(total_iva))
         if cedoc.get_OtrosCargos():
             total_other_charges = sum([other.get_MontoCargo() for other in cedoc.get_OtrosCargos()])
-            resumen.set_TotalOtrosCargos(total_other_charges)
+            summary.set_TotalOtrosCargos(total_other_charges)
 
         # if self.voucher_type_code == '10':
-        resumen.set_MedioPago(self.get_payment_way(cedoc, classdoc))
+        summary.set_MedioPago(self.get_payment_way(cedoc, classdoc))
 
-        resumen.set_TotalComprobante(
-            abs(resumen.get_TotalVentaNeta() + resumen.get_TotalImpuesto() + resumen.get_TotalOtrosCargos()))
+        summary.set_TotalComprobante(
+            abs(summary.get_TotalVentaNeta() + summary.get_TotalImpuesto() + summary.get_TotalOtrosCargos()))
 
-        cedoc.set_ResumenFactura(resumen)
+        cedoc.set_ResumenFactura(summary)
         return cedoc
 
     def get_desglose_impuesto_data(self, cedoc=None, classdoc=None):
@@ -1056,6 +1064,7 @@ class Document(models.Model):
                     if tax_iva_id.id not in tax_total_values:
                         tax_total_values[tax_iva_id.id] = {
                             'tax_code': tax_code,
+                            'iva_tax_rate_code': iva_tax_rate_code,
                             'amount_total': line.get_ImpuestoNeto(),
                         }
                     else:
@@ -1086,7 +1095,7 @@ class Document(models.Model):
     #     """
     #     pass
 
-    def _add_informacion_referencia(self, cedoc, classdoc, reference_nc):
+    def _add_reference_information(self, cedoc, classdoc, reference_nc):
         """Informacion Referencia
 
                 :param object cedoc: Instancia del Elemento raiz.
