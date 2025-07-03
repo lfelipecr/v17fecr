@@ -6,6 +6,7 @@ from odoo import models, fields, api, _
 class ReferenceDocument(models.Model):
     _name = "ce.reference.document"
     _description = "Tipo de documento de referencia"
+    _order = "code asc"
 
     active = fields.Boolean(default=True)
     code = fields.Char()
@@ -20,6 +21,7 @@ class ReferenceDocument(models.Model):
 class ReferenceCode(models.Model):
     _name = "ce.reference.code"
     _description = "Codigos de referencia"
+    _order = "code asc"
 
     active = fields.Boolean(default=True)
     code = fields.Char()

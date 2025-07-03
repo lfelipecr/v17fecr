@@ -781,6 +781,10 @@ class Document(models.Model):
                     )
 
                 if self.voucher_type_code != "10" and not product_id.cabys_code:
+                    if self.voucher_type_code in ["02", "03"] and self.invoice_id and self.invoice_id.cod_referencia_id.code not in ["09", "09"]:
+                        raise ValidationError(
+                            f"El producto {product_id.name} carece de Codigo CABYS, no se puede generar XML. Origen: {self.get_origin_name()}")
+                    
                     raise ValidationError(
                         f"El producto {product_id.name} carece de Codigo CABYS, no se puede generar XML. Origen: {self.get_origin_name()}")
 
@@ -793,7 +797,6 @@ class Document(models.Model):
                 item = classdoc.LineaDetalleType(
                     NumeroLinea=i,
                     Cantidad=abs(quantity),
-                    # PrecioUnitario=abs(line.price_unit),
                     PrecioUnitario=abs(price_unit_untaxed),
                 )
                 if self.voucher_type_code in ["01", "04"]:
