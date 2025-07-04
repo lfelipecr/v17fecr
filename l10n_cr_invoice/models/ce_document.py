@@ -1350,10 +1350,6 @@ class Document(models.Model):
             return
         for doc in documents:
             company_id = doc.company_id
-            # ceconfig = company_id.setting_id or company_id.parent_id.setting_id
-            # if not ceconfig:
-            #     return
-
             # hacienda_api = HaciendaApi(ceconfig)
             hacienda_api = HaciendaApi(company_id=company_id)
 
@@ -1382,10 +1378,6 @@ class Document(models.Model):
                         doc.ind_state = 'error'
                         doc.message_post(subject='Error', body=response_text)
 
-                # if not doc.partner_id.email and doc.voucher_type_code != '04':
-                #     doc.message_post(subject='Email', body='No se envio el email porque la Empresa No tiene un e-mail')
-                #     doc.state_mail = 'not_mail'
-
     @api.model
     def _send_request_to_MH(self, max_doc=10, max_dias=1, tipo=None):
         """Consultar Facturas Hacienda"""
@@ -1398,7 +1390,6 @@ class Document(models.Model):
             if tipo:
                 list_domain = tipo
             documents = self.search([
-                # ('ind_state', 'in', ['recibido','procesando','not_sent','error'])
                 ('ind_state', 'in', list_domain),
                 ('create_date', '>=', fecha_origen)
             ], order='id', limit=max_doc)
