@@ -242,7 +242,8 @@ class Document(models.Model):
                 cedoc.set_OtrosCargos(other_charges)
 
             cedoc = self._gen_detail_and_summary(cedoc, classdoc)
-            self._add_informacion_referencia(cedoc, classdoc, reference_nc)
+            # self._add_informacion_referencia(cedoc, classdoc, reference_nc)
+            self._add_reference_information(cedoc, classdoc, reference_nc)
         if voucher_type_code == '03':
             rootTag = 'NotaCreditoElectronica'
             classdoc = NC
@@ -262,7 +263,8 @@ class Document(models.Model):
                 cedoc.set_OtrosCargos(other_charges)
 
             cedoc = self._gen_detail_and_summary(cedoc, classdoc)
-            self._add_informacion_referencia(cedoc, classdoc, reference_nc)
+            # self._add_informacion_referencia(cedoc, classdoc, reference_nc)
+            self._add_reference_information(cedoc, classdoc, reference_nc)
         if voucher_type_code == '08':
             rootTag = 'FacturaElectronicaCompra'
             activity_code_buyer = '722003'
@@ -283,7 +285,8 @@ class Document(models.Model):
                 cedoc.set_OtrosCargos(other_charges)
 
             cedoc = self._gen_detail_and_summary(cedoc, classdoc)
-            self._add_informacion_referencia(cedoc, classdoc, None)
+            # self._add_informacion_referencia(cedoc, classdoc, None)
+            self._add_reference_information(cedoc, classdoc, None)
         if voucher_type_code == '09':
             rootTag = 'FacturaElectronicaExportacion'
             classdoc = FEE
@@ -483,24 +486,24 @@ class Document(models.Model):
                 if partner_id.neighborhood_id.name:
                     ubicacion.set_Barrio(self.limit(partner_id.neighborhood_id.name, 50))
 
-                receptor.set_Ubicacion(ubicacion)
+                receiver.set_Ubicacion(ubicacion)
 
             if partner_id.phone or partner_id.mobile:
                 tel = partner_id.phone if partner_id.phone else partner_id.mobile
                 phone = phonenumbers.parse(tel, 'CR')
-                receptor.set_Telefono(
+                receiver.set_Telefono(
                     classdoc.TelefonoType(CodigoPais=phone.country_code,
                                           NumTelefono=phone.national_number))
             if partner_id.email:
-                receptor.set_CorreoElectronico(partner_id.email)
+                receiver.set_CorreoElectronico(partner_id.email)
 
-            return receptor
+            return receiver
         elif voucher_type_code == '10':
-            receptor_name = self.limit(partner_id.name, 80)
-            receptor = classdoc.ReceptorType(Nombre=receptor_name, Identificacion=None)
-            receptor.set_Identificacion(classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
+            receiver_name = self.limit(partner_id.name, 80)
+            receiver = classdoc.ReceptorType(Nombre=receiver_name, Identificacion=None)
+            receiver.set_Identificacion(classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
                                                                     Numero=partner_id.vat))
-            return receptor
+            return receiver
 
         elif voucher_type_code == '09':
             """Factura electrónica de exportación"""
@@ -509,12 +512,12 @@ class Document(models.Model):
                 raise ValidationError(_('Debe especificar Tipo de identificacion.'))
             if not partner_id.vat:
                 raise ValidationError(_('Debe especificar VAT.'))
-            receptor_name = self.limit(partner_id.name, 80)
-            receptor = classdoc.ReceptorType(Nombre=receptor_name, Identificacion=None)
+            receiver_name = self.limit(partner_id.name, 80)
+            receiver = classdoc.ReceptorType(Nombre=receiver_name, Identificacion=None)
             if partner_id.email:
-                receptor.set_CorreoElectronico(partner_id.email)
+                receiver.set_CorreoElectronico(partner_id.email)
 
-            return receptor
+            return receiver
         else:
             """ TE, NC y ND"""
 
@@ -523,15 +526,15 @@ class Document(models.Model):
             if not partner_id.vat:
                 raise ValidationError(_('Debe especificar VAT.'))
 
-            receptor_name = self.limit(partner_id.name, 80)
-            receptor = classdoc.ReceptorType(Nombre=receptor_name, Identificacion=None)
+            receiver_name = self.limit(partner_id.name, 80)
+            receiver = classdoc.ReceptorType(Nombre=receiver_name, Identificacion=None)
 
             if partner_id.commercial_name:
                 receptor_commercial_name = partner_id.commercial_name.replace('&', ' ')
-                receptor.set_NombreComercial(self.limit(receptor_commercial_name, 80))
+                receiver.set_NombreComercial(self.limit(receptor_commercial_name, 80))
 
             if partner_id.country_id == self.env.ref("base.cr"):
-                receptor.set_Identificacion(classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
+                receiver.set_Identificacion(classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
                                                                         Numero=partner_id.vat))
                 if partner_id.state_id and partner_id.canton_id and partner_id.distrito_id:
                     ubicacion = classdoc.UbicacionType(Provincia=self.char_or_int(partner_id.state_id.code),
@@ -541,21 +544,21 @@ class Document(models.Model):
                         ubicacion.set_Barrio(self.limit(partner_id.neighborhood_id.name, 50))
 
                     ubicacion.set_OtrasSenas(self.limit(partner_id.street or "NA", 250))
-                    receptor.set_Ubicacion(ubicacion)
+                    receiver.set_Ubicacion(ubicacion)
             else:
-                receptor.set_IdentificacionExtranjero(self.limit(partner_id.vat, 20))
-                receptor.set_OtrasSenasExtranjero(partner_id.street or "NA")
+                receiver.set_IdentificacionExtranjero(self.limit(partner_id.vat, 20))
+                receiver.set_OtrasSenasExtranjero(partner_id.street or "NA")
 
             if partner_id.phone or partner_id.mobile:
                 tel = partner_id.phone if partner_id.phone else partner_id.mobile
                 phone = phonenumbers.parse(tel, 'CR')
-                receptor.set_Telefono(
+                receiver.set_Telefono(
                     classdoc.TelefonoType(CodigoPais=phone.country_code,
                                           NumTelefono=phone.national_number))
             if partner_id.email:
-                receptor.set_CorreoElectronico(partner_id.email)
+                receiver.set_CorreoElectronico(partner_id.email)
 
-            return receptor
+            return receiver
 
     def _get_other_charges(self, classdoc):
         """ Otros cargos que forman parte del costo total de la línea de detalle.
@@ -1034,6 +1037,7 @@ class Document(models.Model):
                     if tax_iva_id.id not in tax_total_values:
                         tax_total_values[tax_iva_id.id] = {
                             'tax_code': tax_code,
+                            'iva_tax_rate_code': iva_tax_rate_code,
                             'amount_total': line.get_ImpuestoNeto(),
                         }
                     else:
@@ -1059,7 +1063,7 @@ class Document(models.Model):
         """
         pass
 
-    def _add_informacion_referencia(self, cedoc, classdoc, reference_nc):
+    def _add_reference_information(self, cedoc, classdoc, reference_nc):
         """Informacion Referencia
 
                 :param object cedoc: Instancia del Elemento raiz.

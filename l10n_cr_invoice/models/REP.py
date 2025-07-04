@@ -49,7 +49,7 @@ class ReciboElectronicoPago(GeneratedsSuper):
     superclass = None
 
     def __init__(self, Clave, ProveedorSistemas, NumeroConsecutivo, FechaEmision, Emisor,
-                 Receptor, CondicionVenta, PlazoCredito=0, CodigoActividadReceptor=None,
+                 Receptor, CondicionVenta, CodigoActividadReceptor=None,
                  DetalleServicio=None,
                  OtrosCargos=None, ResumenFactura=None, InformacionReferencia=None, Otros=None):
         self.original_tagname_ = None
@@ -65,7 +65,6 @@ class ReciboElectronicoPago(GeneratedsSuper):
         self.Emisor = Emisor
         self.Receptor = Receptor
         self.CondicionVenta = CondicionVenta
-        self.PlazoCredito = PlazoCredito
         self.DetalleServicio = DetalleServicio
         if OtrosCargos is None:
             self.OtrosCargos = []
@@ -139,12 +138,6 @@ class ReciboElectronicoPago(GeneratedsSuper):
     def set_CondicionVenta(self, CondicionVenta):
         self.CondicionVenta = CondicionVenta
 
-    def get_PlazoCredito(self):
-        return self.PlazoCredito
-
-    def set_PlazoCredito(self, PlazoCredito):
-        self.PlazoCredito = PlazoCredito
-
     def get_DetalleServicio(self):
         return self.DetalleServicio
 
@@ -202,7 +195,6 @@ class ReciboElectronicoPago(GeneratedsSuper):
                 self.Emisor is not None or
                 self.Receptor is not None or
                 self.CondicionVenta is not None or
-                self.PlazoCredito is not None or
                 self.DetalleServicio is not None or
                 self.OtrosCargos or
                 self.ResumenFactura is not None or
@@ -280,10 +272,6 @@ class ReciboElectronicoPago(GeneratedsSuper):
             outfile.write(bytes(('<CondicionVenta>%s</CondicionVenta>%s' % (
                 self.gds_encode(self.gds_format_string(quote_xml(self.CondicionVenta), input_name='CondicionVenta')),
                 eol_)).encode()))
-        if self.PlazoCredito is not None:
-            showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<PlazoCredito>%s</PlazoCredito>%s' % (
-                self.gds_format_integer(self.PlazoCredito, input_name='PlazoCredito'), eol_)).encode()))
         if self.DetalleServicio is not None:
             self.DetalleServicio.export(outfile, level, namespace_, name_='DetalleServicio', pretty_print=pretty_print)
         for OtrosCargos_ in self.OtrosCargos:
@@ -332,9 +320,6 @@ class ReciboElectronicoPago(GeneratedsSuper):
         elif nodeName_ == 'CondicionVenta':
             CondicionVenta_ = child_.text
             self.CondicionVenta = CondicionVenta_
-        elif nodeName_ == 'PlazoCredito':
-            PlazoCredito_ = child_.text
-            self.PlazoCredito = PlazoCredito_
         elif nodeName_ == 'DetalleServicio':
             obj_ = DetalleServicioType.factory()
             obj_.build(child_)
@@ -366,11 +351,10 @@ class EmisorType(GeneratedsSuper):
     subclass = None
     superclass = None
 
-    def __init__(self, Nombre, Identificacion, CorreoElectronico, NombreComercial=None, Telefono=None):
+    def __init__(self, Nombre, Identificacion, CorreoElectronico=None, Telefono=None):
         self.original_tagname_ = None
         self.Nombre = Nombre
         self.Identificacion = Identificacion
-        self.NombreComercial = NombreComercial
         self.Telefono = Telefono
         self.CorreoElectronico = CorreoElectronico
 
@@ -399,12 +383,6 @@ class EmisorType(GeneratedsSuper):
     def set_Identificacion(self, Identificacion):
         self.Identificacion = Identificacion
 
-    def get_NombreComercial(self):
-        return self.NombreComercial
-
-    def set_NombreComercial(self, NombreComercial):
-        self.NombreComercial = NombreComercial
-
     def get_Telefono(self):
         return self.Telefono
 
@@ -421,7 +399,6 @@ class EmisorType(GeneratedsSuper):
         if (
                 self.Nombre is not None or
                 self.Identificacion is not None or
-                self.NombreComercial is not None or
                 self.Telefono is not None or
                 self.CorreoElectronico is not None
         ):
@@ -465,11 +442,6 @@ class EmisorType(GeneratedsSuper):
                 self.gds_encode(self.gds_format_string(quote_xml(self.Nombre), input_name='Nombre')), eol_)).encode()))
         if self.Identificacion is not None:
             self.Identificacion.export(outfile, level, namespace_, name_='Identificacion', pretty_print=pretty_print)
-        if self.NombreComercial is not None:
-            showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<NombreComercial>%s</NombreComercial>%s' % (
-                self.gds_encode(self.gds_format_string(quote_xml(self.NombreComercial), input_name='NombreComercial')),
-                eol_)).encode()))
         if self.Telefono is not None:
             self.Telefono.export(outfile, level, namespace_, name_='Telefono', pretty_print=pretty_print)
         if self.CorreoElectronico is not None:
@@ -500,10 +472,6 @@ class EmisorType(GeneratedsSuper):
             obj_.build(child_)
             self.Identificacion = obj_
             obj_.original_tagname_ = 'Identificacion'
-        elif nodeName_ == 'NombreComercial':
-            NombreComercial_ = child_.text
-            NombreComercial_ = self.gds_validate_string(NombreComercial_, node, 'NombreComercial')
-            self.NombreComercial = NombreComercial_
         elif nodeName_ == 'Telefono':
             obj_ = TelefonoType.factory()
             obj_.build(child_)
@@ -519,13 +487,12 @@ class ReceptorType(GeneratedsSuper):
     subclass = None
     superclass = None
 
-    def __init__(self, Nombre, Identificacion, IdentificacionExtranjero=None, NombreComercial=None,
+    def __init__(self, Nombre, Identificacion, IdentificacionExtranjero=None,
                  OtrasSenasExtranjero=None, Telefono=None, CorreoElectronico=None):
         self.original_tagname_ = None
         self.Nombre = Nombre
         self.Identificacion = Identificacion
         self.IdentificacionExtranjero = IdentificacionExtranjero
-        self.NombreComercial = NombreComercial
         self.OtrasSenasExtranjero = OtrasSenasExtranjero
         self.Telefono = Telefono
         self.CorreoElectronico = CorreoElectronico
@@ -561,12 +528,6 @@ class ReceptorType(GeneratedsSuper):
     def set_IdentificacionExtranjero(self, IdentificacionExtranjero):
         self.IdentificacionExtranjero = IdentificacionExtranjero
 
-    def get_NombreComercial(self):
-        return self.NombreComercial
-
-    def set_NombreComercial(self, NombreComercial):
-        self.NombreComercial = NombreComercial
-
     def get_OtrasSenasExtranjero(self):
         return self.OtrasSenasExtranjero
 
@@ -590,7 +551,6 @@ class ReceptorType(GeneratedsSuper):
                 self.Nombre is not None or
                 self.Identificacion is not None or
                 self.IdentificacionExtranjero is not None or
-                self.NombreComercial is not None or
                 self.OtrasSenasExtranjero is not None or
                 self.Telefono is not None or
                 self.CorreoElectronico is not None
@@ -641,11 +601,6 @@ class ReceptorType(GeneratedsSuper):
             outfile.write(bytes(('<IdentificacionExtranjero>%s</IdentificacionExtranjero>%s' % (self.gds_encode(
                 self.gds_format_string(quote_xml(self.IdentificacionExtranjero),
                                        input_name='IdentificacionExtranjero')), eol_)).encode()))
-        if self.NombreComercial is not None:
-            showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<NombreComercial>%s</NombreComercial>%s' % (
-                self.gds_encode(self.gds_format_string(quote_xml(self.NombreComercial), input_name='NombreComercial')),
-                eol_)).encode()))
         if self.OtrasSenasExtranjero is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<OtrasSenasExtranjero>%s</OtrasSenasExtranjero>%s' % (self.gds_encode(
@@ -686,10 +641,6 @@ class ReceptorType(GeneratedsSuper):
             IdentificacionExtranjero_ = self.gds_validate_string(IdentificacionExtranjero_, node,
                                                                  'IdentificacionExtranjero')
             self.IdentificacionExtranjero = IdentificacionExtranjero_
-        elif nodeName_ == 'NombreComercial':
-            NombreComercial_ = child_.text
-            NombreComercial_ = self.gds_validate_string(NombreComercial_, node, 'NombreComercial')
-            self.NombreComercial = NombreComercial_
         elif nodeName_ == 'OtrasSenasExtranjero':
             OtrasSenasExtranjero_ = child_.text
             OtrasSenasExtranjero_ = self.gds_validate_string(OtrasSenasExtranjero_, node, 'OtrasSenasExtranjero')

@@ -210,7 +210,7 @@
             <field name="uom_type">bigger</field>
             <field name="active">False</field>
         </record>
-        <record id="uom.product_uom_floz" model="uom.uom">
+       <record id="uom.product_uom_floz" model="uom.uom">
             <field name="category_id" ref="uom.product_uom_categ_vol"/>
             <field name="name">fl oz</field>
             <field name="code">fl oz</field>

@@ -39,7 +39,6 @@ class TiqueteElectronico(GeneratedsSuper):
         self.Clave = Clave
         self.ProveedorSistemas = ProveedorSistemas
         self.CodigoActividadEmisor = CodigoActividadEmisor
-        self.CodigoActividadReceptor = CodigoActividadReceptor
         self.NumeroConsecutivo = NumeroConsecutivo
         self.FechaEmision = FechaEmision
         self.Emisor = Emisor
@@ -79,12 +78,6 @@ class TiqueteElectronico(GeneratedsSuper):
 
     def set_CodigoActividadEmisor(self, CodigoActividadEmisor):
         self.CodigoActividadEmisor = CodigoActividadEmisor
-
-    def get_CodigoActividadReceptor(self):
-        return self.CodigoActividadReceptor
-
-    def set_CodigoActividadReceptor(self, CodigoActividadReceptor):
-        self.CodigoActividadReceptor = CodigoActividadReceptor
 
     def get_NumeroConsecutivo(self):
         return self.NumeroConsecutivo
@@ -190,7 +183,6 @@ class TiqueteElectronico(GeneratedsSuper):
                 self.Clave is not None or
                 self.ProveedorSistemas is not None or
                 self.CodigoActividadEmisor is not None or
-                self.CodigoActividadReceptor is not None or
                 self.NumeroConsecutivo is not None or
                 self.FechaEmision is not None or
                 self.Emisor is not None or
@@ -255,12 +247,6 @@ class TiqueteElectronico(GeneratedsSuper):
             outfile.write(bytes(('<CodigoActividadEmisor>%s</CodigoActividadEmisor>%s' % (
                 self.gds_encode(
                     self.gds_format_string(quote_xml(self.CodigoActividadEmisor), input_name='CodigoActividadEmisor')),
-                eol_)).encode()))
-        if self.CodigoActividadReceptor is not None:
-            showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<CodigoActividadReceptor>%s</CodigoActividadReceptor>%s' % (
-                self.gds_encode(self.gds_format_string(quote_xml(self.CodigoActividadReceptor),
-                                                       input_name='CodigoActividadReceptor')),
                 eol_)).encode()))
         if self.NumeroConsecutivo is not None:
             showIndent(outfile, level, pretty_print)
