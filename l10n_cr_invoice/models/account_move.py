@@ -351,6 +351,9 @@ class AccountMove(models.Model):
             else:
                 default_data.update({'invoice_type': self.move_type})
 
+            if self.l10n_cr_buyer_activity_id:
+                default_data.update({'l10n_cr_buyer_activity_id': self.l10n_cr_buyer_activity_id.id})
+
             default_data.update(self._prepare_document_additional_values())
             doc_id = Document.create(default_data)
 

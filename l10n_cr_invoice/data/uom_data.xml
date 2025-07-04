@@ -150,8 +150,7 @@
             <field name="code">Spe</field>
             <field name="uom_type">smaller</field>
         </record>
-
-         <record id="product_uom_st" model="uom.uom">
+        <record id="product_uom_st" model="uom.uom">
             <field name="category_id" ref="product_uom_categ_service"/>
             <field name="name">Servicios Técnicos</field>
             <field name="factor" eval="1.0"/>
@@ -159,8 +158,7 @@
             <field name="code">St</field>
             <field name="uom_type">smaller</field>
         </record>
-
-         <record id="product_uom_os" model="uom.uom">
+        <record id="product_uom_os" model="uom.uom">
             <field name="category_id" ref="product_uom_categ_service"/>
             <field name="name">Otro Tipo de Servicio</field>
             <field name="factor" eval="1.0"/>
