@@ -242,7 +242,6 @@ class Document(models.Model):
                 cedoc.set_OtrosCargos(other_charges)
 
             cedoc = self._gen_detail_and_summary(cedoc, classdoc)
-            # self._add_informacion_referencia(cedoc, classdoc, reference_nc)
             self._add_reference_information(cedoc, classdoc, reference_nc)
         if voucher_type_code == '03':
             rootTag = 'NotaCreditoElectronica'
@@ -263,7 +262,6 @@ class Document(models.Model):
                 cedoc.set_OtrosCargos(other_charges)
 
             cedoc = self._gen_detail_and_summary(cedoc, classdoc)
-            # self._add_informacion_referencia(cedoc, classdoc, reference_nc)
             self._add_reference_information(cedoc, classdoc, reference_nc)
         if voucher_type_code == '08':
             rootTag = 'FacturaElectronicaCompra'
@@ -285,7 +283,6 @@ class Document(models.Model):
                 cedoc.set_OtrosCargos(other_charges)
 
             cedoc = self._gen_detail_and_summary(cedoc, classdoc)
-            # self._add_informacion_referencia(cedoc, classdoc, None)
             self._add_reference_information(cedoc, classdoc, None)
         if voucher_type_code == '09':
             rootTag = 'FacturaElectronicaExportacion'
@@ -657,7 +654,6 @@ class Document(models.Model):
         detail_lines = cedoc.get_DetalleServicio().get_LineaDetalle()
         for line in detail_lines:
             tax_list = list(filter(lambda t: t.indicator_prod_service == indicator_prod_service, line.get_Impuesto()))
-            # for tax in line.get_Impuesto():
             for tax in tax_list:
                 tax_code = tax.get_Codigo()
                 iva_tax_rate_code = tax.get_CodigoTarifaIVA()
