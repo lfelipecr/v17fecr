@@ -130,6 +130,8 @@ class PosOrder(models.Model):
                     record['clave_cr'] = order.clave_cr
                     record['voucher_number'] = order.voucher_type_id.name
                     record['QR_code'] = order.QR_code
+                    if order.reference_nc:
+                        record['reference_nc'] = order.reference_nc
 
         return res
 
@@ -185,6 +187,12 @@ class PosOrder(models.Model):
                 name=l10n_cr_document_name,
                 number=l10n_cr_document_number,
             )
+
+            if code == "03":
+                origin_document = self.env["ce.document"].search([('name', '=', reference_nc)])
+                if origin_document.voucher_type_code == "04":
+                    default_data.update(partner_id=False)
+
             doc_id = Document.create(default_data)
             doc_id.action_gen_xml(reference_nc=reference_nc)
             self.document_id = doc_id.id

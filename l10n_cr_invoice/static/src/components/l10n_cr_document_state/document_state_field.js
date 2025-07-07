@@ -22,7 +22,7 @@ export class L10nCrDocumentState extends SelectionField {
     static template = "l10n_cr_invoice.DocumentState";
 
     setup() {
-        console.log('dsds')
+        super.setup();
         this.popover = useService("popover");
         this.notification = useService("notification");
     }
