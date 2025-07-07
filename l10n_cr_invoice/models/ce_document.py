@@ -242,7 +242,6 @@ class Document(models.Model):
                 cedoc.set_OtrosCargos(other_charges)
 
             cedoc = self._gen_detail_and_summary(cedoc, classdoc)
-            # self._add_informacion_referencia(cedoc, classdoc, reference_nc)
             self._add_reference_information(cedoc, classdoc, reference_nc)
         if voucher_type_code == '03':
             rootTag = 'NotaCreditoElectronica'
@@ -263,7 +262,6 @@ class Document(models.Model):
                 cedoc.set_OtrosCargos(other_charges)
 
             cedoc = self._gen_detail_and_summary(cedoc, classdoc)
-            # self._add_informacion_referencia(cedoc, classdoc, reference_nc)
             self._add_reference_information(cedoc, classdoc, reference_nc)
         if voucher_type_code == '08':
             rootTag = 'FacturaElectronicaCompra'
@@ -285,7 +283,6 @@ class Document(models.Model):
                 cedoc.set_OtrosCargos(other_charges)
 
             cedoc = self._gen_detail_and_summary(cedoc, classdoc)
-            # self._add_informacion_referencia(cedoc, classdoc, None)
             self._add_reference_information(cedoc, classdoc, None)
         if voucher_type_code == '09':
             rootTag = 'FacturaElectronicaExportacion'
@@ -376,11 +373,11 @@ class Document(models.Model):
         else:
             partner_id = self.company_id.partner_id
 
-        emisor_name = partner_id.name.replace('&', ' ')
-        emisor_name = self.limit(emisor_name, 80)
+        sender_name = partner_id.name.replace('&', ' ')
+        sender_name = self.limit(sender_name, 80)
         if not partner_id.identification_id:
             raise ValidationError(_('Your company has not defined a Tax Identification Number Type'))
-        identificacion = classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
+        identification = classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
                                                      Numero=partner_id.vat)
         if (self.voucher_type_code != '08' and self.invoice_type != 'in_refund') and not partner_id.email:
             raise ValidationError(_('Your company has not defined an email which is mandatory'))
@@ -391,10 +388,29 @@ class Document(models.Model):
             raise ValidationError(_('Your Company is missing some address required values (State, Canton or Distrito)'))
 
         if voucher_type_code == '10':
-            emisor = classdoc.EmisorType(Nombre=emisor_name,
-                                         Identificacion=identificacion,
+            sender = classdoc.EmisorType(Nombre=sender_name,
+                                         Identificacion=identification,
                                          CorreoElectronico=partner_id.email)
         else:
+            if not partner_id.state_id:
+                raise ValidationError(_('The province of partner must be required.'))
+            if partner_id.state_id:
+                if not partner_id.state_id.code:
+                    raise ValidationError(
+                        'La Provincia del cliente seleccionado no tiene codigo para Hacienda, favor corregir!')
+            if not partner_id.canton_id:
+                raise ValidationError(_('Then canton of partner must be required.'))
+            if partner_id.canton_id:
+                if not partner_id.canton_id.code:
+                    raise ValidationError(
+                        'El canton del cliente seleccionado no tiene codigo para Hacienda, favor corregir!')
+            if not partner_id.distrito_id:
+                raise ValidationError(_('Then distrito of partner must be required.'))
+            if partner_id.distrito_id:
+                if not partner_id.distrito_id.code:
+                    raise ValidationError(
+                        'El distrito del cliente seleccionado no tiene codigo para Hacienda, favor corregir!')
+
             ubicacion = classdoc.UbicacionType(Provincia=self.char_or_int(partner_id.state_id.code),
                                                Canton=self.char_or_int(partner_id.canton_id.code),
                                                Distrito=self.char_or_int(partner_id.distrito_id.code),
@@ -404,21 +420,21 @@ class Document(models.Model):
             if partner_id.neighborhood_id.name:
                 ubicacion.set_Barrio(self.limit(partner_id.neighborhood_id.name, 50))
 
-            emisor = classdoc.EmisorType(Nombre=emisor_name,
-                                         Identificacion=identificacion,
+            sender = classdoc.EmisorType(Nombre=sender_name,
+                                         Identificacion=identification,
                                          Ubicacion=ubicacion if self.voucher_type_code != '08' else None,
                                          CorreoElectronico=self.voucher_type_code != '08' and partner_id.email or None)
 
         if voucher_type_code != '10' and partner_id.commercial_name:
-            emisor_commercial_name = partner_id.commercial_name.replace('&', ' ')
-            emisor.set_NombreComercial(self.limit(emisor_commercial_name, 80))
+            sender_commercial_name = partner_id.commercial_name.replace('&', ' ')
+            sender.set_NombreComercial(self.limit(sender_commercial_name, 80))
         if voucher_type_code != '10' and partner_id.phone or partner_id.mobile:
             tel = partner_id.phone if partner_id.phone else partner_id.mobile
             phone = phonenumbers.parse(tel, 'CR')
-            emisor.set_Telefono(classdoc.TelefonoType(CodigoPais=phone.country_code,
+            sender.set_Telefono(classdoc.TelefonoType(CodigoPais=phone.country_code,
                                                       NumTelefono=phone.national_number))
 
-        return emisor
+        return sender
 
     def gen_receptor(self, classdoc):
         """Logica y validaciones del receptor de tipo de documento.
@@ -468,13 +484,13 @@ class Document(models.Model):
             if not partner_id.street:
                 raise ValidationError(_('The buyer has not defined a street.'))
 
-            receptor_name = self.limit(partner_id.name, 80)
-            receptor = classdoc.ReceptorType(Nombre=receptor_name, Identificacion=None)
-            receptor.set_Identificacion(classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
+            receiver_name = self.limit(partner_id.name, 80)
+            receiver = classdoc.ReceptorType(Nombre=receiver_name, Identificacion=None)
+            receiver.set_Identificacion(classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
                                                                     Numero=partner_id.vat))
             if partner_id.commercial_name:
-                receptor_commercial_name = partner_id.commercial_name.replace('&', ' ')
-                receptor.set_NombreComercial(self.limit(receptor_commercial_name, 80))
+                receiver_commercial_name = partner_id.commercial_name.replace('&', ' ')
+                receiver.set_NombreComercial(self.limit(receiver_commercial_name, 80))
 
             # if voucher_type_code != '10':
             if partner_id.state_id and partner_id.canton_id and partner_id.distrito_id:
@@ -568,10 +584,6 @@ class Document(models.Model):
             """
 
         other_charges = []
-        other_group_id = self.env["account.tax.group"].search(
-            [("name", '=', 'Impuesto de servicio 10%'),
-             ('company_id', 'parent_of', self.company_id.ids),
-             ('country_id', '=', self.env.ref("base.cr").id)], limit=1)
         if self.invoice_id:
             lines = self.invoice_id.invoice_line_ids
         else:
@@ -591,25 +603,27 @@ class Document(models.Model):
                 else:
                     taxes = line.tax_ids_after_fiscal_position
 
-                for t in taxes.filtered(lambda l: l.tax_group_id.id == other_group_id.id):
-                    charges = {"document_type": "06", "charge_amount": abs(line.price_subtotal * (t.amount / 100)), "percent": t.amount, "detail": t.name}
+                for t in taxes.filtered(lambda l: l.tax_group_id.l10n_cr_billing_indicator):
+                    charges = {"document_type": t.tax_group_id.l10n_cr_billing_indicator,
+                               "charge_amount": abs(line.price_subtotal * (t.amount / 100)),
+                               "percent": t.amount,
+                               "detail": t.name}
                     other_charges.append(charges)
 
         # Usamos defaultdict para agrupar los cargos por tipo de documento y porcentaje
-        group_charge = defaultdict(lambda: {"detail": "", "charge_amount": 0})
+        group_charge_info = defaultdict(lambda: {"detail": "", "charge_amount": 0})
         for item in other_charges:
             clave = (item["document_type"], item["percent"])
-            group_charge[clave]["detail"] = item["detail"]
-            group_charge[clave]["charge_amount"] += item["charge_amount"]
+            group_charge_info[clave]["detail"] = item["detail"]
+            group_charge_info[clave]["charge_amount"] += item["charge_amount"]
 
-        # Convertimos el resultado a una lista de diccionarios
-        result = [
+        result_charge = [
             {"document_type": k[0], "percent": k[1], "detail": v["detail"], "charge_amount": v["charge_amount"]}
-            for k, v in group_charge.items()
+            for k, v in group_charge_info.items()
         ]
 
         other_charges_obj = []
-        for r in result:
+        for r in result_charge:
             charges = classdoc.OtrosCargosType(TipoDocumentoOC=r["document_type"],
                                                MontoCargo=r["charge_amount"],
                                                PorcentajeOC=r["percent"],
@@ -640,7 +654,6 @@ class Document(models.Model):
         detail_lines = cedoc.get_DetalleServicio().get_LineaDetalle()
         for line in detail_lines:
             tax_list = list(filter(lambda t: t.indicator_prod_service == indicator_prod_service, line.get_Impuesto()))
-            # for tax in line.get_Impuesto():
             for tax in tax_list:
                 tax_code = tax.get_Codigo()
                 iva_tax_rate_code = tax.get_CodigoTarifaIVA()
@@ -668,9 +681,12 @@ class Document(models.Model):
                         else:
                             totals_taxable_vals[tax_iva_id.id] += line.get_MontoTotal()
 
-            if not tax_list and indicator_prod_service == 1:
-                # Se establece Mercaderia por omision de impuesto.
-                totals_exempt_vals[line.get_MontoTotal()] += line.get_MontoTotal()
+            # if not tax_list and indicator_prod_service == 1:
+            #     # Se establece Mercaderia por omision de impuesto.
+            #     totals_exempt_vals[line.get_MontoTotal()] += line.get_MontoTotal()
+
+            # if not tax_list and indicator_prod_service == line.indicator_prod_service:
+            #     totals_exempt_vals[line.get_MontoTotal()] += line.get_MontoTotal()
 
         total_taxable = sum([v for k, v in totals_taxable_vals.items()])
         dict_total["total_taxable"] = total_taxable
@@ -718,15 +734,8 @@ class Document(models.Model):
 
         exoneration = False
 
-        if (self.invoice_id.fiscal_position_id
-                and self.invoice_id.fiscal_position_id.exoneration_id
-                and not self.invoice_id.exoneration_id
+        if (self.invoice_id.partner_id.l10n_cr_exoneration_authorization
                 and self.voucher_type_id.code != '09'):
-            exoneration = True
-            self.invoice_id.exoneration_id = self.invoice_id.fiscal_position_id.exoneration_id
-        elif (self.invoice_id.fiscal_position_id
-              and self.invoice_id.exoneration_id
-              and self.voucher_type_id.code != '09'):
             exoneration = True
 
         tax_data = self.get_taxed_amount_data(lines)
@@ -774,6 +783,10 @@ class Document(models.Model):
                     )
 
                 if self.voucher_type_code != "10" and not product_id.cabys_code:
+                    if self.voucher_type_code in ["02", "03"] and self.invoice_id and self.invoice_id.cod_referencia_id.code not in ["09", "09"]:
+                        raise ValidationError(
+                            f"El producto {product_id.name} carece de Codigo CABYS, no se puede generar XML. Origen: {self.get_origin_name()}")
+                    
                     raise ValidationError(
                         f"El producto {product_id.name} carece de Codigo CABYS, no se puede generar XML. Origen: {self.get_origin_name()}")
 
@@ -786,7 +799,6 @@ class Document(models.Model):
                 item = classdoc.LineaDetalleType(
                     NumeroLinea=i,
                     Cantidad=abs(quantity),
-                    # PrecioUnitario=abs(line.price_unit),
                     PrecioUnitario=abs(price_unit_untaxed),
                 )
                 if self.voucher_type_code in ["01", "04"]:
@@ -798,13 +810,13 @@ class Document(models.Model):
                 self.set_item_additional_vals(line, item, cedoc, classdoc)
 
                 if self.voucher_type_code == "09":
-                    if product_id.partida_arancelaria and len(product_id.partida_arancelaria) < 12:
+                    if product_id.l10n_sv_tariff_item and len(product_id.l10n_sv_tariff_item) < 12:
                         raise UserError(
                             "Partida arancelaria del producto %s debe tener 12 digitos. Digitos actuales: %s" % (
-                                product_id.name, len(product_id.partida_arancelaria)))
+                                product_id.name, len(product_id.l10n_sv_tariff_item)))
 
-                if self.voucher_type_code == '09' and product_id.partida_arancelaria:
-                    item.set_PartidaArancelaria(self.limit(product_id.partida_arancelaria, 12))
+                if self.voucher_type_code == '09' and product_id.l10n_sv_tariff_item:
+                    item.set_PartidaArancelaria(self.limit(product_id.l10n_sv_tariff_item, 12))
                 if product_id.barcode:
                     item.add_CodigoComercial(
                         classdoc.CodigoType(Tipo='03', Codigo=self.limit(product_id.barcode, 20)))
@@ -819,8 +831,14 @@ class Document(models.Model):
                 else:
                     item.set_UnidadMedida('Unid')
 
-                item.set_Detalle(self.limit(line.name, 160))
+                if self.invoice_id:
+                    line_name = line.name or line.product_id.name
+                else:
+                    if 'order_id' in self._fields:
+                        line_name = line.full_product_name
 
+                # item.set_Detalle(self.limit(line.name, 160))
+                item.set_Detalle(self.limit(line_name, 160))
                 price_unit = round(price_unit_untaxed, 5)
                 base_line = abs(round(price_unit * quantity, 5))
                 item.set_MontoTotal(base_line)
@@ -859,17 +877,17 @@ class Document(models.Model):
 
                     if exoneration:
                         fpos = self.invoice_id.fiscal_position_id
-                        exo_doc = self.invoice_id.exoneration_id
+                        # exo_doc = self.invoice_id.exoneration_id
 
                         for tax_map in fpos.tax_ids:
                             if tax_map.tax_dest_id.id == t.id and tax_map.tax_src_id.id == imp.id:
                                 purchase_amount = int(imp.amount - t.amount)
                                 porcentaje_exoneracion_calculo = float(purchase_amount) / 100
                                 monto_exoneracion = line.price_subtotal * porcentaje_exoneracion_calculo
-                                exoneration = classdoc.ExoneracionType(TipoDocumento=exo_doc.document_type_id.ce_code,
-                                                                       NumeroDocumento=exo_doc.document_number,
-                                                                       NombreInstitucion=exo_doc.institution_name,
-                                                                       FechaEmision=exo_doc.issue_date,
+                                exoneration = classdoc.ExoneracionType(TipoDocumento=self.partner_id.l10n_cr_document_type_id.ce_code,
+                                                                       NumeroDocumento=self.partner_id.l10n_cr_document_number,
+                                                                       NombreInstitucion=self.partner_id.l10n_cr_institution_name,
+                                                                       FechaEmision=self.partner_id.l10n_cr_issue_date,
                                                                        TarifaExonerada=purchase_amount,
                                                                        MontoExoneracion=monto_exoneracion,
                                                                        )
@@ -880,7 +898,10 @@ class Document(models.Model):
                     impuesto.set_Monto(abs(monto_impuesto))
                     if self.voucher_type_id.code not in ['09', '10']:
                         impuesto_neto += (0
-                                          if self.invoice_id.exoneration_id.purchase_amount == 100.00
+                                          # if line.l10n_cr_has_exoneration and self.invoice_id.exoneration_id.purchase_amount == 100.00
+                                          if self.invoice_id
+                                             and line.l10n_cr_has_exoneration
+                                             and self.partner_id.l10n_cr_percentage_exoneration == 100.00
                                           else (
                                               impuesto.get_Monto()
                                               if not impuesto.get_Exoneracion()
@@ -900,7 +921,8 @@ class Document(models.Model):
                     impuesto = classdoc.ImpuestoType(Codigo='01',
                                                      Tarifa=0.00,
                                                      CodigoTarifaIVA='01',
-                                                     Monto=0.00
+                                                     Monto=0.00,
+                                                     indicator_prod_service=2 if imp.tax_scope == 'service' else 1
                                                      )
                     item.add_Impuesto(impuesto)
 
@@ -911,16 +933,17 @@ class Document(models.Model):
                 item.set_MontoTotalLinea(abs(monto_total_linea))
                 detail.add_LineaDetalle(item)
 
-        if total_product_exonerated == total_taxed_product:
+        if total_product_exonerated == total_exempt_product:
             total_product_exonerated = 0
         if total_service_exonerated == total_exempt_service:
             total_service_exonerated = 0
 
         cedoc.set_DetalleServicio(detail)
-        total_service = self._get_item_total_vals(cedoc, detailed_type=['service'], indicator_prod_service=2)
-        total_product = self._get_item_total_vals(cedoc, detailed_type=['consu', 'product'], indicator_prod_service=1)
+        total_product = self._get_item_total_vals(cedoc, ['consu'], indicator_prod_service=1)  #1: product
+        total_service = self._get_item_total_vals(cedoc, ['service'], indicator_prod_service=2)  # 2: service
         totals_vals = {"TotalServ": total_service,
                        "TotalMercancias": total_product}
+        # totals_vals = totals_vals
         if totals_vals["TotalServ"]:
             total_taxed_service = totals_vals["TotalServ"]['total_taxable']
             total_exempt_service = totals_vals["TotalServ"]['total_exempt']
@@ -931,7 +954,7 @@ class Document(models.Model):
             total_product_exonerated = totals_vals["TotalMercancias"]['total_exonerado']
 
         # resumen = classdoc.ResumenFacturaType(TotalComprobante=abs(self.xml_amount_total), CodigoTipoMoneda=None)
-        resumen = classdoc.ResumenFacturaType(TotalComprobante=0.00, CodigoTipoMoneda=None)
+        summary = classdoc.ResumenFacturaType(TotalComprobante=0.00, CodigoTipoMoneda=None)
 
         if self.invoice_id:
             code_currency_type = classdoc.CodigoMonedaType(CodigoMoneda=self.invoice_id.currency_id.name)
@@ -944,31 +967,31 @@ class Document(models.Model):
             rate = round(1.0 / rate, 5)
             code_currency_type.set_TipoCambio(abs(rate))
 
-        resumen.set_CodigoTipoMoneda(code_currency_type)
-        resumen.set_TotalServGravados(abs(total_taxed_service))
+        summary.set_CodigoTipoMoneda(code_currency_type)
+        summary.set_TotalServGravados(abs(total_taxed_service))
         if self.voucher_type_id.code != '09' and total_service_exonerated > 0.0:
-            resumen.set_TotalServExonerado(total_service_exonerated)
-        resumen.set_TotalMercanciasGravadas(abs(total_taxed_product))
-        resumen.set_TotalMercanciasExentas(abs(total_exempt_product))
-        resumen.set_TotalServExentos(abs(total_exempt_service))
-        if self.voucher_type_id.code != '09' and total_service_exonerated > 0.0:
-            resumen.set_TotalMercExonerada(total_product_exonerated)
+            summary.set_TotalServExonerado(total_service_exonerated)
+        summary.set_TotalMercanciasGravadas(abs(total_taxed_product))
+        summary.set_TotalMercanciasExentas(abs(total_exempt_product))
+        summary.set_TotalServExentos(abs(total_exempt_service))
+        if self.voucher_type_id.code != '09' and total_product_exonerated > 0.0:
+            summary.set_TotalMercExonerada(total_product_exonerated)
         total_taxed = total_taxed_service + total_taxed_product
-        resumen.set_TotalGravado(round(abs(total_taxed), 5))
-        resumen.set_TotalExento(resumen.get_TotalMercanciasExentas() + resumen.get_TotalServExentos())
+        summary.set_TotalGravado(round(abs(total_taxed), 5))
+        summary.set_TotalExento(summary.get_TotalMercanciasExentas() + summary.get_TotalServExentos())
 
         if self.voucher_type_id.code not in ['09', '10']:
-            resumen.set_TotalExonerado(round(abs(total_service_exonerated + total_product_exonerated), 5))
+            summary.set_TotalExonerado(round(abs(total_service_exonerated + total_product_exonerated), 5))
         if self.voucher_type_id.code not in ['09', '10']:
-            total_sale = float(resumen.get_TotalGravado()) + float(resumen.get_TotalExento()) + float(
-                resumen.get_TotalExonerado())
+            total_sale = float(summary.get_TotalGravado()) + float(summary.get_TotalExento()) + float(
+                summary.get_TotalExonerado())
         else:
-            total_sale = float(resumen.get_TotalGravado()) + float(resumen.get_TotalExento())
+            total_sale = float(summary.get_TotalGravado()) + float(summary.get_TotalExento())
 
         if total_discount > 0.0:
-            resumen.set_TotalDescuentos(total_discount)
+            summary.set_TotalDescuentos(total_discount)
 
-        resumen.set_TotalVenta(abs(total_sale))
+        summary.set_TotalVenta(abs(total_sale))
 
         desglose_impuesto_data = self.get_desglose_impuesto_data(cedoc, classdoc)
         for impuesto_data in desglose_impuesto_data.values():
@@ -976,21 +999,21 @@ class Document(models.Model):
                                                                      # CodigoTarifaIVA=impuesto_data['iva_tax_rate_code'],
                                                                      CodigoTarifaIVA=impuesto_data.get('iva_tax_rate_code', None),
                                                                      TotalMontoImpuesto=impuesto_data['amount_total'])
-            resumen.add_TotalDesgloseImpuesto(total_desglose_impuesto)
+            summary.add_TotalDesgloseImpuesto(total_desglose_impuesto)
 
-        resumen.set_TotalVentaNeta(float(resumen.get_TotalVenta()) - float(resumen.get_TotalDescuentos()))
-        resumen.set_TotalImpuesto(abs(total_iva))
+        summary.set_TotalVentaNeta(float(summary.get_TotalVenta()) - float(summary.get_TotalDescuentos()))
+        summary.set_TotalImpuesto(abs(total_iva))
         if cedoc.get_OtrosCargos():
             total_other_charges = sum([other.get_MontoCargo() for other in cedoc.get_OtrosCargos()])
-            resumen.set_TotalOtrosCargos(total_other_charges)
+            summary.set_TotalOtrosCargos(total_other_charges)
 
         # if self.voucher_type_code == '10':
-        resumen.set_MedioPago(self.get_payment_way(cedoc, classdoc))
+        summary.set_MedioPago(self.get_payment_way(cedoc, classdoc))
 
-        resumen.set_TotalComprobante(
-            abs(resumen.get_TotalVentaNeta() + resumen.get_TotalImpuesto() + resumen.get_TotalOtrosCargos()))
+        summary.set_TotalComprobante(
+            abs(summary.get_TotalVentaNeta() + summary.get_TotalImpuesto() + summary.get_TotalOtrosCargos()))
 
-        cedoc.set_ResumenFactura(resumen)
+        cedoc.set_ResumenFactura(summary)
         return cedoc
 
     def get_desglose_impuesto_data(self, cedoc=None, classdoc=None):
@@ -1062,6 +1085,11 @@ class Document(models.Model):
         """Set additional values to the item.
         """
         pass
+
+    # def set_summary_additional_vals(self, *args):
+    #     """Set additional values to the summary.
+    #     """
+    #     pass
 
     def _add_reference_information(self, cedoc, classdoc, reference_nc):
         """Informacion Referencia
@@ -1318,10 +1346,6 @@ class Document(models.Model):
             return
         for doc in documents:
             company_id = doc.company_id
-            ceconfig = company_id.setting_id or company_id.parent_id.setting_id
-            if not ceconfig:
-                return
-
             # hacienda_api = HaciendaApi(ceconfig)
             hacienda_api = HaciendaApi(company_id=company_id)
 
@@ -1350,10 +1374,6 @@ class Document(models.Model):
                         doc.ind_state = 'error'
                         doc.message_post(subject='Error', body=response_text)
 
-                # if not doc.partner_id.email and doc.voucher_type_code != '04':
-                #     doc.message_post(subject='Email', body='No se envio el email porque la Empresa No tiene un e-mail')
-                #     doc.state_mail = 'not_mail'
-
     @api.model
     def _send_request_to_MH(self, max_doc=10, max_dias=1, tipo=None):
         """Consultar Facturas Hacienda"""
@@ -1366,7 +1386,6 @@ class Document(models.Model):
             if tipo:
                 list_domain = tipo
             documents = self.search([
-                # ('ind_state', 'in', ['recibido','procesando','not_sent','error'])
                 ('ind_state', 'in', list_domain),
                 ('create_date', '>=', fecha_origen)
             ], order='id', limit=max_doc)
@@ -1377,9 +1396,9 @@ class Document(models.Model):
 
         for doc in documents:
             company_id = doc.company_id
-            ceconfig = company_id.setting_id or company_id.parent_id.setting_id
-            if not ceconfig:
-                return
+            # ceconfig = company_id.setting_id or company_id.parent_id.setting_id
+            # if not ceconfig:
+            #     return
 
             # hacienda_api = HaciendaApi(ceconfig)
             hacienda_api = HaciendaApi(company_id=company_id)

@@ -27,22 +27,22 @@ class AccountDebitNote(models.TransientModel):
             )
             raise UserError(error_msg)
 
-        result['tipo_doc_reference_id'] = default_doc_reference.id
-        result['cod_reference_id'] = default_code_reference.id
+        result['l10n_cr_tipo_doc_reference_id'] = default_doc_reference.id
+        result['l10n_cr_cod_reference_id'] = default_code_reference.id
 
         return result
 
     l10n_cr_fiscal_journal = fields.Boolean(related='journal_id.l10n_cr_fiscal_journal')
-    tipo_doc_reference_id = fields.Many2one('ce.reference.document', string="Tipo de Documento Referencia")
-    cod_reference_id = fields.Many2one('ce.reference.code', string="Códigos de referencia")
-    voucher_type_id = fields.Many2one('ce.voucher.type', 'Voucher Type', compute='_compute_document_type',
-                                      ondelete='cascade', readonly=False)
+    l10n_cr_tipo_doc_reference_id = fields.Many2one('ce.reference.document', string="Tipo de Documento Referencia")
+    l10n_cr_cod_reference_id = fields.Many2one('ce.reference.code', string="Códigos de referencia")
+    l10n_cr_voucher_type_id = fields.Many2one('ce.voucher.type', 'Voucher Type', ondelete='cascade', readonly=False,
+                                              compute='_compute_l10n_cr_document_type')
 
     @api.depends('move_ids')
-    def _compute_document_type(self):
+    def _compute_l10n_cr_document_type(self):
         for record in self:
             cd = self.env["ce.voucher.type"].search([('internal_type', '=', 'debit_note')])
-            record.voucher_type_id = cd[0]
+            record.l10n_cr_voucher_type_id = cd[0]
 
     def _prepare_default_values(self, move):
         res = super(AccountDebitNote, self)._prepare_default_values(move)
@@ -51,9 +51,9 @@ class AccountDebitNote(models.TransientModel):
             if move.l10n_cr_fiscal_journal:
                 res.update(
                     dict(
-                        voucher_type_id=self.voucher_type_id.id,
-                        tipo_doc_reference_id=self.tipo_doc_reference_id.id,
-                        cod_referencia_id=self.cod_reference_id.id,
+                        voucher_type_id=self.l10n_cr_voucher_type_id.id,
+                        tipo_doc_reference_id=self.l10n_cr_tipo_doc_reference_id.id,
+                        cod_referencia_id=self.l10n_cr_cod_reference_id.id,
                         reason_ref=self.reason,
                         numero_ref=move.document_id.name,
                         terminal_id=move.terminal_id.id,

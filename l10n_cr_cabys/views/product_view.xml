@@ -6,7 +6,7 @@
         <field name="inherit_id" ref="product.product_template_form_view"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='product_tooltip']" position="before">
-                <field name="code_type_id" options="{'no_create': True}" invisible="'CR' not in fiscal_country_codes"/>
+<!--                <field name="code_type_id" options="{'no_create': True}" invisible="fiscal_country_codes != 'CR'"/>-->
 <!--                <button name="search_cabys" colspan="2" nolabel="1" invisible="cabys_relacionados_id != False"-->
 <!--                        string="Buscar Códigos CAByS relacionados al producto" type="object" class="oe_edit_only oe_highlight oe_right"/>-->
                 <field name="product_cabys_id" invisible="'CR' not in fiscal_country_codes"/>

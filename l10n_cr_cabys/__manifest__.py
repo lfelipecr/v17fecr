@@ -9,7 +9,6 @@
     "category": "Localization",
     "depends": ["l10n_cr_invoice"],
     "data": [
-         "data/code_type_product.xml",
          "data/ce.product.cabys.csv",
          "security/ir.model.access.csv",
          "views/product_view.xml",

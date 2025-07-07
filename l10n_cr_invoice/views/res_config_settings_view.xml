@@ -46,7 +46,7 @@
                         </div>
                     </setting>
                     <setting string="Provider System"
-                             help="Proveedor de sistemas para emisión de Comprobantes.">
+                             help="Numero identificación del proveedor de sistemas para emisión de Comprobantes.">
                         <div class="row">
                             <label for="l10n_cr_provider_system" class="col-lg-3 o_light_label"/>
                             <field name="l10n_cr_provider_system"/>

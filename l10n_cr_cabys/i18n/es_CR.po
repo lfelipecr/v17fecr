@@ -148,11 +148,6 @@ msgstr ""
 msgid "Nombre o descripción"
 msgstr ""
 
-#. module: l10n_cr_cabys
-#: model:ir.model.fields,field_description:l10n_cr_cabys.field_product_product__partida_arancelaria
-#: model:ir.model.fields,field_description:l10n_cr_cabys.field_product_template__partida_arancelaria
-msgid "Partida arancelaria"
-msgstr ""
 
 #. module: l10n_cr_cabys
 #: model:ir.model.fields,help:l10n_cr_cabys.field_product_product__partida_arancelaria

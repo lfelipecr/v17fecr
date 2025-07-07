@@ -36,7 +36,6 @@
                         <group>
                             <field name="code" readonly="state != 'draft'"/>
                             <field name="company_id" options="{'no_create': True}"/>
-<!--                            <field name="sequence_rep"/>-->
                         </group>
                     </group>
                 </sheet>

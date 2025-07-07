@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
 
 from . import account_chart_template
-from . import ce_exoneration
-from . import account_fiscal_position
+from . import ce_exoneration_type
 from . import account_journal
 from . import account_move
+from . import account_move_line
 from . import account_payment_term
 from . import account_tax
+from . import account_tax_group
 from . import ce_document
 from . import ce_economic_activity
 from . import ce_identification_type
@@ -21,3 +22,4 @@ from . import ce_terminal
 from . import uom
 from . import ce_voucher_type
 from . import product_template
+from . import l10n_cr_code_type_product

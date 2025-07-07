@@ -11,19 +11,6 @@ import random
 _logger = logging.getLogger(__name__)
 parser = etree.XMLParser(remove_blank_text=True)
 
-L10N_CR_DESCRIPTION_DISCOUNT_TYPE_CODE = [
-    ('01', 'Descuento por Regalía'),
-    ('02', 'Descuento por Regalía IVA Cobrado al Cliente'),
-    ('03', 'Descuento por Bonificación'),
-    ('04', 'Descuento por volumen'),
-    ('05', 'Descuento por Temporada (estacional)'),
-    ('06', 'Descuento promocional'),
-    ('07', 'Descuento Comercial'),
-    ('08', 'Descuento por frecuencia'),
-    ('09', 'Descuento sostenido'),
-    ('10', 'Otros descuentos'),
-]
-
 
 class AccountMove(models.Model):
     _inherit = "account.move"
@@ -35,7 +22,7 @@ class AccountMove(models.Model):
         result['economic_activity_id'] = economic_activity_ids and economic_activity_ids[0].id or False
         return result
 
-    situation = fields.Selection(
+    l10n_cr_situation = fields.Selection(
         [('normal', 'Normal'),
          ('contingency', 'Contingencia'),
          ('no_internet', 'Sin Internet'),
@@ -58,14 +45,14 @@ class AccountMove(models.Model):
     QR_code = fields.Binary(string="QR", related="document_id.QR_code")
     xml_amount_total = fields.Monetary(string="Monto total de documento")
     xml_amount_tax = fields.Monetary(string="Monto total de impuestos")
-    is_exportation = fields.Boolean(string="Factura de exportación?", compute="_compute_is_exportation", store=True)
+    is_exportation = fields.Boolean(string="Exportation Invoice", compute="_compute_is_exportation", store=True)
     currency_rate = fields.Float(string="Tipo de cambio", compute='_compute_currency_rate', readonly=False, store=True)
     voucher_type_id = fields.Many2one("ce.voucher.type", string="Voucher Type", compute='_compute_l10n_cr_voucher_type',
                                       store=True, readonly=False, auto_join=True, index=True)
     l10n_cr_available_voucher_type_ids = fields.Many2many('ce.voucher.type',
                                                           compute='_compute_l10n_cr_available_document_types')
     l10n_cr_fiscal_journal = fields.Boolean(related='journal_id.l10n_cr_fiscal_journal')
-    exoneration_id = fields.Many2one('ce.exoneration', string='Documento de Exoneracion', copy=False)
+    l10n_cr_has_exoneration = fields.Boolean(compute="_compute_l10n_cr_has_exoneration")
     economic_activity_id = fields.Many2one('ce.economic.activity', string="Economic Activity", ondelete="restrict")
     l10n_cr_buyer_activity_id = fields.Many2one('ce.economic.activity', string="Buyer Economic Activity", store=True,
                                                 ondelete="restrict", compute="_compute_l10n_cr_buyer_activity_id")
@@ -103,6 +90,11 @@ class AccountMove(models.Model):
 
     # === COMPUTE METHODS ===#
 
+    @api.depends('partner_id')
+    def _compute_l10n_cr_has_exoneration(self):
+        for move in self:
+            move.l10n_cr_has_exoneration = True if move.partner_id.l10n_cr_exoneration_authorization else False
+
     @api.depends("journal_id", "voucher_type_id")
     def _compute_is_exportation(self):
         for rec in self.filtered(lambda x: x.journal_id and x.journal_id.l10n_cr_fiscal_journal):
@@ -137,7 +129,7 @@ class AccountMove(models.Model):
             voucher_types = self.env["ce.voucher.type"].search(domain)
             rec.l10n_cr_available_voucher_type_ids = voucher_types
 
-    @api.depends('move_type', 'debit_origin_id')
+    @api.depends('move_type', 'debit_origin_id', 'partner_id')
     def _compute_l10n_cr_voucher_type(self):
         for rec in self.filtered(lambda x: x.move_type in ['out_invoice', 'out_refund', 'in_refund', 'in_invoice']
                                            and x.company_id.country_id == self.env.ref("base.cr")):
@@ -152,6 +144,8 @@ class AccountMove(models.Model):
                 code = '09'
             elif rec.debit_origin_id:
                 code = "02"
+            elif rec.partner_id and not rec.partner_id.vat and rec.move_type in ['out_invoice', 'in_invoice']:
+                code = "04"
             else:
                 code = sequence[rec.move_type]
 
@@ -224,8 +218,14 @@ class AccountMove(models.Model):
             partner = rec.partner_id
             voucher_type_id = rec.voucher_type_id
 
+            if partner.identification_id.code == "05" and voucher_type_id.code != "08":
+                raise UserError(_('El código del tipo "Extranjero No Domiciliado" sole se permite en la FEC.'))
+
             if partner.identification_id.code == "06" and voucher_type_id.code != "08":
-                raise UserError(_("El código del tipo de No Contribuyente sole se Se permite en la FEC."))
+                raise UserError(_('El código del tipo "No Contribuyente" sole se permite en la FEC.'))
+
+            if voucher_type_id.code == "09" and partner.l10n_cr_exoneration_authorization:
+                raise UserError(_("No debe de ser utilizado exoneraciones en el tipo de comprobante “Factura electrónica de Exportación”"))
 
     def _get_invoice_report_filename(self, extension='pdf'):
         """ Get the filename of the generated invoice report with extension file. """
@@ -256,14 +256,6 @@ class AccountMove(models.Model):
     def _post(self, soft=True):
         for inv in self.filtered(lambda x: x.move_type not in ('entry',)):
             if inv.l10n_cr_fiscal_journal and inv.country_code == 'CR':
-                company_id = inv.company_id
-                ceconfig_id = company_id.setting_id or company_id.parent_id.setting_id
-
-                if not ceconfig_id:
-                    action = self.env.ref("base.action_res_company_form")
-                    msg = _("Must be selected an Environment in a Company.")
-                    raise RedirectWarning(msg, action.id, _("Go to Setting"))
-
                 if not inv.voucher_type_id:
                     error_msg = _(
                         "No Voucher Type could be found",
@@ -281,16 +273,14 @@ class AccountMove(models.Model):
                     inv.terminal_id = terminal_id
 
         res = super(AccountMove, self)._post(soft)
-
-        for inv in res.filtered(lambda x: x.move_type not in ('entry',)):
+        invoices = self._l10n_cr_check_moves_for_send()
+        for inv in invoices.filtered(lambda x: x.move_type not in ('entry',)):
             if inv.l10n_cr_fiscal_journal and inv.country_code == 'CR':
                 if inv.move_type in ['out_invoice', 'out_refund', 'in_invoice', 'in_refund']:
                     if not inv.l10n_cr_document_number:
                         inv.l10n_cr_document_number = inv.terminal_id.gen_numeracion_consecutiva(inv.voucher_type_id)
-
                     if not inv.l10n_cr_document_name:
                         inv.l10n_cr_document_name = self.gen_key_numeric(inv.l10n_cr_document_number)
-
                     if not inv.document_id:
                         inv.l10n_cr_create_document(terminal_id=inv.terminal_id)
                     elif inv.document_id and inv.document_id.ind_state == 'rechazado':
@@ -303,8 +293,21 @@ class AccountMove(models.Model):
                         }
                     )
         # TODO: Mostrar los errores como en el conector de RD.
-
         return res
+
+    def _l10n_cr_check_moves_for_send(self):
+        """ Ensure the current records are eligible for sent to Hacienda.
+
+                """
+        failed_moves = self.filtered(
+            lambda o: (not o.company_id.l10n_cr_auth_user or not o.company_id.l10n_cr_auth_pass)
+                      and o.country_code == 'CR')
+        if failed_moves:
+            invoices_str = ", ".join(failed_moves.mapped('name'))
+            raise UserError(_("Invoices %s not eligible to sent (Not exist credentials to auth)", invoices_str))
+
+        invoices = self
+        return invoices
 
     def gen_key_numeric(self, number):
         partner_id = self.company_id.partner_id
@@ -323,11 +326,11 @@ class AccountMove(models.Model):
         cedula = self.env["ce.document"].NumeroCedula(self.company_id.partner_id)
         security_code = str(random.randint(1, 99999999)).zfill(8)
 
-        if self.situation == 'normal':
+        if self.l10n_cr_situation == 'normal':
             situation = '1'
-        elif self.situation == 'contingency':
+        elif self.l10n_cr_situation == 'contingency':
             situation = '2'
-        elif self.situation == 'no_internet':
+        elif self.l10n_cr_situation == 'no_internet':
             situation = '3'
 
         return "%s%s%s%s%s%s" % (country_code, dmy, cedula, number, situation, security_code)
@@ -340,7 +343,8 @@ class AccountMove(models.Model):
 
             Document = self.env['ce.document']
             default_data = (Document.with_context(force_economic_activity=self.economic_activity_id.id).
-                            default_get(['state', 'company_id', 'situation', 'ind_state', 'economic_activity_id']))
+                            default_get(
+                ['state', 'company_id', 'l10n_cr_situation', 'ind_state', 'economic_activity_id']))
 
             default_data.update(
                 invoice_id=self.id,
@@ -349,7 +353,7 @@ class AccountMove(models.Model):
                 partner_id=self.partner_id.id,
                 company_id=self.company_id.id,
                 currency_id=self.currency_id.id,
-                situation=self.situation,
+                situation=self.l10n_cr_situation,
                 number=self.l10n_cr_document_number,
                 name=self.l10n_cr_document_name,
                 payment_term_type_id=self.payment_term_type_id.id,
@@ -422,20 +426,12 @@ class AccountMove(models.Model):
                 if inv.partner_id.identification_id and inv.partner_id.identification_id.code == '05':
                     raise UserError("FE no aplica para clientes con tipo de identificación extranjero.")
 
-    # def action_cancel_(self):
-    #     # TODO: Hacer q rompa la conciliacion de los pagos
-    #     if 'pos_order_ids' in self._fields and self.pos_order_ids:
-    #         return
-    #
-    #     self.write({'state': 'cancel', 'l10n_cr_cancellation_type': "11"})
-
     # ===== BUTTONS =====
 
     def button_draft(self):
         if self.l10n_cr_fiscal_journal and self.country_code == 'CR':
             if self.document_id and self.ind_state in ['aceptado', 'procesando', 'recibido']:
-                if not self._context.get("cancelled_by_dgii", False):
-                    raise UserError("No puede establecer a borrador una factura enviada a Hacienda.")
+                raise UserError("No puede establecer a borrador una factura enviada a Hacienda.")
             elif self.document_id and self.ind_state in ['not_sent']:
                 self.document_id.unlink()
 
@@ -443,24 +439,14 @@ class AccountMove(models.Model):
         return res
 
     def action_send_to_hacienda(self):
-        company_id = self.company_id
-        ceconfig_id = company_id.setting_id or company_id.parent_id.setting_id
-        if not ceconfig_id:
-            action = self.env.ref("base.action_res_company_form")
-            msg = _("Must be selected an Environment in a Company.")
-            raise RedirectWarning(msg, action.id, _("Go to Setting"))
-
-        return self.document_id.action_send_to_hacienda()
+        invoices = self._l10n_cr_check_moves_for_send()
+        for move in invoices:
+            move.document_id.action_send_to_hacienda()
 
     def action_request_state_to_hacienda(self):
-        if self.document_id.xml_file:
-            return self.document_id.action_request_state_to_hacienda()
-        else:
-            raise UserError(_('Must be a xml file.'))
-
-
-class MoveLine(models.Model):
-    _inherit = "account.move.line"
-
-    l10n_cr_discount_type_code = fields.Selection(selection=L10N_CR_DESCRIPTION_DISCOUNT_TYPE_CODE,
-                                                  string="Discount Type Code")
+        invoices = self._l10n_cr_check_moves_for_send()
+        for move in invoices:
+            if move.document_id.xml_file:
+                move.document_id.action_request_state_to_hacienda()
+            else:
+                raise UserError(_('Must be a xml file.'))

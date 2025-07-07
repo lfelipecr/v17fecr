@@ -9,8 +9,6 @@
 				<field name="code_cr" invisible="country_code != 'CR'"/>
 			</field>
 			<field name="amount_type" position="before">
-				<field name="name_pricelist" invisible="1"/> <!--TODO: Eliminar en un futuro-->
-				<field name="code_pricelist" invisible="1"/> <!--TODO: Eliminar en un futuro-->
 				<field name="iva_tax_rate" invisible="country_code != 'CR'"/>
 			</field>
 		</field>

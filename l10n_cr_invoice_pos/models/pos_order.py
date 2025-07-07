@@ -186,7 +186,8 @@ class PosOrder(models.Model):
                     if order.account_move and order.account_move.document_id:
                         order.document_id = order.account_move.document_id.id
                     else:
-                        order.l10n_cr_create_document(terminal_id, code=VOUCHER_TYPE_MAP['NC'],
+                        order.l10n_cr_create_document(terminal_id,
+                                                      code=VOUCHER_TYPE_MAP['NC'],
                                                       reference_nc=reference_nc)
                 else:
                     if order.account_move and order.account_move.document_id:
@@ -262,7 +263,7 @@ class PosOrder(models.Model):
                     default_data.update(partner_id=False)
 
             doc_id = Document.create(default_data)
-            doc_id.genXML(reference_nc=reference_nc)
+            doc_id.action_gen_xml(reference_nc=reference_nc)
             self.document_id = doc_id.id
             if self.account_move:
                 self.account_move.document_id = doc_id
@@ -315,7 +316,6 @@ class PosOrder(models.Model):
 
     def _l10n_cr_invoice_pos_recreate_try(self):
         records_sorted = self.sorted('id')
-        # orders = records_sorted.filtered(lambda o: o.document_id and o.document_id.ind_state == 'rechazado')
         orders = records_sorted._l10n_cr_check_order_for_recreate()
 
         if len(orders.company_id) != 1:
@@ -327,14 +327,9 @@ class PosOrder(models.Model):
     # ===== BUTTONS =====
 
     def action_send_to_hacienda(self):
-        company_id = self.company_id
-        ceconfig_id = company_id.setting_id or company_id.parent_id.setting_id
-        if not ceconfig_id:
-            action = self.env.ref("base.action_res_company_form")
-            msg = _("Must be selected an Environment in a Company.")
-            raise RedirectWarning(msg, action.id, _("Go to Setting"))
-
-        return self.document_id.action_send_to_hacienda()
+        invoices = self._l10n_cr_check_documents_for_send()
+        for move in invoices:
+            move.document_id.action_send_to_hacienda()
 
     def action_request_state_to_hacienda(self):
         if self.document_id.xml_file:
@@ -388,3 +383,16 @@ class PosOrder(models.Model):
 
             return write_status
 
+    def _l10n_cr_check_documents_for_send(self):
+        """ Ensure the current records are eligible for sent to Hacienda.
+
+                """
+        failed_moves = self.filtered(
+            lambda o: (not o.company_id.l10n_cr_auth_user or not o.company_id.l10n_cr_auth_pass)
+                      and o.country_code == 'CR')
+        if failed_moves:
+            invoices_str = ", ".join(failed_moves.mapped('name'))
+            raise UserError(_("Invoices %s not selected an interface in a company.", invoices_str))
+
+        invoices = self
+        return invoices

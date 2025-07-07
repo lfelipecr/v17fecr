@@ -38,6 +38,4 @@ class AccountTax(models.Model):
         ]
 
     code_cr = fields.Selection(string="Código de impuesto", selection="_get_l10n_cr_taxes_code")
-    code_pricelist = fields.Char(string="Código Tarifa IVA", size=2)  # TODO: Eliminar esto en un futuro
-    name_pricelist = fields.Char(string="Nombre Tarifa IVA")  # TODO: Eliminar esto en un futuro
     iva_tax_rate = fields.Selection(string="IVA Tax Rate", selection="_get_l10n_cr_iva_tax_rate")

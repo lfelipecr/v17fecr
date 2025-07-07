@@ -106,5 +106,5 @@
         </field>
     </record>
     <menuitem id="ecf_setting_main" name="Configuration" parent="menu_hacienda"/>
-    <menuitem id="menu_setting_fe" sequence="1" action="action_setting_form" parent="ecf_setting_main"/>
+<!--    <menuitem id="menu_setting_fe" sequence="1" action="action_setting_form" parent="ecf_setting_main"/>-->
 </odoo>

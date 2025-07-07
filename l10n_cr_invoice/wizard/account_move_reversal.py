@@ -34,15 +34,15 @@ class AccountMoveReversal(models.TransientModel):
             )
             raise UserError(error_msg)
 
-        result['tipo_doc_reference_id'] = default_doc_reference.id
-        result['cod_reference_id'] = default_code_reference.id
+        result['l10n_cr_tipo_doc_reference_id'] = default_doc_reference.id
+        result['l10n_cr_cod_reference_id'] = default_code_reference.id
         return result
 
     l10n_cr_fiscal_journal = fields.Boolean(related='journal_id.l10n_cr_fiscal_journal')
-    tipo_doc_reference_id = fields.Many2one('ce.reference.document', string="Tipo de Documento Referencia")
-    cod_reference_id = fields.Many2one('ce.reference.code', string="Códigos de referencia")
-    voucher_type_id = fields.Many2one('ce.voucher.type', 'Voucher Type', ondelete='cascade',
-                                      compute='_compute_document_type', readonly=False)
+    l10n_cr_tipo_doc_reference_id = fields.Many2one('ce.reference.document', string="Tipo de Documento Referencia")
+    l10n_cr_cod_reference_id = fields.Many2one('ce.reference.code', string="Códigos de referencia")
+    l10n_cr_voucher_type_id = fields.Many2one('ce.voucher.type', 'Voucher Type', ondelete='cascade',
+                                              compute='_compute_l10n_cr_document_type', readonly=False)
 
     @api.model
     def _reverse_type_map(self, move_type):
@@ -57,7 +57,7 @@ class AccountMoveReversal(models.TransientModel):
         return match.get(move_type)
 
     @api.depends('move_ids')
-    def _compute_document_type(self):
+    def _compute_l10n_cr_document_type(self):
         for record in self:
             refund = record.env['account.move'].new({
                 'move_type': record._reverse_type_map(record.move_ids.move_type),
@@ -65,7 +65,7 @@ class AccountMoveReversal(models.TransientModel):
                 'partner_id': record.move_ids.partner_id.id,
                 'company_id': record.move_ids.company_id.id,
             })
-            record.voucher_type_id = refund.voucher_type_id
+            record.l10n_cr_voucher_type_id = refund.voucher_type_id
 
     def _prepare_default_reversal(self, move):
         """ Set the default document type and number in the new revsersal move taking into account the ones selected in
@@ -74,9 +74,9 @@ class AccountMoveReversal(models.TransientModel):
         if self.country_code == 'CR' and move.l10n_cr_fiscal_journal:
             now_utc = datetime.now(pytz.timezone('UTC'))
             res.update({
-                'voucher_type_id': self.voucher_type_id.id,
-                'tipo_doc_reference_id': self.tipo_doc_reference_id.id,
-                'cod_referencia_id': self.cod_reference_id.id,
+                'voucher_type_id': self.l10n_cr_voucher_type_id.id,
+                'tipo_doc_reference_id': self.l10n_cr_tipo_doc_reference_id.id,
+                'cod_referencia_id': self.l10n_cr_cod_reference_id.id,
                 'reason_ref': self.reason or "Reversal of: " + move.document_id.name,
                 'date_issue_ref': now_utc.strftime("%Y-%m-%d %H:%M:%S"),
                 'numero_ref': move.document_id.name,

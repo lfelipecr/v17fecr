@@ -23,24 +23,24 @@ class Document(models.Model):
         res = super().get_origin_name()
         return self.order_id and self.order_id.name or res
 
-    def _add_informacion_referencia(self, cedoc, classdoc, reference_nc):
+    def _add_reference_information(self, cedoc, classdoc, reference_nc):
         # EXTENDS 'l10n_cr_invoice'
 
         info_reference = classdoc.InformacionReferenciaType()
         if self.order_id and not self.invoice_id:
             info_reference.set_TipoDoc("04")
             if reference_nc:
-                numero_ref = reference_nc
+                key_numeric_ref = reference_nc
             else:
-                numero_ref = self.order_id.pos_order_id.clave_cr
-            info_reference.set_Numero(numero_ref)
+                key_numeric_ref = self.order_id.pos_order_id.clave_cr
+            info_reference.set_Numero(key_numeric_ref)
             date_issue = self.get_time_now_cr()
             info_reference.set_FechaEmision(date_issue)
             info_reference.set_Codigo(self.order_id.reference_code_id.code or "01")
             info_reference.set_Razon("Anulacion")
             cedoc.add_InformacionReferencia(info_reference)
         else:
-            super()._add_informacion_referencia(cedoc, classdoc, reference_nc)
+            super()._add_reference_information(cedoc, classdoc, reference_nc)
 
     def get_payment_way(self, cedoc=None, classdoc=None):
         # EXTENDS 'l10n_cr_invoice'

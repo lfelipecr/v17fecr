@@ -999,11 +999,12 @@ msgid "Factura cliente"
 msgstr ""
 
 #. module: l10n_cr_invoice
+#: model:ir.actions.act_window,name:l10n_cr_invoice.action_invoice_exportation
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_bank_statement_line__is_exportation
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_move__is_exportation
-#: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_payment__is_exportation
-msgid "Factura de exportación?"
-msgstr ""
+#: model:ir.ui.menu,name:l10n_cr_invoice.menu_invoice_exportation
+msgid "Exportation Invoice"
+msgstr "Factura de exportación"
 
 #. module: l10n_cr_invoice
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_terminal__sequence_fe

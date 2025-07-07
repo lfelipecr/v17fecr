@@ -37,7 +37,7 @@ class CeSetting(models.Model):
 
     # datos informativos del certificado
     issue_date = fields.Date(string="Date of issue", readonly=True)
-    expire_date = fields.Date(string="Expiration date", readonly=True)
+    expire_date = fields.Date(string="Expiration Date", readonly=True)
     subject_serial_number = fields.Char(string="Serial Number(Subject)", readonly=True)
     subject_common_name = fields.Char(string="Organization(Subject)", readonly=True)
     issuer_common_name = fields.Char(string="Organization (Issuer)", readonly=True)
