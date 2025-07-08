@@ -1193,6 +1193,11 @@ msgid "Identificacion de la Empresa"
 msgstr ""
 
 #. module: l10n_cr_invoice
+#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.l10n_cr_report_invoice_document
+msgid "Identification Number:"
+msgstr "Número de identificación"
+
+#. module: l10n_cr_invoice
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_res_partner__identification_id
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_res_users__identification_id
 msgid "Identification Type"
