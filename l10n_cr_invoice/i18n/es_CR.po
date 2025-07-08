@@ -102,7 +102,9 @@ msgstr ""
 
 #. module: l10n_cr_invoice
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.l10n_cr_report_invoice_document
-msgid "<strong>Currency:</strong>"
+msgid ""
+"<strong>Currency:</strong>\n"
+"                <br/>"
 msgstr "<strong>Moneda:</strong>"
 
 #. module: l10n_cr_invoice
@@ -112,7 +114,9 @@ msgstr ""
 
 #. module: l10n_cr_invoice
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.l10n_cr_report_invoice_document
-msgid "<strong>Condition Sale:</strong>"
+msgid ""
+"<strong>Condition Sale:</strong>\n"
+"                <br/>"
 msgstr "<strong>Condición venta:</strong>"
 
 #. module: l10n_cr_invoice
