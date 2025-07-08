@@ -72,8 +72,13 @@ msgstr ""
 
 #. module: l10n_cr_invoice
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.l10n_cr_report_invoice_document
-msgid "<strong>Clave:</strong>"
-msgstr ""
+msgid "<strong>Numeric Key:</strong>"
+msgstr "<strong>Clave:</strong>"
+
+#. module: l10n_cr_invoice
+#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.l10n_cr_report_invoice_document
+msgid "<strong>Numeric Key Modified:</strong>"
+msgstr "<strong>Clave modificada::</strong>"
 
 #. module: l10n_cr_invoice
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.l10n_cr_report_invoice_document
@@ -82,8 +87,8 @@ msgstr ""
 
 #. module: l10n_cr_invoice
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.l10n_cr_report_invoice_document
-msgid "<strong>Consecutivo:</strong>"
-msgstr ""
+msgid "<strong>Consecutive:</strong>"
+msgstr "<strong>Consecutivo:</strong>"
 
 #. module: l10n_cr_invoice
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.ai_rollo_payment
@@ -97,8 +102,8 @@ msgstr ""
 
 #. module: l10n_cr_invoice
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.l10n_cr_report_invoice_document
-msgid "<strong>Moneda:</strong><br/>"
-msgstr ""
+msgid "<strong>Currency:</strong>"
+msgstr "<strong>Moneda:</strong>"
 
 #. module: l10n_cr_invoice
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.ai_rollo_payment
@@ -106,9 +111,14 @@ msgid "<strong>SUBTOTAL</strong>"
 msgstr ""
 
 #. module: l10n_cr_invoice
-#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.ai_rollo_payment
-msgid "<strong>TOTAL</strong>"
-msgstr ""
+#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.l10n_cr_report_invoice_document
+msgid "<strong>Condition Sale:</strong>"
+msgstr "<strong>Condición venta:</strong>"
+
+#. module: l10n_cr_invoice
+#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.l10n_cr_report_invoice_document
+msgid "<strong>Numeric Key:</strong>"
+msgstr "<strong>Clave:</strong>"
 
 #. module: l10n_cr_invoice
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_setting_form
@@ -1196,6 +1206,16 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.l10n_cr_report_invoice_document
 msgid "Identification Number:"
 msgstr "Número de identificación"
+
+#. module: l10n_cr_invoice
+#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.l10n_cr_report_invoice_document
+msgid "Commercial Name:"
+msgstr "Nombre comercial:"
+
+#. module: l10n_cr_invoice
+#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.l10n_cr_report_invoice_document
+msgid "Economic Activity:"
+msgstr "Actividad económica:"
 
 #. module: l10n_cr_invoice
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_res_partner__identification_id

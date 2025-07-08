@@ -43,16 +43,16 @@
                             </span>
                         </h3>
                         <div t-if="o.document_id" name="l10n_cr_consecutive">
-                            <strong>Consecutivo:</strong>
+                            <strong>Consecutive:</strong>
                             <p class="m-0" t-field="o.document_id.number"/>
                         </div>
                         <div t-if="o.document_id" name="l10n_cr_key_numeric">
-                            <strong>Clave:</strong>
+                            <strong>Numeric Key:</strong>
                             <p class="m-0" t-field="o.document_id.name"/>
                         </div>
                         <div class="l10n_cr_key_numeric_ref"
                             t-if="(o.move_type == 'out_refund' or o.move_type == 'in_refund' or o.debit_origin_id) and (o.numero_ref != False)">
-                            <strong>Clave modificada:</strong>
+                            <strong>Numeric Key Modified:</strong>
                             <p class="m-0" t-field="o.numero_ref"/>
                         </div>
                     </div>
@@ -96,12 +96,12 @@
                                 <t t-esc="o.partner_id.country_id.name"/>
                             </span>
                             <br/>
-                            <span t-if="o.partner_id.commercial_name" style="color:#111 !important;">Nombre comercial:
+                            <span t-if="o.partner_id.commercial_name" style="color:#111 !important;">Commercial Name:
                                 <t t-esc="o.partner_id.commercial_name"/>
                                 <br/>
                             </span>
-                            <span t-if="o.partner_id.l10n_cr_activity_id" style="color:#111 !important;">Actividad económica:
-                                <t t-esc="o.partner_id.l10n_cr_activity_id.name"/>
+                            <span t-if="o.partner_id.l10n_cr_activity_id" style="color:#111 !important;">Economic Activity:
+                                <t t-esc="o.partner_id.l10n_cr_activity_id.code"/>
                                 <br/>
                             </span>
                         </address>
@@ -116,13 +116,13 @@
         <xpath expr="//div[@id='informations']" position="inside">
             <div t-attf-class="#{'col-auto col-3 mw-100' if report_type != 'html' else 'col'} mb-2" name="l10n_cr_payment_term"
                  t-if="is_l10n_cr_invoice">
-                <strong>Condición venta:</strong>
+                <strong>Condition Sale:</strong>
                 <br/>
                 <p class="m-0" t-esc="o.invoice_payment_term_id.payment_type_id.name or 'Contado'"/>
             </div>
             <div t-attf-class="#{'col-auto col-3 mw-100' if report_type != 'html' else 'col'} mb-2"
                  t-if="o.currency_id and is_l10n_cr_invoice" name="l10n_cr_currency">
-                <strong>Moneda:</strong>
+                <strong>Currency:</strong>
                 <br/>
                 <p class="m-0" t-esc="o.currency_id.name"/>
                 <t t-set="display_exchange" t-value="o.currency_id.name != 'CRC'"/>
