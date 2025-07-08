@@ -7,6 +7,7 @@ from odoo.addons.l10n_cr_invoice.models import FE
 from odoo.addons.l10n_cr_invoice.models import NC
 from odoo.addons.l10n_cr_invoice.models import ND
 from odoo.addons.l10n_cr_invoice_receptor.models.account_journal import VOUCHER_TYPE_MAP
+from odoo.addons.l10n_cr_invoice.hacienda_api import HACIENDA_VERSION, get_economic_activities
 from . import api_import_mail
 from odoo import SUPERUSER_ID
 from datetime import datetime, timedelta
@@ -86,9 +87,16 @@ class AccountMove(models.Model):
                     xml_bytes = attachment.raw
 
                 tipo_xml = root.tag.split('}')[-1]
-                if not root.tag.split('}')[0].find('/v4.3/') >= 0:
-                    # doc_version = 4.3
+                if root.tag.split('}')[0].find(f'/v{HACIENDA_VERSION}/') >= 0:
+                    ce_version = HACIENDA_VERSION
+                elif root.tag.split('}')[0].find(f'/v4.3/') >= 0:
+                    ce_version = '4.3'
+                else:
                     self.nx_warning_message = f"Version {root.tag.split('}')[0].find('/v4.3/')} no soportada"
+
+                # if not root.tag.split('}')[0].find('/v4.3/') >= 0:
+                #     # doc_version = 4.3
+                #     self.nx_warning_message = f"Version {root.tag.split('}')[0].find('/v4.3/')} no soportada"
             except Exception as e:
                 self.nx_warning_message = e
                 return
@@ -104,29 +112,29 @@ class AccountMove(models.Model):
             if tipo_xml == 'FacturaElectronica':
                 docu = FE.parseString(xml_bytes, silence=True)
                 tipo = VOUCHER_TYPE_MAP[tipo_xml]
-                path_fe = w_path_dir_cert + "FacturaElectronica_V4.3.xsd"
-                result = self.env["account.journal"].parse_xsd(filename, path_fe)
-                if not result['valid']:
-                    self.nx_warning_message = result['message']
-                    return
+                # path_fe = w_path_dir_cert + "FacturaElectronica_V4.3.xsd"
+                # result = self.env["account.journal"].parse_xsd(filename, path_fe)
+                # if not result['valid']:
+                #     self.nx_warning_message = result['message']
+                #     return
 
             elif tipo_xml == 'NotaCreditoElectronica':
                 docu = NC.parseString(xml_bytes, silence=True)
                 tipo = VOUCHER_TYPE_MAP[tipo_xml]
-                path_nc = w_path_dir_cert + "NotaCreditoElectronica_V4.3.xsd"
-                result = self.env["account.journal"].parse_xsd(filename, path_nc)
-                if not result['valid']:
-                    self.nx_warning_message = result['message']
-                    return
+                # path_nc = w_path_dir_cert + "NotaCreditoElectronica_V4.3.xsd"
+                # result = self.env["account.journal"].parse_xsd(filename, path_nc)
+                # if not result['valid']:
+                #     self.nx_warning_message = result['message']
+                #     return
 
             elif tipo_xml == 'NotaDebitoElectronica':
                 docu = ND.parseString(xml_bytes, silence=True)
                 tipo = VOUCHER_TYPE_MAP[tipo_xml]
-                path_nc = w_path_dir_cert + "NotaDebitoElectronica_V4.3.xsd"
-                result = self.env["account.journal"].parse_xsd(filename, path_nc)
-                if not result['valid']:
-                    self.nx_warning_message = result['message']
-                    return
+                # path_nc = w_path_dir_cert + "NotaDebitoElectronica_V4.3.xsd"
+                # result = self.env["account.journal"].parse_xsd(filename, path_nc)
+                # if not result['valid']:
+                #     self.nx_warning_message = result['message']
+                #     return
             elif tipo_xml == 'MensajeHacienda':
                 # Omitiendo MensajeHacienda
                 continue
@@ -143,9 +151,9 @@ class AccountMove(models.Model):
                         receptor.get_Identificacion().get_Numero(), company_id.vat)
                     return
 
-                emisor = docu.get_Emisor()
-                identification_type = emisor.get_Identificacion().get_Tipo()
-                ident_number = emisor.get_Identificacion().get_Numero()
+                sender = docu.get_Emisor()
+                identification_type = sender.get_Identificacion().get_Tipo()
+                ident_number = sender.get_Identificacion().get_Numero()
                 tin_type = self.env['ce.identification.type'].search([('code', '=', identification_type)])
 
                 if not tin_type:
@@ -156,7 +164,7 @@ class AccountMove(models.Model):
                 partner_id = self.env['res.partner'].search(domain, limit=1)
 
                 if not partner_id:
-                    partner_id = self.env["account.journal"].l10n_cr_create_partner_from_doc(emisor)
+                    partner_id = self.env["account.journal"].l10n_cr_create_partner_from_doc(sender)
             else:
                 return
 

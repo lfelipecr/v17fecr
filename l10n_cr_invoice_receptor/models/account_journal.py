@@ -124,7 +124,8 @@ class AccountJournal(models.Model):
 
         if tipo_xml == 'FacturaElectronica':
             docu = FE.parseString(attachment.raw, silence=True)
-            tipo = 'fe'
+            # tipo = 'fe'
+            tipo = VOUCHER_TYPE_MAP[tipo_xml]
             # path_fe = w_path_dir_cert + "FacturaElectronica_V4.3.xsd"
             # result = self.parse_xsd(filename, path_fe)
             # if not result['valid']:
@@ -132,7 +133,8 @@ class AccountJournal(models.Model):
 
         elif tipo_xml == 'NotaCreditoElectronica':
             docu = NC.parseString(attachment.raw, silence=True)
-            tipo = 'nc'
+            # tipo = 'nc'
+            tipo = VOUCHER_TYPE_MAP[tipo_xml]
             # path_nc = w_path_dir_cert + "NotaCreditoElectronica_V4.3.xsd"
             # result = self.parse_xsd(filename, path_nc)
             # if not result['valid']:
@@ -140,7 +142,8 @@ class AccountJournal(models.Model):
 
         elif tipo_xml == 'NotaDebitoElectronica':
             docu = ND.parseString(attachment.raw, silence=True)
-            tipo = 'nd'
+            # tipo = 'nd'
+            tipo = VOUCHER_TYPE_MAP[tipo_xml]
             # path_nc = w_path_dir_cert + "NotaDebitoElectronica_V4.3.xsd"
             # result = self.parse_xsd(filename, path_nc)
             # if not result['valid']:
