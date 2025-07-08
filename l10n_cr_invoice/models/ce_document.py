@@ -185,15 +185,15 @@ class Document(models.Model):
         if voucher_type_code == '01':
             rootTag = 'FacturaElectronica'
             classdoc = FE
-            emisor = self.gen_emisor(classdoc)
-            receptor = self.gen_receptor(classdoc)
+            sender = self.gen_emisor(classdoc)
+            receiver = self.gen_receptor(classdoc)
             cedoc = FE.FacturaElectronica(Clave=self.name,
                                           ProveedorSistemas=provider_system,
                                           CodigoActividadEmisor=activity_code_sender,
                                           NumeroConsecutivo=self.number,
                                           FechaEmision=now,
-                                          Emisor=emisor,
-                                          Receptor=receptor,
+                                          Emisor=sender,
+                                          Receptor=receiver,
                                           CondicionVenta=get_condition_sale(),
                                           )
             if self.l10n_cr_buyer_activity_id:
@@ -207,15 +207,15 @@ class Document(models.Model):
         if voucher_type_code == '04':
             rootTag = 'TiqueteElectronico'
             classdoc = TE
-            emisor = self.gen_emisor(classdoc)
-            receptor = self.gen_receptor(classdoc)
+            sender = self.gen_emisor(classdoc)
+            receiver = self.gen_receptor(classdoc)
             cedoc = TE.TiqueteElectronico(Clave=self.name,
                                           ProveedorSistemas=provider_system,
                                           CodigoActividadEmisor=activity_code_sender,
                                           NumeroConsecutivo=self.number,
                                           FechaEmision=now,
-                                          Emisor=emisor,
-                                          Receptor=receptor,
+                                          Emisor=sender,
+                                          Receptor=receiver,
                                           CondicionVenta=get_condition_sale(),
                                           )
             other_charges = self._get_other_charges(classdoc)
@@ -226,17 +226,17 @@ class Document(models.Model):
         if voucher_type_code == '02':
             rootTag = 'NotaDebitoElectronica'
             classdoc = ND
-            emisor = self.gen_emisor(classdoc)
+            sender = self.gen_emisor(classdoc)
             cedoc = ND.NotaDebitoElectronica(Clave=self.name,
                                              ProveedorSistemas=provider_system,
                                              CodigoActividadEmisor=activity_code_sender,
                                              NumeroConsecutivo=self.number,
                                              FechaEmision=now,
-                                             Emisor=emisor,
+                                             Emisor=sender,
                                              CondicionVenta=get_condition_sale(),
                                              )
-            receptor = self.gen_receptor(classdoc)
-            cedoc.set_Receptor(receptor)
+            receiver = self.gen_receptor(classdoc)
+            cedoc.set_Receptor(receiver)
             other_charges = self._get_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
@@ -246,17 +246,17 @@ class Document(models.Model):
         if voucher_type_code == '03':
             rootTag = 'NotaCreditoElectronica'
             classdoc = NC
-            emisor = self.gen_emisor(classdoc)
+            sender = self.gen_emisor(classdoc)
             cedoc = NC.NotaCreditoElectronica(Clave=self.name,
                                               ProveedorSistemas=provider_system,
                                               CodigoActividadEmisor=activity_code_sender,
                                               NumeroConsecutivo=self.number,
                                               FechaEmision=now,
-                                              Emisor=emisor,
+                                              Emisor=sender,
                                               CondicionVenta=get_condition_sale(),
                                               )
-            receptor = self.gen_receptor(classdoc)
-            cedoc.set_Receptor(receptor)
+            receiver = self.gen_receptor(classdoc)
+            cedoc.set_Receptor(receiver)
             other_charges = self._get_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
@@ -267,15 +267,15 @@ class Document(models.Model):
             rootTag = 'FacturaElectronicaCompra'
             activity_code_buyer = '722003'
             classdoc = FEC
-            emisor = self.gen_emisor(classdoc)
-            receptor = self.gen_receptor(classdoc)
+            sender = self.gen_emisor(classdoc)
+            receiver = self.gen_receptor(classdoc)
             cedoc = FEC.FacturaElectronicaCompra(Clave=self.name,
                                                  ProveedorSistemas=provider_system,
                                                  CodigoActividadReceptor=activity_code_buyer,
                                                  NumeroConsecutivo=self.number,
                                                  FechaEmision=now,
-                                                 Emisor=emisor,
-                                                 Receptor=receptor,
+                                                 Emisor=sender,
+                                                 Receptor=receiver,
                                                  CondicionVenta=get_condition_sale(),
                                                  )
             other_charges = self._get_other_charges(classdoc)
@@ -287,13 +287,13 @@ class Document(models.Model):
         if voucher_type_code == '09':
             rootTag = 'FacturaElectronicaExportacion'
             classdoc = FEE
-            emisor = self.gen_emisor(classdoc)
+            sender = self.gen_emisor(classdoc)
             cedoc = FEE.FacturaElectronicaExportacion(Clave=self.name,
                                                       ProveedorSistemas=provider_system,
                                                       CodigoActividadEmisor=activity_code_sender,
                                                       NumeroConsecutivo=self.number,
                                                       FechaEmision=now,
-                                                      Emisor=emisor,
+                                                      Emisor=sender,
                                                       CondicionVenta=get_condition_sale(),
                                                       )
 
@@ -301,29 +301,29 @@ class Document(models.Model):
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
 
-            receptor = self.gen_receptor(classdoc)
+            receiver = self.gen_receptor(classdoc)
             cedoc = self._gen_detail_and_summary(cedoc, classdoc)
-            cedoc.set_Receptor(receptor)
+            cedoc.set_Receptor(receiver)
         if voucher_type_code == '10':
             rootTag = 'ReciboElectronicoPago'
             classdoc = REP
-            emisor = self.gen_emisor(classdoc)
-            receptor = self.gen_receptor(classdoc)
+            sender = self.gen_emisor(classdoc)
+            receiver = self.gen_receptor(classdoc)
             cedoc = REP.ReciboElectronicoPago(Clave=self.name,
                                               ProveedorSistemas=provider_system,
                                               NumeroConsecutivo=self.number,
                                               FechaEmision=now,
-                                              Emisor=emisor,
-                                              Receptor=receptor,
+                                              Emisor=sender,
+                                              Receptor=receiver,
                                               CondicionVenta=get_condition_sale(),
                                               )
             other_charges = self._get_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
 
-            receptor = self.gen_receptor(classdoc)
+            # receptor = self.gen_receptor(classdoc)
             cedoc = self._gen_detail_and_summary(cedoc, classdoc)
-            cedoc.set_Receptor(receptor)
+            # cedoc.set_Receptor(receptor)
 
         xmlType = VOUCHER_TYPE_XMLNS[voucher_type_code]
         ns = HACIENDA_NAMESPACE_URL + xmlType + '"'
@@ -1268,7 +1268,6 @@ class Document(models.Model):
         xml_file = xml_f.read()
         xml_encoded = bytes(xml_file)
         subprocess.call(['rm', '-f', signed_filename])
-        # hacienda_api = HaciendaApi(ceconfig)
         hacienda_api = HaciendaApi(company_id=self.company_id)
         try:
             xml_signed = hacienda_api.generate_signature(xml_encoded, HACIENDA_RESOLUTION_URL)
