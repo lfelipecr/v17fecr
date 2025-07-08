@@ -62,7 +62,7 @@
                         <address>
                             <span style="color:#111 !important;" t-field="o.partner_id"/>
                             <br/>
-                            <span t-if="o.partner_id.vat" style="color:#111 !important;">RUT:
+                            <span t-if="o.partner_id.vat" style="color:#111 !important;">Identification Number:
                                 <t t-esc="o.partner_id.vat"/>
                                 <br/>
                             </span>
