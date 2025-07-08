@@ -105,75 +105,89 @@ class AccountMove(models.Model):
                 self.nx_warning_message = _("Could not find document type.")
                 return
 
-            file = tempfile.NamedTemporaryFile(delete=False)
-            file.write(xml_bytes)
-            file.close()
-            filename = file.name
-            if tipo_xml == 'FacturaElectronica':
-                docu = FE.parseString(xml_bytes, silence=True)
-                tipo = VOUCHER_TYPE_MAP[tipo_xml]
-                # path_fe = w_path_dir_cert + "FacturaElectronica_V4.3.xsd"
-                # result = self.env["account.journal"].parse_xsd(filename, path_fe)
-                # if not result['valid']:
-                #     self.nx_warning_message = result['message']
-                #     return
-
-            elif tipo_xml == 'NotaCreditoElectronica':
-                docu = NC.parseString(xml_bytes, silence=True)
-                tipo = VOUCHER_TYPE_MAP[tipo_xml]
-                # path_nc = w_path_dir_cert + "NotaCreditoElectronica_V4.3.xsd"
-                # result = self.env["account.journal"].parse_xsd(filename, path_nc)
-                # if not result['valid']:
-                #     self.nx_warning_message = result['message']
-                #     return
-
-            elif tipo_xml == 'NotaDebitoElectronica':
-                docu = ND.parseString(xml_bytes, silence=True)
-                tipo = VOUCHER_TYPE_MAP[tipo_xml]
-                # path_nc = w_path_dir_cert + "NotaDebitoElectronica_V4.3.xsd"
-                # result = self.env["account.journal"].parse_xsd(filename, path_nc)
-                # if not result['valid']:
-                #     self.nx_warning_message = result['message']
-                #     return
-            elif tipo_xml == 'MensajeHacienda':
-                # Omitiendo MensajeHacienda
-                continue
+            if ce_version == '4.4':
+                docu, partner_id, tipo, tipo_xml = self.l10n_cr_prepare_document(tipo_xml, attachment, xml_bytes)
+                self._l10_cr_update_invoice_model(docu, partner_id, tipo, tipo_xml)
+            # elif ce_version == '4.3':
+            #     docu, partner_id, tipo, tipo_xml = extractor_43.l10n_cr_prepare_document(self, tipo_xml, attachment, move_type)
+            #     invoice = extractor_43.l10n_cr_create_invoice(self, docu, partner_id, tipo, tipo_xml)
             else:
-                _logger.info("Tipo de comprobante desconocido: " + tipo_xml)
                 continue
 
-            company_id = self.company_id
-            move_type = self.move_type
-            if move_type == "in_invoice":
-                receptor = docu.get_Receptor()
-                if receptor and receptor.get_Identificacion().get_Numero() != company_id.vat:
-                    self.nx_warning_message = "El archivo esta dirigido a la identificacion: {} que no coincide con la identificacion de la compañia {}".format(
-                        receptor.get_Identificacion().get_Numero(), company_id.vat)
-                    return
+    @api.model
+    def l10n_cr_prepare_document(self, tipo_xml, attachment, xml_bytes):
+        file = tempfile.NamedTemporaryFile(delete=False)
+        file.write(xml_bytes)
+        file.close()
+        filename = file.name
+        if tipo_xml == 'FacturaElectronica':
+            docu = FE.parseString(xml_bytes, silence=True)
+            tipo = VOUCHER_TYPE_MAP[tipo_xml]
+            # path_fe = w_path_dir_cert + "FacturaElectronica_V4.3.xsd"
+            # result = self.env["account.journal"].parse_xsd(filename, path_fe)
+            # if not result['valid']:
+            #     self.nx_warning_message = result['message']
+            #     return
 
-                sender = docu.get_Emisor()
-                identification_type = sender.get_Identificacion().get_Tipo()
-                ident_number = sender.get_Identificacion().get_Numero()
-                tin_type = self.env['ce.identification.type'].search([('code', '=', identification_type)])
+        elif tipo_xml == 'NotaCreditoElectronica':
+            docu = NC.parseString(xml_bytes, silence=True)
+            tipo = VOUCHER_TYPE_MAP[tipo_xml]
+            # path_nc = w_path_dir_cert + "NotaCreditoElectronica_V4.3.xsd"
+            # result = self.env["account.journal"].parse_xsd(filename, path_nc)
+            # if not result['valid']:
+            #     self.nx_warning_message = result['message']
+            #     return
 
-                if not tin_type:
-                    self.nx_warning_message = _("Identification Type: " + identification_type + " not recognized")
-                    return
+        elif tipo_xml == 'NotaDebitoElectronica':
+            docu = ND.parseString(xml_bytes, silence=True)
+            tipo = VOUCHER_TYPE_MAP[tipo_xml]
+            # path_nc = w_path_dir_cert + "NotaDebitoElectronica_V4.3.xsd"
+            # result = self.env["account.journal"].parse_xsd(filename, path_nc)
+            # if not result['valid']:
+            #     self.nx_warning_message = result['message']
+            #     return
+        elif tipo_xml == 'MensajeHacienda':
+            # Omitiendo MensajeHacienda
+            docu = None
+            # continue
+        else:
+            _logger.info("Tipo de comprobante desconocido: " + tipo_xml)
+            # continue
 
-                domain = [('vat', '=', ident_number), ('identification_id', '=', tin_type.id)]
-                partner_id = self.env['res.partner'].search(domain, limit=1)
-
-                if not partner_id:
-                    partner_id = self.env["account.journal"].l10n_cr_create_partner_from_doc(sender)
-            else:
+        company_id = self.company_id
+        move_type = self.move_type
+        if move_type == "in_invoice":
+            receiver = docu.get_Receptor()
+            if receiver and receiver.get_Identificacion().get_Numero() != company_id.vat:
+                self.nx_warning_message = "El archivo esta dirigido a la identificacion: {} que no coincide con la identificacion de la compañia {}".format(
+                    receiver.get_Identificacion().get_Numero(), company_id.vat)
                 return
 
-            try:
-                self._l10_cr_update_invoice_model(docu, partner_id, tipo, tipo_xml)
-            except Exception as e:
-                self.nx_warning_message = e
+            sender = docu.get_Emisor()
+            identification_type = sender.get_Identificacion().get_Tipo()
+            ident_number = sender.get_Identificacion().get_Numero()
+            tin_type = self.env['ce.identification.type'].search([('code', '=', identification_type)])
 
+            if not tin_type:
+                self.nx_warning_message = _("Identification Type: " + identification_type + " not recognized")
+                return
+
+            domain = [('vat', '=', ident_number), ('identification_id', '=', tin_type.id)]
+            partner_id = self.env['res.partner'].search(domain, limit=1)
+
+            if not partner_id:
+                partner_id = self.env["account.journal"].l10n_cr_create_partner_from_doc(sender)
+        else:
             return
+
+        try:
+            self._l10_cr_update_invoice_model(docu, partner_id, tipo, tipo_xml)
+        except Exception as e:
+            self.nx_warning_message = e
+
+        return docu, partner_id, tipo, tipo_xml
+        # self._l10_cr_update_invoice_model(docu, partner_id, tipo, tipo_xml)
+        # return
 
     def _l10_cr_update_invoice_model(self, docu, partner_id, tipo, voucher_type_txt):
         invoice_vals = self.journal_id._l10n_cr_prepare_invoice_model(docu, partner_id, tipo, voucher_type_txt)
