@@ -71,11 +71,11 @@ class AccountMove(models.Model):
             self.nx_warning_message = _("No attachment XML was provided")
             return
 
-        SITE_ROOT = os.path.dirname(os.path.realpath(__file__))
-        PARENT_ROOT = os.path.abspath(os.path.join(SITE_ROOT, os.pardir))
-        PARENT_ROOT = PARENT_ROOT.replace('l10n_cr_invoice_receptor_extract', 'l10n_cr_invoice_receptor')
-        w_dirname_xsd = '/data/xsd/'
-        w_path_dir_cert = PARENT_ROOT + w_dirname_xsd
+        # SITE_ROOT = os.path.dirname(os.path.realpath(__file__))
+        # PARENT_ROOT = os.path.abspath(os.path.join(SITE_ROOT, os.pardir))
+        # PARENT_ROOT = PARENT_ROOT.replace('l10n_cr_invoice_receptor_extract', 'l10n_cr_invoice_receptor')
+        # w_dirname_xsd = '/data/xsd/'
+        # w_path_dir_cert = PARENT_ROOT + w_dirname_xsd
 
         for attachment in attachments:
             try:
@@ -116,6 +116,11 @@ class AccountMove(models.Model):
 
     @api.model
     def l10n_cr_prepare_document(self, tipo_xml, attachment, xml_bytes):
+        # SITE_ROOT = os.path.dirname(os.path.realpath(__file__))
+        # PARENT_ROOT = os.path.abspath(os.path.join(SITE_ROOT, os.pardir))
+        # PARENT_ROOT = PARENT_ROOT.replace('l10n_cr_invoice_receptor_extract', 'l10n_cr_invoice_receptor')
+        # w_dirname_xsd = '/data/xsd/'
+        # w_path_dir_cert = PARENT_ROOT + w_dirname_xsd
         file = tempfile.NamedTemporaryFile(delete=False)
         file.write(xml_bytes)
         file.close()
@@ -123,7 +128,7 @@ class AccountMove(models.Model):
         if tipo_xml == 'FacturaElectronica':
             docu = FE.parseString(xml_bytes, silence=True)
             tipo = VOUCHER_TYPE_MAP[tipo_xml]
-            # path_fe = w_path_dir_cert + "FacturaElectronica_V4.3.xsd"
+            # path_fe = w_path_dir_cert + "FacturaElectronica_V4.4.xsd"
             # result = self.env["account.journal"].parse_xsd(filename, path_fe)
             # if not result['valid']:
             #     self.nx_warning_message = result['message']
@@ -132,7 +137,7 @@ class AccountMove(models.Model):
         elif tipo_xml == 'NotaCreditoElectronica':
             docu = NC.parseString(xml_bytes, silence=True)
             tipo = VOUCHER_TYPE_MAP[tipo_xml]
-            # path_nc = w_path_dir_cert + "NotaCreditoElectronica_V4.3.xsd"
+            # path_nc = w_path_dir_cert + "NotaCreditoElectronica_V4.4.xsd"
             # result = self.env["account.journal"].parse_xsd(filename, path_nc)
             # if not result['valid']:
             #     self.nx_warning_message = result['message']
@@ -141,17 +146,18 @@ class AccountMove(models.Model):
         elif tipo_xml == 'NotaDebitoElectronica':
             docu = ND.parseString(xml_bytes, silence=True)
             tipo = VOUCHER_TYPE_MAP[tipo_xml]
-            # path_nc = w_path_dir_cert + "NotaDebitoElectronica_V4.3.xsd"
+            # path_nc = w_path_dir_cert + "NotaDebitoElectronica_V4.4.xsd"
             # result = self.env["account.journal"].parse_xsd(filename, path_nc)
             # if not result['valid']:
             #     self.nx_warning_message = result['message']
             #     return
         elif tipo_xml == 'MensajeHacienda':
             # Omitiendo MensajeHacienda
-            docu = None
+            return False, False, False, False
             # continue
         else:
             _logger.info("Tipo de comprobante desconocido: " + tipo_xml)
+            return False, False, False, False
             # continue
 
         company_id = self.company_id
@@ -161,7 +167,7 @@ class AccountMove(models.Model):
             if receiver and receiver.get_Identificacion().get_Numero() != company_id.vat:
                 self.nx_warning_message = "El archivo esta dirigido a la identificacion: {} que no coincide con la identificacion de la compañia {}".format(
                     receiver.get_Identificacion().get_Numero(), company_id.vat)
-                return
+                return False, False, False, False
 
             sender = docu.get_Emisor()
             identification_type = sender.get_Identificacion().get_Tipo()
@@ -170,7 +176,7 @@ class AccountMove(models.Model):
 
             if not tin_type:
                 self.nx_warning_message = _("Identification Type: " + identification_type + " not recognized")
-                return
+                return False, False, False, False
 
             domain = [('vat', '=', ident_number), ('identification_id', '=', tin_type.id)]
             partner_id = self.env['res.partner'].search(domain, limit=1)
@@ -178,7 +184,7 @@ class AccountMove(models.Model):
             if not partner_id:
                 partner_id = self.env["account.journal"].l10n_cr_create_partner_from_doc(sender)
         else:
-            return
+            return False, False, False, False
 
         try:
             self._l10_cr_update_invoice_model(docu, partner_id, tipo, tipo_xml)
@@ -186,8 +192,6 @@ class AccountMove(models.Model):
             self.nx_warning_message = e
 
         return docu, partner_id, tipo, tipo_xml
-        # self._l10_cr_update_invoice_model(docu, partner_id, tipo, tipo_xml)
-        # return
 
     def _l10_cr_update_invoice_model(self, docu, partner_id, tipo, voucher_type_txt):
         invoice_vals = self.journal_id._l10n_cr_prepare_invoice_model(docu, partner_id, tipo, voucher_type_txt)
