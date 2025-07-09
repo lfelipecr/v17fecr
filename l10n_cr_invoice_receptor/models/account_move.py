@@ -20,8 +20,8 @@ MR_STATE_MAP = {
 class AccountMove(models.Model):
     _inherit = "account.move"
 
-    supplier_economic_activity_id = fields.Many2one('ce.economic.activity', string="Supplier Economic Activity",
-                                                    ondelete="restrict")
+    l10n_cr_supplier_economic_activity_id = fields.Many2one('ce.economic.activity', string="Supplier Economic Activity",
+                                                            ondelete="restrict")
 
     # === BUSINESS METHODS ===#
     def _l10n_cr_action_gen_xml_MR(self):

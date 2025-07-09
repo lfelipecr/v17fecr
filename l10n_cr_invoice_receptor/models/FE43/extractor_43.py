@@ -383,7 +383,7 @@ def _l10n_cr_prepare_invoice_model(self, docu, partner_id, tipo, voucher_type_tx
         'narration': 'Plazo de credito %s dias. Medio de pago: %s ' % (plazo_credito, medio_pago),
         'xml_amount_tax': float(docu.get_ResumenFactura().get_TotalImpuesto()),
         'xml_amount_total': float(docu.get_ResumenFactura().get_TotalComprobante()),
-        'supplier_economic_activity_id': economic_activity_id.id,
+        'l10n_cr_supplier_economic_activity_id': economic_activity_id.id,
         'voucher_type_id': voucher_type_id.id,
     }
 

@@ -22,7 +22,7 @@
                             string="Request Trackids"/>
                     <group invisible="move_type not in ('in_invoice', 'in_refund')" id="mh"
                            string="CONFIRMACIÓN DE ACEPTACIÓN O RECHAZO DE LOS DOCUMENTOS ELECTRÓNICOS POR PARTE DEL OBLIGADO TRIBUTARIO">
-                        <field name="supplier_economic_activity_id" readonly="state != 'draft'"/>
+                        <field name="l10n_cr_supplier_economic_activity_id" readonly="state != 'draft'"/>
                         <field name="state_inv_supplier" readonly="state != 'draft'"/>
                         <field name="xml_amount_tax" readonly="state != 'draft'"/>
                         <field name="xml_amount_total" readonly="state != 'draft'"/>
