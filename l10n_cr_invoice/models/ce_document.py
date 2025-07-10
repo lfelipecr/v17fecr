@@ -321,9 +321,9 @@ class Document(models.Model):
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
 
-            receptor = self.gen_receptor(classdoc)
+            # receptor = self.gen_receptor(classdoc)
             cedoc = self._gen_detail_and_summary(cedoc, classdoc)
-            cedoc.set_Receptor(receptor)
+            # cedoc.set_Receptor(receptor)
 
         xmlType = VOUCHER_TYPE_XMLNS[voucher_type_code]
         ns = HACIENDA_NAMESPACE_URL + xmlType + '"'
