@@ -411,9 +411,15 @@ class Document(models.Model):
                     raise ValidationError(
                         'El distrito del cliente seleccionado no tiene codigo para Hacienda, favor corregir!')
 
-            ubicacion = classdoc.UbicacionType(Provincia=self.char_or_int(partner_id.state_id.code),
-                                               Canton=self.char_or_int(partner_id.canton_id.code),
-                                               Distrito=self.char_or_int(partner_id.distrito_id.code),
+            # ubicacion = classdoc.UbicacionType(Provincia=self.char_or_int(partner_id.state_id.code),
+            #                                    Canton=self.char_or_int(partner_id.canton_id.code),
+            #                                    Distrito=self.char_or_int(partner_id.distrito_id.code),
+            #                                    OtrasSenas=self.limit(partner_id.street or '', 250),
+            #                                    )
+
+            ubicacion = classdoc.UbicacionType(Provincia=int(partner_id.state_id.code),
+                                               Canton=int(partner_id.canton_id.code),
+                                               Distrito=int(partner_id.distrito_id.code),
                                                OtrasSenas=self.limit(partner_id.street or '', 250),
                                                )
 
@@ -494,9 +500,15 @@ class Document(models.Model):
 
             # if voucher_type_code != '10':
             if partner_id.state_id and partner_id.canton_id and partner_id.distrito_id:
-                ubicacion = classdoc.UbicacionType(Provincia=self.char_or_int(partner_id.state_id.code),
-                                                   Canton=self.char_or_int(partner_id.canton_id.code),
-                                                   Distrito=self.char_or_int(partner_id.distrito_id.code),
+                # ubicacion = classdoc.UbicacionType(Provincia=self.char_or_int(partner_id.state_id.code),
+                #                                    Canton=self.char_or_int(partner_id.canton_id.code),
+                #                                    Distrito=self.char_or_int(partner_id.distrito_id.code),
+                #                                    OtrasSenas=self.limit(partner_id.street, 250),
+                #                                    )
+
+                ubicacion = classdoc.UbicacionType(Provincia=int(partner_id.state_id.code),
+                                                   Canton=int(partner_id.canton_id.code),
+                                                   Distrito=int(partner_id.distrito_id.code),
                                                    OtrasSenas=self.limit(partner_id.street, 250),
                                                    )
                 if partner_id.neighborhood_id.name:
@@ -553,9 +565,12 @@ class Document(models.Model):
                 receiver.set_Identificacion(classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
                                                                         Numero=partner_id.vat))
                 if partner_id.state_id and partner_id.canton_id and partner_id.distrito_id:
-                    ubicacion = classdoc.UbicacionType(Provincia=self.char_or_int(partner_id.state_id.code),
-                                                       Canton=self.char_or_int(partner_id.canton_id.code),
-                                                       Distrito=self.char_or_int(partner_id.distrito_id.code))
+                    # ubicacion = classdoc.UbicacionType(Provincia=self.char_or_int(partner_id.state_id.code),
+                    #                                    Canton=self.char_or_int(partner_id.canton_id.code),
+                    #                                    Distrito=self.char_or_int(partner_id.distrito_id.code))
+                    ubicacion = classdoc.UbicacionType(Provincia=int(partner_id.state_id.code),
+                                                       Canton=int(partner_id.canton_id.code),
+                                                       Distrito=int(partner_id.distrito_id.code))
                     if partner_id.neighborhood_id.name:
                         ubicacion.set_Barrio(self.limit(partner_id.neighborhood_id.name, 50))
 
@@ -1317,18 +1332,19 @@ class Document(models.Model):
     def limit(literal, limit):
         return (literal[:limit - 3] + '...') if len(literal) > limit else literal
 
-    def char_or_int(self, value):
-        ret_val = value
-        if isinstance(value, str):
-            ret_val = int(value)
-        return ret_val
+    # def char_or_int(self, value):
+    #     ret_val = value
+    #     if isinstance(value, str):
+    #         ret_val = int(value)
+    #     return ret_val
 
     def get_time_now_cr(self):
         now_utc = datetime.now(pytz.timezone('UTC'))
         now_cr = now_utc.astimezone(pytz.timezone('America/Costa_Rica'))
         return now_cr
 
-    def NumeroCedula(self, partner):
+    # def NumeroCedula(self, partner):
+    def get_partner_vat(self, partner):
         inv_cedula = str(partner.vat).zfill(12)
         cedula_emisor = self.limit(inv_cedula, 20)
         return cedula_emisor
