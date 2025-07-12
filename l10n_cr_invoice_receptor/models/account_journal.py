@@ -9,9 +9,7 @@ from .FE43 import extractor_43
 from odoo.addons.l10n_cr_invoice.hacienda_api import HACIENDA_VERSION, get_economic_activities
 from odoo.exceptions import UserError, ValidationError
 from datetime import datetime, timedelta
-
 from dateutil.relativedelta import relativedelta
-
 from lxml import etree
 from odoo import SUPERUSER_ID
 import xml.etree.ElementTree as ET
@@ -126,7 +124,8 @@ class AccountJournal(models.Model):
 
         if tipo_xml == 'FacturaElectronica':
             docu = FE.parseString(attachment.raw, silence=True)
-            tipo = 'fe'
+            # tipo = 'fe'
+            tipo = VOUCHER_TYPE_MAP[tipo_xml]
             # path_fe = w_path_dir_cert + "FacturaElectronica_V4.3.xsd"
             # result = self.parse_xsd(filename, path_fe)
             # if not result['valid']:
@@ -134,7 +133,8 @@ class AccountJournal(models.Model):
 
         elif tipo_xml == 'NotaCreditoElectronica':
             docu = NC.parseString(attachment.raw, silence=True)
-            tipo = 'nc'
+            # tipo = 'nc'
+            tipo = VOUCHER_TYPE_MAP[tipo_xml]
             # path_nc = w_path_dir_cert + "NotaCreditoElectronica_V4.3.xsd"
             # result = self.parse_xsd(filename, path_nc)
             # if not result['valid']:
@@ -142,7 +142,8 @@ class AccountJournal(models.Model):
 
         elif tipo_xml == 'NotaDebitoElectronica':
             docu = ND.parseString(attachment.raw, silence=True)
-            tipo = 'nd'
+            # tipo = 'nd'
+            tipo = VOUCHER_TYPE_MAP[tipo_xml]
             # path_nc = w_path_dir_cert + "NotaDebitoElectronica_V4.3.xsd"
             # result = self.parse_xsd(filename, path_nc)
             # if not result['valid']:
@@ -156,16 +157,16 @@ class AccountJournal(models.Model):
         subprocess.call(['rm', '-f', filename])
         if move_type == "in_invoice":
             company_id = self.company_id
-            receptor = docu.get_Receptor()
-            if receptor:
-                if receptor.get_Identificacion().get_Numero() != company_id.vat:
+            receiver = docu.get_Receptor()
+            if receiver:
+                if receiver.get_Identificacion().get_Numero() != company_id.vat:
                     raise ValidationError(
                         "El archivo esta dirigido a la identificacion: {} que no coincide con la identificacion de la compañia {}".format(
-                            receptor.get_Identificacion().get_Numero(), self.env.company.vat))
+                            receiver.get_Identificacion().get_Numero(), self.env.company.vat))
 
-            emisor = docu.get_Emisor()
-            identification_type = emisor.get_Identificacion().get_Tipo()
-            ident_number = emisor.get_Identificacion().get_Numero()
+            sender = docu.get_Emisor()
+            identification_type = sender.get_Identificacion().get_Tipo()
+            ident_number = sender.get_Identificacion().get_Numero()
             tin_type = self.env['ce.identification.type'].search([('code', '=', identification_type)])
 
             if not tin_type:
@@ -175,11 +176,11 @@ class AccountJournal(models.Model):
             partner_id = self.env['res.partner'].search(domain, limit=1)
 
             if not partner_id:
-                partner_id = self.l10n_cr_create_partner_from_doc(emisor)
+                partner_id = self.l10n_cr_create_partner_from_doc(sender)
         if move_type == "in_refund":
-            emisor = docu.get_Emisor()
-            identification_type = emisor.get_Identificacion().get_Tipo()
-            ident_number = emisor.get_Identificacion().get_Numero()
+            sender = docu.get_Emisor()
+            identification_type = sender.get_Identificacion().get_Tipo()
+            ident_number = sender.get_Identificacion().get_Numero()
             tin_type = self.env['ce.identification.type'].search([('code', '=', identification_type)])
 
             if not tin_type:
@@ -328,9 +329,9 @@ class AccountJournal(models.Model):
                 vals['barcode'] = barcode
                 vals['default_code'] = barcode
 
-            impuestos = lineadetalle.get_Impuesto()
+            taxes = lineadetalle.get_Impuesto()
             supplier_taxes_id = []
-            for impl in impuestos:
+            for impl in taxes:
                 imp = self.env['account.tax'].search([('code_cr', '=', impl.get_Codigo()),
                                                       ('active', '=', True),
                                                       ('type_tax_use', '=', 'purchase'),
@@ -426,7 +427,7 @@ class AccountJournal(models.Model):
             raise ValidationError(_("Voucher Type not found: " + voucher_type_code))
 
         issue_date = docu.get_FechaEmision()
-        condicion_venta = docu.get_CondicionVenta()
+        condition_sale = docu.get_CondicionVenta()
 
         journal_pay_ids = []
         for mp in medios_pago:
@@ -467,20 +468,20 @@ class AccountJournal(models.Model):
         invoice_vals = {
             'move_type': invoice_type,
             'ref': docu.get_NumeroConsecutivo() if invoice_type in ('in_invoice', 'in_refund') else False,
-            # 'l10n_cr_document_number': docu.get_NumeroConsecutivo(),
-            # 'l10n_cr_document_name': docu.get_Clave(),
-            'l10n_cr_document_number': docu.get_Clave(),
+            # 'l10n_cr_document_number': docu.get_Clave(),
+            'l10n_cr_document_name': docu.get_Clave(),
+            'l10n_cr_document_number': docu.get_NumeroConsecutivo(),
             'partner_id': partner_id.id,
             'invoice_date': fields.Date.to_string(issue_date),
             'company_id': company_id.id,
             'narration': 'Plazo de credito %s dias. Medio de pago: %s ' % (plazo_credito, medio_pago),
             'xml_amount_tax': float(docu.get_ResumenFactura().get_TotalImpuesto()),
             'xml_amount_total': float(docu.get_ResumenFactura().get_TotalComprobante()),
-            'supplier_economic_activity_id': economic_activity_id.id,
+            'l10n_cr_supplier_economic_activity_id': economic_activity_id.id,
             'voucher_type_id': voucher_type_id.id,
         }
 
-        if condicion_venta == "02":
+        if condition_sale == "02":
             try:
                 credit_term = int(plazo_credito or 0)
             except ValueError as e:
@@ -490,7 +491,7 @@ class AccountJournal(models.Model):
             invoice_date_due = issue_date + relativedelta(days=credit_term)
             invoice_vals.update({"invoice_date_due": invoice_date_due})
         else:
-            payment_term_id = self.env['account.payment.term'].search([('payment_type_id.code', '=', condicion_venta)],
+            payment_term_id = self.env['account.payment.term'].search([('payment_type_id.code', '=', condition_sale)],
                                                                       limit=1)
             invoice_vals.update({"invoice_payment_term_id": payment_term_id.id})
 
@@ -499,7 +500,7 @@ class AccountJournal(models.Model):
 
         if (docu.get_ResumenFactura().get_CodigoTipoMoneda()
                 and docu.get_ResumenFactura().get_CodigoTipoMoneda().get_CodigoMoneda() != 'CRC'):
-            self._l10n_cr_gen_otra_mondeda(docu, invoice_vals)
+            self._l10n_cr_gen_other_currency(docu, invoice_vals)
 
         fiscal_position = False
         invoice_line = self._l10n_cr_gen_model_invoice_line(docu, partner_id)
@@ -511,9 +512,9 @@ class AccountJournal(models.Model):
         invoice_vals['invoice_line_ids'] = [(0, 0, line.PrepareInvoiceLine()) for line in invoice_line]
         other_charges = docu.get_OtrosCargos()
         if other_charges:
-            descuento_recargos = self._l10n_cr_gen_descuentos_recargos(docu)
+            discount_charges = self._l10n_cr_gen_discount_charges(docu)
             invoice_vals['invoice_line_ids'].extend(
-                [(0, 0, line.PrepareDescuentosORecargosLine()) for line in descuento_recargos])
+                [(0, 0, line.PrepareDescuentosORecargosLine()) for line in discount_charges])
 
         return invoice_vals
 
@@ -623,10 +624,10 @@ class AccountJournal(models.Model):
                 total_amount_discount += float(discount.get_MontoDescuento())
 
             if total_amount_discount > 0:
-                price_subtotal = float(l.get_Cantidad()) * float(l.get_PrecioUnitario())
-                if total_amount_discount >= price_subtotal:
-                    raise ValidationError(
-                        f"Importe del descuento({total_amount_discount}) debe ser menor que el subtotal({price_subtotal}). Linea {l.get_NumeroLinea()}")
+                # price_subtotal = float(l.get_Cantidad()) * float(l.get_PrecioUnitario())
+                # if total_amount_discount >= price_subtotal:
+                #     raise ValidationError(
+                #         f"Importe del descuento({total_amount_discount}) debe ser menor que el subtotal({price_subtotal}). Linea {l.get_NumeroLinea()}")
 
                 price_subtotal = float(l.get_MontoTotal())
                 discount_percent = round((total_amount_discount / price_subtotal) * 100, 2)
@@ -639,16 +640,16 @@ class AccountJournal(models.Model):
 
         return invoice.getLines()
 
-    def _l10n_cr_gen_descuentos_recargos(self, docu):
+    def _l10n_cr_gen_discount_charges(self, docu):
         """Crea las lineas de descuentos o recargos.
 
             :param object docu: Instancia del Elemento raiz.
             """
 
         invoice = Invoice()
-        descuentos_recargos = docu.get_OtrosCargos()
+        other_charges = docu.get_OtrosCargos()
         # for line in descuentos_recargos.get_DescuentoItem():
-        for line in descuentos_recargos:
+        for line in other_charges:
             invoice_line = InvoiceLine(
                 name=line.get_Detalle(),
                 quantity=1,
@@ -659,7 +660,7 @@ class AccountJournal(models.Model):
         return invoice.getLines()
 
     @api.model
-    def _l10n_cr_gen_otra_mondeda(self, docu, invoice_vals):
+    def _l10n_cr_gen_other_currency(self, docu, invoice_vals):
         currency_code = docu.get_ResumenFactura().get_CodigoTipoMoneda().get_CodigoMoneda()
         currency_rate = docu.get_ResumenFactura().get_CodigoTipoMoneda().get_TipoCambio()
         ResCurrency = self.env['res.currency'].sudo()

@@ -11,13 +11,14 @@ _logger = logging.getLogger(__name__)
 class MR_DOC:
 
     def __init__(self, state_inv_supplier, xml_amount_total, xml_amount_tax, partner_id, company_id, ref,
-                 economic_activity_id):
+                 l10n_cr_document_name, economic_activity_id):
         self.state_inv_supplier = state_inv_supplier
         self.xml_amount_total = xml_amount_total
         self.xml_amount_tax = xml_amount_tax
         self.partner_id = partner_id
         self.company_id = company_id
         self.ref = ref
+        self.l10n_cr_document_name = l10n_cr_document_name
         self.economic_activity_id = economic_activity_id
 
     def gen_mr_doc(self, terminal_id, state_inv_supplier_dict):
@@ -54,7 +55,8 @@ class MR_DOC:
         except Exception as e:
             raise UserError("Error al obtener Numeración Consecutiva: \n %s" % e)
 
-        mr_doc = MR.MensajeReceptor(Clave=self.ref,
+        # mr_doc = MR.MensajeReceptor(Clave=self.ref,
+        mr_doc = MR.MensajeReceptor(Clave=self.l10n_cr_document_name,
                                     NumeroCedulaEmisor=self.partner_id.vat.replace('-', ''),
                                     FechaEmisionDoc=now,
                                     Mensaje=int(self.state_inv_supplier),
