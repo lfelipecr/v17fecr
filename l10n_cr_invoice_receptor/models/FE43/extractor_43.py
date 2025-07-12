@@ -376,7 +376,9 @@ def _l10n_cr_prepare_invoice_model(self, docu, partner_id, tipo, voucher_type_tx
     invoice_vals = {
         'move_type': invoice_type,
         'ref': docu.get_NumeroConsecutivo() if invoice_type in ('in_invoice', 'in_refund') else False,
-        'l10n_cr_document_number': docu.get_Clave(),
+        # 'l10n_cr_document_number': docu.get_Clave(),
+        'l10n_cr_document_name': docu.get_Clave(),
+        'l10n_cr_document_number': docu.get_NumeroConsecutivo(),
         'partner_id': partner_id.id,
         'invoice_date': fields.Date.to_string(issue_date),
         'company_id': company_id.id,

@@ -39,6 +39,7 @@ class AccountMove(models.Model):
                         partner_id=self.partner_id,
                         company_id=self.company_id,
                         ref=self.ref,
+                        l10n_cr_document_name=self.l10n_cr_document_name,
                         economic_activity_id=self.economic_activity_id)
         cedoc = mr_doc.gen_mr_doc(terminal_id, state_inv_supplier_dict)
         # cedoc = self._gen_mr_doc()
@@ -72,7 +73,8 @@ class AccountMove(models.Model):
         for move in invoices:
             company_id = move.company_id
             hacienda_api = HaciendaApi(company_id=company_id)
-            get_json = hacienda_api.getHaciendaStatus(move.l10n_cr_document_number)
+            # get_json = hacienda_api.getHaciendaStatus(move.l10n_cr_document_number)
+            get_json = hacienda_api.getHaciendaStatus(move.l10n_cr_document_name)
             return get_json
 
     # ===== BUTTONS =====
@@ -102,7 +104,8 @@ class AccountMove(models.Model):
                 fields.Datetime.now(),
             )
             data_sent = {'date': now.strftime("%Y-%m-%dT%H:%M:%S-06:00"),
-                         'name': move.l10n_cr_document_number,
+                         # 'name': move.l10n_cr_document_number,
+                         'name': move.l10n_cr_document_name,
                          'em_ident': move.partner_id.identification_id.code,
                          'em_vat': move.partner_id.vat,
                          'rec_ident': move.company_id.partner_id.identification_id.code,
@@ -132,49 +135,6 @@ class AccountMove(models.Model):
             except Exception as e:
                 _logger.error(e)
                 raise UserError("Error")
-
-        # company_id = self.company_id
-        # ceconfig_id = company_id.setting_id or company_id.parent_id.setting_id
-        # if not ceconfig_id:
-        #     action = self.env.ref("base.action_res_company_form")
-        #     msg = _("Must be selected an Environment in a Company.")
-        #     raise RedirectWarning(msg, action.id, _("Go to Setting"))
-        #
-        # now = fields.Datetime.context_timestamp(
-        #     self.with_context(tz="America/Costa_Rica"),
-        #     fields.Datetime.now(),
-        # )
-        # data_sent = {'date': now.strftime("%Y-%m-%dT%H:%M:%S-06:00"),
-        #              'name': self.l10n_cr_document_number,
-        #              'em_ident': self.partner_id.identification_id.code,
-        #              'em_vat': self.partner_id.vat,
-        #              'rec_ident': self.company_id.partner_id.identification_id.code,
-        #              'rec_vat': self.company_id.partner_id.vat,
-        #              }
-        # xml_signed, consecutivo = self._l10n_cr_action_gen_xml_MR()
-        # data_sent['consecutivo'] = consecutivo
-        # # ceconfig = company_id.setting_id
-        # # hacienda_api = HaciendaApi(ceconfig)
-        # hacienda_api = HaciendaApi(company_id=company_id)
-        #
-        # try:
-        #     post_json = hacienda_api.postMR(data_sent, xml_signed)
-        #     response_status = post_json.get('status')
-        #     response_text = post_json.get('text')
-        #     if 200 <= response_status <= 299:
-        #         self.write({'l10n_cr_mh_send_state': MR_STATE_MAP.get(response_text)})
-        #         return True
-        #     elif response_status == 400:
-        #         response_text = response_text
-        #         _logger.error(response_text)
-        #         self.message_post(subject='Error', body=response_text)
-        #         return False
-        #     if response_status == 401:
-        #         _logger.error("Service Unauthorized")
-        #         return False
-        # except Exception as e:
-        #     _logger.error(e)
-        #     raise UserError("Error")
 
     def create_PO(self):
         PurchaseOrder = self.env['purchase.order']
