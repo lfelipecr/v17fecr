@@ -1940,7 +1940,7 @@ msgid "Sin Internet"
 msgstr ""
 
 #. module: l10n_cr_invoice
-#: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_move__situation
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_move__l10n_cr_situation
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_document__situation
 msgid "Status Voucher"
 msgstr "Situación comprobante"
