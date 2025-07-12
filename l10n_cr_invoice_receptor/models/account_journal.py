@@ -396,7 +396,7 @@ class AccountJournal(models.Model):
         move_type = self._context.get("default_move_type", "in_invoice")
         company_id = self.company_id
         invoice_type = move_type
-        if tipo == 'nc':
+        if tipo == '03':
             invoice_type = 'in_refund'
 
         plazo_credito = docu.get_PlazoCredito()
@@ -458,9 +458,9 @@ class AccountJournal(models.Model):
             else:
                 raise ValidationError(_("Economic Activity not found: " + docu.get_CodigoActividad()))
 
-        if tipo == 'fe':
+        if tipo == '01':
             voucher_type_id = self.env.ref('l10n_cr_invoice.voucher_01')
-        elif tipo == 'nc':
+        elif tipo == '03':
             voucher_type_id = self.env.ref('l10n_cr_invoice.voucher_03')
         else:
             voucher_type_id = self.env.ref('l10n_cr_invoice.voucher_02')
