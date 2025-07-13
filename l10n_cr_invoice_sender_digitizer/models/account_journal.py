@@ -60,10 +60,10 @@ class AccountJournal(models.Model):
             raise UserError(
                 "Esta accion solo es permitida para diarios de compra-reembolso.")
 
-        SITE_ROOT = os.path.dirname(os.path.realpath(__file__))
-        PARENT_ROOT = os.path.abspath(os.path.join(SITE_ROOT, os.pardir))
-        w_dirname_cert = '/data/xsd/'
-        w_path_dir_cert = PARENT_ROOT + w_dirname_cert
+        # SITE_ROOT = os.path.dirname(os.path.realpath(__file__))
+        # PARENT_ROOT = os.path.abspath(os.path.join(SITE_ROOT, os.pardir))
+        # w_dirname_cert = '/data/xsd/'
+        # w_path_dir_cert = PARENT_ROOT + w_dirname_cert
         ce_version = HACIENDA_VERSION
 
         # As we are coming from the journal, we assume that each attachments
@@ -100,28 +100,28 @@ class AccountJournal(models.Model):
                 # docu = FE.parseString(attachment.raw, silence=True)
                 docu = FE.parseString(attachment_xml, silence=True)
                 tipo = VOUCHER_TYPE_MAP[tipo_xml]
-                path_fe = w_path_dir_cert + "FacturaElectronica_V4.3.xsd"
-                result = self.parse_xsd(filename, path_fe)
-                if not result['valid']:
-                    raise ValidationError(result['message'])
+                # path_fe = w_path_dir_cert + "FacturaElectronica_V4.3.xsd"
+                # result = self.parse_xsd(filename, path_fe)
+                # if not result['valid']:
+                #     raise ValidationError(result['message'])
 
             elif tipo_xml == 'NotaCreditoElectronica':
                 # docu = NC.parseString(attachment.raw, silence=True)
                 docu = NC.parseString(attachment_xml, silence=True)
                 tipo = VOUCHER_TYPE_MAP[tipo_xml]
-                path_nc = w_path_dir_cert + "NotaCreditoElectronica_V4.3.xsd"
-                result = self.parse_xsd(filename, path_nc)
-                if not result['valid']:
-                    raise ValidationError(result['message'])
+                # path_nc = w_path_dir_cert + "NotaCreditoElectronica_V4.3.xsd"
+                # result = self.parse_xsd(filename, path_nc)
+                # if not result['valid']:
+                #     raise ValidationError(result['message'])
 
             elif tipo_xml == 'NotaDebitoElectronica':
                 # docu = ND.parseString(attachment.raw, silence=True)
                 docu = ND.parseString(attachment_xml, silence=True)
                 tipo = VOUCHER_TYPE_MAP[tipo_xml]
-                path_nc = w_path_dir_cert + "NotaDebitoElectronica_V4.3.xsd"
-                result = self.parse_xsd(filename, path_nc)
-                if not result['valid']:
-                    raise ValidationError(result['message'])
+                # path_nc = w_path_dir_cert + "NotaDebitoElectronica_V4.3.xsd"
+                # result = self.parse_xsd(filename, path_nc)
+                # if not result['valid']:
+                #     raise ValidationError(result['message'])
 
             else:
                 _logger.info("Tipo de comprobante desconocido: " + tipo_xml)
@@ -358,21 +358,21 @@ class AccountJournal(models.Model):
         invoice_vals['journal_id'] = self.id
         invoice_vals.update(kwargs)
         invoice_id = self.env['account.move'].create(invoice_vals)
-        default_activity_from_xml = self.env['ir.config_parameter'].sudo().get_param(
-            'l10n_cr_invoice_sender_digitizer.l10n_cr_create_activity_from_xml')
-
-        if default_activity_from_xml:
-            account_move_model_id = self.env['ir.model']._get_id('account.move')
-            activity_record = {
-                'activity_type_id': 1,
-                'res_id': invoice_id.id,
-                'res_model_id': account_move_model_id,
-                'date_deadline': datetime.now() + timedelta(hours=24),
-                'user_id': self._uid or SUPERUSER_ID,
-                'note': 'Nueva fatura de proveedor',
-                'summary': 'Nueva fatura de proveedor importada',
-            }
-            self.env['mail.activity'].create(activity_record)
+        # default_activity_from_xml = self.env['ir.config_parameter'].sudo().get_param(
+        #     'l10n_cr_invoice_sender_digitizer.l10n_cr_create_activity_from_xml')
+        #
+        # if default_activity_from_xml:
+        #     account_move_model_id = self.env['ir.model']._get_id('account.move')
+        #     activity_record = {
+        #         'activity_type_id': 1,
+        #         'res_id': invoice_id.id,
+        #         'res_model_id': account_move_model_id,
+        #         'date_deadline': datetime.now() + timedelta(hours=24),
+        #         'user_id': self._uid or SUPERUSER_ID,
+        #         'note': 'Nueva fatura de proveedor',
+        #         'summary': 'Nueva fatura de proveedor importada',
+        #     }
+        #     self.env['mail.activity'].create(activity_record)
 
         return invoice_id
 
@@ -380,7 +380,7 @@ class AccountJournal(models.Model):
         move_type = self._context.get("default_move_type", "in_invoice")
         company_id = self.company_id
         invoice_type = move_type
-        if tipo == 'NC':
+        if tipo == '03':
             invoice_type = 'in_refund'
 
         plazo_credito = docu.get_PlazoCredito()
@@ -455,7 +455,7 @@ class AccountJournal(models.Model):
             'narration': 'Plazo de credito %s dias. Medio de pago: %s ' % (plazo_credito, medio_pago),
             'xml_amount_tax': float(docu.get_ResumenFactura().get_TotalImpuesto()),
             'xml_amount_total': float(docu.get_ResumenFactura().get_TotalComprobante()),
-            'supplier_economic_activity_id': economic_activity_id.id,
+            'l10n_cr_supplier_economic_activity_id': economic_activity_id.id,
             'voucher_type_id': voucher_type_id.id,
         }
 
@@ -486,8 +486,8 @@ class AccountJournal(models.Model):
 
         for l in service_details.get_LineaDetalle():
             product_name = l.get_Detalle()
-            default_product_from_xml = self.env['ir.config_parameter'].sudo().get_param(
-                'l10n_cr_invoice_sender_digitizer.l10n_cr_create_product_from_xml')
+            # default_product_from_xml = self.env['ir.config_parameter'].sudo().get_param(
+            #     'l10n_cr_invoice_sender_digitizer.l10n_cr_create_product_from_xml')
 
             line_taxes = []
             if l.get_Impuesto():
@@ -567,14 +567,14 @@ class AccountJournal(models.Model):
                 'account_id': self.default_account_id.id,
             }
 
-            if default_product_from_xml:
-                product_id = self.l10n_cr_create_get_product(l, partner_id, company_id, company_id.currency_id)
-                product_account = self.l10n_cr_get_invoice_line_account(invoice_type, product_id, fpos, company_id)
-                inv_line_values.update({"product_id": product_id.id,
-                                        "product_uom_id": product_id.uom_id.id,
-                                        'account_id': product_account.id if product_account else None,
-                                        # TODO change product_id.property_account_expense_id.id ,
-                                        })
+            # if default_product_from_xml:
+            #     product_id = self.l10n_cr_create_get_product(l, partner_id, company_id, company_id.currency_id)
+            #     product_account = self.l10n_cr_get_invoice_line_account(invoice_type, product_id, fpos, company_id)
+            #     inv_line_values.update({"product_id": product_id.id,
+            #                             "product_uom_id": product_id.uom_id.id,
+            #                             'account_id': product_account.id if product_account else None,
+            #                             # TODO change product_id.property_account_expense_id.id ,
+            #                             })
 
             total_amount_discount = 0
             for discount in l.get_Descuento():
@@ -626,36 +626,36 @@ class AccountJournal(models.Model):
 
         return currency_id
 
-    @api.model
-    def parse_xsd(self, xml_file, xsd_file):
-        result = {}
-        try:
-            xml_doc = etree.parse(xml_file)
-            xmlschema = etree.XMLSchema(etree.parse(xsd_file))
-            is_valid = xmlschema.validate(xml_doc)
-
-            validation_errors = []
-            if not is_valid:
-                for error in xmlschema.error_log:
-                    if "Missing child element(s)" not in error.message:
-                        validation_errors.append(f"Error: {error.message} (línea {error.line})")
-
-            if validation_errors:
-                raise etree.DocumentInvalid(", ".join(validation_errors))
-
-            result["message"] = "El documento XML ha sido validado correctamente con respecto al esquema XSD."
-            result["valid"] = True
-
-        except etree.XMLSyntaxError as e:
-            result["message"] = f"Error de sintaxis XML: {str(e)}"
-            result["valid"] = False
-
-        except etree.DocumentInvalid as e:
-            result["message"] = f"Error de validación: {str(e)}"
-            result["valid"] = False
-
-        except Exception as e:
-            result["message"] = f"Error inesperado: {str(e)}"
-            result["valid"] = False
-
-        return result
+    # @api.model
+    # def parse_xsd(self, xml_file, xsd_file):
+    #     result = {}
+    #     try:
+    #         xml_doc = etree.parse(xml_file)
+    #         xmlschema = etree.XMLSchema(etree.parse(xsd_file))
+    #         is_valid = xmlschema.validate(xml_doc)
+    #
+    #         validation_errors = []
+    #         if not is_valid:
+    #             for error in xmlschema.error_log:
+    #                 if "Missing child element(s)" not in error.message:
+    #                     validation_errors.append(f"Error: {error.message} (línea {error.line})")
+    #
+    #         if validation_errors:
+    #             raise etree.DocumentInvalid(", ".join(validation_errors))
+    #
+    #         result["message"] = "El documento XML ha sido validado correctamente con respecto al esquema XSD."
+    #         result["valid"] = True
+    #
+    #     except etree.XMLSyntaxError as e:
+    #         result["message"] = f"Error de sintaxis XML: {str(e)}"
+    #         result["valid"] = False
+    #
+    #     except etree.DocumentInvalid as e:
+    #         result["message"] = f"Error de validación: {str(e)}"
+    #         result["valid"] = False
+    #
+    #     except Exception as e:
+    #         result["message"] = f"Error inesperado: {str(e)}"
+    #         result["valid"] = False
+    #
+    #     return result

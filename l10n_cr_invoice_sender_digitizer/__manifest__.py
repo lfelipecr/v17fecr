@@ -11,7 +11,7 @@
         "stock",
         "sale"
     ],
-    "data": [
-        "views/res_config_settings_view.xml",
-    ],
+    # "data": [
+    #     "views/res_config_settings_view.xml",
+    # ],
 }
