@@ -265,7 +265,9 @@ class Document(models.Model):
             self._add_reference_information(cedoc, classdoc, reference_nc)
         if voucher_type_code == '08':
             rootTag = 'FacturaElectronicaCompra'
-            activity_code_buyer = '722003'
+            # partner_id = self.company_id.partner_id
+            activity_code_buyer = self.economic_activity_id.code
+            # activity_code_buyer = '722003'
             classdoc = FEC
             sender = self.gen_emisor(classdoc)
             receiver = self.gen_receptor(classdoc)
@@ -321,9 +323,7 @@ class Document(models.Model):
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
 
-            # receptor = self.gen_receptor(classdoc)
             cedoc = self._gen_detail_and_summary(cedoc, classdoc)
-            # cedoc.set_Receptor(receptor)
 
         xmlType = VOUCHER_TYPE_XMLNS[voucher_type_code]
         ns = HACIENDA_NAMESPACE_URL + xmlType + '"'
@@ -410,12 +410,6 @@ class Document(models.Model):
                 if not partner_id.distrito_id.code:
                     raise ValidationError(
                         'El distrito del cliente seleccionado no tiene codigo para Hacienda, favor corregir!')
-
-            # ubicacion = classdoc.UbicacionType(Provincia=self.char_or_int(partner_id.state_id.code),
-            #                                    Canton=self.char_or_int(partner_id.canton_id.code),
-            #                                    Distrito=self.char_or_int(partner_id.distrito_id.code),
-            #                                    OtrasSenas=self.limit(partner_id.street or '', 250),
-            #                                    )
 
             ubicacion = classdoc.UbicacionType(Provincia=int(partner_id.state_id.code),
                                                Canton=int(partner_id.canton_id.code),
@@ -507,14 +501,7 @@ class Document(models.Model):
                 receiver_commercial_name = partner_id.commercial_name.replace('&', ' ')
                 receiver.set_NombreComercial(self.limit(receiver_commercial_name, 80))
 
-            # if voucher_type_code != '10':
             if partner_id.state_id and partner_id.canton_id and partner_id.distrito_id:
-                # ubicacion = classdoc.UbicacionType(Provincia=self.char_or_int(partner_id.state_id.code),
-                #                                    Canton=self.char_or_int(partner_id.canton_id.code),
-                #                                    Distrito=self.char_or_int(partner_id.distrito_id.code),
-                #                                    OtrasSenas=self.limit(partner_id.street, 250),
-                #                                    )
-
                 ubicacion = classdoc.UbicacionType(Provincia=int(partner_id.state_id.code),
                                                    Canton=int(partner_id.canton_id.code),
                                                    Distrito=int(partner_id.distrito_id.code),
@@ -574,9 +561,6 @@ class Document(models.Model):
                 receiver.set_Identificacion(classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
                                                                         Numero=partner_id.vat))
                 if partner_id.state_id and partner_id.canton_id and partner_id.distrito_id:
-                    # ubicacion = classdoc.UbicacionType(Provincia=self.char_or_int(partner_id.state_id.code),
-                    #                                    Canton=self.char_or_int(partner_id.canton_id.code),
-                    #                                    Distrito=self.char_or_int(partner_id.distrito_id.code))
                     ubicacion = classdoc.UbicacionType(Provincia=int(partner_id.state_id.code),
                                                        Canton=int(partner_id.canton_id.code),
                                                        Distrito=int(partner_id.distrito_id.code))
@@ -861,7 +845,6 @@ class Document(models.Model):
                     if 'order_id' in self._fields:
                         line_name = line.full_product_name
 
-                # item.set_Detalle(self.limit(line.name, 160))
                 item.set_Detalle(self.limit(line_name, 160))
                 price_unit = round(price_unit_untaxed, 5)
                 base_line = abs(round(price_unit * quantity, 5))
@@ -967,7 +950,6 @@ class Document(models.Model):
         total_service = self._get_item_total_vals(cedoc, ['service'], indicator_prod_service=2)  # 2: service
         totals_vals = {"TotalServ": total_service,
                        "TotalMercancias": total_product}
-        # totals_vals = totals_vals
         if totals_vals["TotalServ"]:
             total_taxed_service = totals_vals["TotalServ"]['total_taxable']
             total_exempt_service = totals_vals["TotalServ"]['total_exempt']
@@ -1031,9 +1013,7 @@ class Document(models.Model):
             total_other_charges = sum([other.get_MontoCargo() for other in cedoc.get_OtrosCargos()])
             summary.set_TotalOtrosCargos(total_other_charges)
 
-        # if self.voucher_type_code == '10':
         summary.set_MedioPago(self.get_payment_way(cedoc, classdoc))
-
         summary.set_TotalComprobante(
             abs(summary.get_TotalVentaNeta() + summary.get_TotalImpuesto() + summary.get_TotalOtrosCargos()))
 
@@ -1341,18 +1321,11 @@ class Document(models.Model):
     def limit(literal, limit):
         return (literal[:limit - 3] + '...') if len(literal) > limit else literal
 
-    # def char_or_int(self, value):
-    #     ret_val = value
-    #     if isinstance(value, str):
-    #         ret_val = int(value)
-    #     return ret_val
-
     def get_time_now_cr(self):
         now_utc = datetime.now(pytz.timezone('UTC'))
         now_cr = now_utc.astimezone(pytz.timezone('America/Costa_Rica'))
         return now_cr
 
-    # def NumeroCedula(self, partner):
     def get_partner_vat(self, partner):
         inv_cedula = str(partner.vat).zfill(12)
         cedula_emisor = self.limit(inv_cedula, 20)
