@@ -423,6 +423,12 @@ class Document(models.Model):
                                                OtrasSenas=self.limit(partner_id.street or '', 250),
                                                )
 
+            if partner_id.identification_id.code == '05':
+                if not partner_id.street:
+                    raise UserError("Al utilizar el código 05 de Identificación del Emisor debe estar presente el campo direccion")
+
+                ubicacion.set_OtrasSenasExtranjero(self.limit(partner_id.street or '', 250))
+
             if partner_id.neighborhood_id.name:
                 ubicacion.set_Barrio(self.limit(partner_id.neighborhood_id.name, 50))
 
@@ -430,6 +436,9 @@ class Document(models.Model):
                                          Identificacion=identification,
                                          Ubicacion=ubicacion if self.voucher_type_code != '08' else None,
                                          CorreoElectronico=self.voucher_type_code != '08' and partner_id.email or None)
+
+            if self.voucher_type_code == '08' and partner_id.identification_id.code == '05':
+                sender.set_Ubicacion(ubicacion)
 
         if voucher_type_code != '10' and partner_id.commercial_name:
             sender_commercial_name = partner_id.commercial_name.replace('&', ' ')

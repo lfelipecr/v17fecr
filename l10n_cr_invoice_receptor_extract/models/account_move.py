@@ -7,7 +7,8 @@ from odoo.addons.l10n_cr_invoice.models import FE
 from odoo.addons.l10n_cr_invoice.models import NC
 from odoo.addons.l10n_cr_invoice.models import ND
 from odoo.addons.l10n_cr_invoice_receptor.models.account_journal import VOUCHER_TYPE_MAP
-from odoo.addons.l10n_cr_invoice.hacienda_api import HACIENDA_VERSION, get_economic_activities
+from ..FE43 import extractor_43
+from odoo.addons.l10n_cr_invoice.hacienda_api import HACIENDA_VERSION
 from . import api_import_mail
 from odoo import SUPERUSER_ID
 from datetime import datetime, timedelta
@@ -15,7 +16,6 @@ import xml.etree.ElementTree as ET
 from lxml import etree
 import base64
 import tempfile
-import os
 import pathlib
 import logging
 _logger = logging.getLogger(__name__)
@@ -108,9 +108,11 @@ class AccountMove(models.Model):
             if ce_version == '4.4':
                 docu, partner_id, tipo, tipo_xml = self.l10n_cr_prepare_document(tipo_xml, attachment, xml_bytes)
                 self._l10_cr_update_invoice_model(docu, partner_id, tipo, tipo_xml)
-            # elif ce_version == '4.3':
-            #     docu, partner_id, tipo, tipo_xml = extractor_43.l10n_cr_prepare_document(self, tipo_xml, attachment, move_type)
-            #     invoice = extractor_43.l10n_cr_create_invoice(self, docu, partner_id, tipo, tipo_xml)
+            elif ce_version == '4.3':
+                docu, partner_id, tipo, tipo_xml = extractor_43.l10n_cr_prepare_document(self, tipo_xml, attachment, self.move_type)
+                self._l10_cr_update_invoice_model43(docu, partner_id, tipo, tipo_xml)
+                a = 12
+                # invoice = extractor_43.l10n_cr_create_invoice(self, docu, partner_id, tipo, tipo_xml)
             else:
                 continue
 
@@ -124,7 +126,7 @@ class AccountMove(models.Model):
         file = tempfile.NamedTemporaryFile(delete=False)
         file.write(xml_bytes)
         file.close()
-        filename = file.name
+        # filename = file.name
         if tipo_xml == 'FacturaElectronica':
             docu = FE.parseString(xml_bytes, silence=True)
             tipo = VOUCHER_TYPE_MAP[tipo_xml]
@@ -186,15 +188,38 @@ class AccountMove(models.Model):
         else:
             return False, False, False, False
 
-        try:
-            self._l10_cr_update_invoice_model(docu, partner_id, tipo, tipo_xml)
-        except Exception as e:
-            self.nx_warning_message = e
+        # try:
+        #     self._l10_cr_update_invoice_model(docu, partner_id, tipo, tipo_xml)
+        # except Exception as e:
+        #     self.nx_warning_message = e
 
         return docu, partner_id, tipo, tipo_xml
 
     def _l10_cr_update_invoice_model(self, docu, partner_id, tipo, voucher_type_txt):
         invoice_vals = self.journal_id._l10n_cr_prepare_invoice_model(docu, partner_id, tipo, voucher_type_txt)
+        invoice_vals['extract_status'] = "success"
+        self.write(invoice_vals)
+        default_activity_from_xml = self.env['ir.config_parameter'].sudo().get_param(
+            'l10n_cr_invoice_receptor.create_activity_from_xml')
+
+        if default_activity_from_xml:
+            account_move_model_id = self.env['ir.model']._get_id(self._name)
+            activity_record = {
+                'activity_type_id': 1,
+                'res_id': self.id,
+                'res_model_id': account_move_model_id,
+                'date_deadline': datetime.now() + timedelta(hours=24),
+                'user_id': self._uid or SUPERUSER_ID,
+                'note': 'Nueva fatura de proveedor',
+                'summary': 'Nueva fatura de proveedor importada',
+            }
+            self.env['mail.activity'].create(activity_record)
+
+        return
+
+    def _l10_cr_update_invoice_model43(self, docu, partner_id, tipo, voucher_type_txt):
+        # invoice_vals = self.journal_id._l10n_cr_prepare_invoice_model(docu, partner_id, tipo, voucher_type_txt)
+        invoice_vals = extractor_43._l10n_cr_prepare_invoice_model(self, docu, partner_id, tipo, voucher_type_txt)
         invoice_vals['extract_status'] = "success"
         self.write(invoice_vals)
         default_activity_from_xml = self.env['ir.config_parameter'].sudo().get_param(

@@ -832,13 +832,14 @@ class UbicacionType(GeneratedsSuper):
     subclass = None
     superclass = None
 
-    def __init__(self, Provincia, Canton, Distrito, Barrio=None, OtrasSenas=None):
+    def __init__(self, Provincia, Canton, Distrito, Barrio=None, OtrasSenas=None, OtrasSenasExtranjero=None):
         self.original_tagname_ = None
         self.Provincia = Provincia
         self.Canton = Canton
         self.Distrito = Distrito
         self.Barrio = Barrio
         self.OtrasSenas = OtrasSenas
+        self.OtrasSenasExtranjero = OtrasSenasExtranjero
 
     def factory(*args_, **kwargs_):
         if CurrentSubclassModule_ is not None:
@@ -883,13 +884,20 @@ class UbicacionType(GeneratedsSuper):
     def set_OtrasSenas(self, OtrasSenas):
         self.OtrasSenas = OtrasSenas
 
+    def get_OtrasSenasExtranjero(self):
+        return self.OtrasSenasExtranjero
+
+    def set_OtrasSenasExtranjero(self, OtrasSenasExtranjero):
+        self.OtrasSenasExtranjero = OtrasSenasExtranjero
+
     def hasContent_(self):
         if (
                 self.Provincia is not None or
                 self.Canton is not None or
                 self.Distrito is not None or
                 self.Barrio is not None or
-                self.OtrasSenas is not None
+                self.OtrasSenas is not None or
+                self.OtrasSenasExtranjero is not None
         ):
             return True
         else:
@@ -938,10 +946,6 @@ class UbicacionType(GeneratedsSuper):
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<Distrito>%s</Distrito>%s' % (
                 self.gds_format_integer(self.Distrito, input_name='Distrito').zfill(2), eol_)).encode()))
-        # if self.Barrio is not None:
-        #     showIndent(outfile, level, pretty_print)
-        #     outfile.write(bytes(('<Barrio>%s</Barrio>%s' % (
-        #         self.gds_format_integer(self.Barrio, input_name='Barrio').zfill(2), eol_)).encode()))
         if self.Barrio is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<Barrio>%s</Barrio>%s' % (
@@ -951,6 +955,11 @@ class UbicacionType(GeneratedsSuper):
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<OtrasSenas>%s</OtrasSenas>%s' % (
                 self.gds_encode(self.gds_format_string(quote_xml(self.OtrasSenas), input_name='OtrasSenas')),
+                eol_)).encode()))
+        if self.OtrasSenasExtranjero is not None:
+            showIndent(outfile, level, pretty_print)
+            outfile.write(bytes(('<OtrasSenasExtranjero>%s</OtrasSenasExtranjero>%s' % (
+                self.gds_encode(self.gds_format_string(quote_xml(self.OtrasSenasExtranjero), input_name='OtrasSenasExtranjero')),
                 eol_)).encode()))
 
     def build(self, node):
