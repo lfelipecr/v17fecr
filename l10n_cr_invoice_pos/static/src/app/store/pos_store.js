@@ -20,7 +20,6 @@ patch(PosStore.prototype, {
         result.reference_nc = order.reference_nc;
         result.voucher_number = order.voucher_number;
         result.partner = order.get_partner();
-
         return result;
     },
     async pay () {
