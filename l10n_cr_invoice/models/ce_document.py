@@ -265,9 +265,7 @@ class Document(models.Model):
             self._add_reference_information(cedoc, classdoc, reference_nc)
         if voucher_type_code == '08':
             rootTag = 'FacturaElectronicaCompra'
-            # partner_id = self.company_id.partner_id
             activity_code_buyer = self.economic_activity_id.code
-            # activity_code_buyer = '722003'
             classdoc = FEC
             sender = self.gen_emisor(classdoc)
             receiver = self.gen_receptor(classdoc)
@@ -1140,7 +1138,11 @@ class Document(models.Model):
             info_reference.set_TipoDoc("16")
             info_reference.set_Numero(self.invoice_id.ref or 'SN')
             info_reference.set_FechaEmision(self.get_time_now_cr())
-            info_reference.set_Codigo('04')
+            if cedoc.get_Emisor().get_Identificacion().get_Tipo() == '05':
+                info_reference.set_Codigo('11')
+            else:
+                info_reference.set_Codigo('04')
+
             info_reference.set_Razon('Documento original aportado por el contribuyente.')
 
         cedoc.add_InformacionReferencia(info_reference)
