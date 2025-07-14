@@ -656,7 +656,6 @@ class UbicacionType(GeneratedsSuper):
                 self.Distrito is not None or
                 self.Barrio is not None or
                 self.OtrasSenas is not None
-
         ):
             return True
         else:
