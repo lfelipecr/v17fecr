@@ -206,11 +206,11 @@ class AccountMove(models.Model):
             partner = rec.partner_id
             voucher_type_id = rec.voucher_type_id
 
-            if partner.identification_id.code == "05" and voucher_type_id.code != "08":
-                raise UserError(_('El código del tipo "Extranjero No Domiciliado" sole se permite en la FEC.'))
-
-            if partner.identification_id.code == "06" and voucher_type_id.code != "08":
-                raise UserError(_('El código del tipo "No Contribuyente" sole se permite en la FEC.'))
+            # if partner.identification_id.code == "05" and voucher_type_id.code != "08":
+            #     raise UserError(_('El código del tipo "Extranjero No Domiciliado" solo se permite en la FEC.'))
+            #
+            # if partner.identification_id.code == "06" and voucher_type_id.code != "08":
+            #     raise UserError(_('El código del tipo "No Contribuyente" sol se permite en la FEC.'))
 
             if voucher_type_id.code == "09" and partner.l10n_cr_exoneration_authorization:
                 raise UserError(_("No debe de ser utilizado exoneraciones en el tipo de comprobante “Factura electrónica de Exportación”"))

@@ -409,12 +409,11 @@ class ReceptorType(GeneratedsSuper):
     subclass = None
     superclass = None
 
-    def __init__(self, Nombre=None, Identificacion=None, IdentificacionExtranjero=None, NombreComercial=None,
+    def __init__(self, Nombre=None, Identificacion=None, NombreComercial=None,
                  Ubicacion=None, OtrasSenasExtranjero=None, Telefono=None, CorreoElectronico=None):
         self.original_tagname_ = None
         self.Nombre = Nombre
         self.Identificacion = Identificacion
-        self.IdentificacionExtranjero = IdentificacionExtranjero
         self.NombreComercial = NombreComercial
         self.Ubicacion = Ubicacion
         self.OtrasSenasExtranjero = OtrasSenasExtranjero
@@ -432,12 +431,6 @@ class ReceptorType(GeneratedsSuper):
 
     def set_Identificacion(self, Identificacion):
         self.Identificacion = Identificacion
-
-    def get_IdentificacionExtranjero(self):
-        return self.IdentificacionExtranjero
-
-    def set_IdentificacionExtranjero(self, IdentificacionExtranjero):
-        self.IdentificacionExtranjero = IdentificacionExtranjero
 
     def get_NombreComercial(self):
         return self.NombreComercial
@@ -473,7 +466,6 @@ class ReceptorType(GeneratedsSuper):
         if (
                 self.Nombre is not None or
                 self.Identificacion is not None or
-                self.IdentificacionExtranjero is not None or
                 self.NombreComercial is not None or
                 self.Ubicacion is not None or
                 self.OtrasSenasExtranjero is not None or
@@ -521,11 +513,6 @@ class ReceptorType(GeneratedsSuper):
                 self.gds_encode(self.gds_format_string(quote_xml(self.Nombre), input_name='Nombre')), eol_)).encode()))
         if self.Identificacion is not None:
             self.Identificacion.export(outfile, level, namespace_, name_='Identificacion', pretty_print=pretty_print)
-        if self.IdentificacionExtranjero is not None:
-            showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<IdentificacionExtranjero>%s</IdentificacionExtranjero>%s' % (self.gds_encode(
-                self.gds_format_string(quote_xml(self.IdentificacionExtranjero),
-                                       input_name='IdentificacionExtranjero')), eol_)).encode()))
         if self.NombreComercial is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<NombreComercial>%s</NombreComercial>%s' % (
@@ -669,6 +656,7 @@ class UbicacionType(GeneratedsSuper):
                 self.Distrito is not None or
                 self.Barrio is not None or
                 self.OtrasSenas is not None
+
         ):
             return True
         else:

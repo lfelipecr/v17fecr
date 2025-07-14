@@ -570,8 +570,8 @@ class Document(models.Model):
                     ubicacion.set_OtrasSenas(self.limit(partner_id.street or "NA", 250))
                     receiver.set_Ubicacion(ubicacion)
             else:
-                receiver.set_IdentificacionExtranjero(self.limit(partner_id.vat, 20))
-                receiver.set_OtrasSenasExtranjero(partner_id.street or "NA")
+                # receiver.set_IdentificacionExtranjero(self.limit(partner_id.vat, 20))
+                receiver.set_OtrasSenasExtranjero(partner_id.street or "NAAAAA")
 
             if partner_id.phone or partner_id.mobile:
                 tel = partner_id.phone if partner_id.phone else partner_id.mobile
