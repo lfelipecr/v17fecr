@@ -374,7 +374,7 @@ class EmisorType(GeneratedsSuper):
     superclass = None
 
     def __init__(self, Nombre, Identificacion, CorreoElectronico=None, Ubicacion=None, NombreComercial=None,
-                 Telefono=None):
+                 Telefono=None, OtrasSenasExtranjero=None):
         self.original_tagname_ = None
         self.Nombre = Nombre
         self.Identificacion = Identificacion
@@ -382,6 +382,7 @@ class EmisorType(GeneratedsSuper):
         self.Ubicacion = Ubicacion
         self.Telefono = Telefono
         self.CorreoElectronico = CorreoElectronico
+        self.OtrasSenasExtranjero = OtrasSenasExtranjero
 
     def factory(*args_, **kwargs_):
         if CurrentSubclassModule_ is not None:
@@ -432,6 +433,12 @@ class EmisorType(GeneratedsSuper):
     def set_CorreoElectronico(self, CorreoElectronico):
         self.CorreoElectronico = CorreoElectronico
 
+    def get_OtrasSenasExtranjero(self):
+        return self.OtrasSenasExtranjero
+
+    def set_OtrasSenasExtranjero(self, OtrasSenasExtranjero):
+        self.OtrasSenasExtranjero = OtrasSenasExtranjero
+
     def hasContent_(self):
         if (
                 self.Nombre is not None or
@@ -439,7 +446,9 @@ class EmisorType(GeneratedsSuper):
                 self.NombreComercial is not None or
                 self.Ubicacion is not None or
                 self.Telefono is not None or
-                self.CorreoElectronico is not None
+                self.CorreoElectronico is not None or
+                self.OtrasSenasExtranjero is not None
+
         ):
             return True
         else:
@@ -490,6 +499,11 @@ class EmisorType(GeneratedsSuper):
             self.Ubicacion.export(outfile, level, namespace_, name_='Ubicacion', pretty_print=pretty_print)
         if self.Telefono is not None:
             self.Telefono.export(outfile, level, namespace_, name_='Telefono', pretty_print=pretty_print)
+        if self.OtrasSenasExtranjero is not None:
+            showIndent(outfile, level, pretty_print)
+            outfile.write(bytes(('<OtrasSenasExtranjero>%s</OtrasSenasExtranjero>%s' % (self.gds_encode(
+                self.gds_format_string(quote_xml(self.OtrasSenasExtranjero), input_name='OtrasSenasExtranjero')),
+                                                                                        eol_)).encode()))
         if self.CorreoElectronico is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<CorreoElectronico>%s</CorreoElectronico>%s' % (
@@ -537,14 +551,13 @@ class ReceptorType(GeneratedsSuper):
     superclass = None
 
     def __init__(self, Nombre=None, Identificacion=None, IdentificacionExtranjero=None, NombreComercial=None,
-                 Ubicacion=None, OtrasSenasExtranjero=None, Telefono=None, CorreoElectronico=None):
+                 Ubicacion=None, Telefono=None, CorreoElectronico=None):
         self.original_tagname_ = None
         self.Nombre = Nombre
         self.Identificacion = Identificacion
         self.IdentificacionExtranjero = IdentificacionExtranjero
         self.NombreComercial = NombreComercial
         self.Ubicacion = Ubicacion
-        self.OtrasSenasExtranjero = OtrasSenasExtranjero
         self.Telefono = Telefono
         self.CorreoElectronico = CorreoElectronico
 
@@ -591,12 +604,6 @@ class ReceptorType(GeneratedsSuper):
     def set_Ubicacion(self, Ubicacion):
         self.Ubicacion = Ubicacion
 
-    def get_OtrasSenasExtranjero(self):
-        return self.OtrasSenasExtranjero
-
-    def set_OtrasSenasExtranjero(self, OtrasSenasExtranjero):
-        self.OtrasSenasExtranjero = OtrasSenasExtranjero
-
     def get_Telefono(self):
         return self.Telefono
 
@@ -616,7 +623,6 @@ class ReceptorType(GeneratedsSuper):
                 self.IdentificacionExtranjero is not None or
                 self.NombreComercial is not None or
                 self.Ubicacion is not None or
-                self.OtrasSenasExtranjero is not None or
                 self.Telefono is not None or
                 self.CorreoElectronico is not None
         ):
@@ -673,11 +679,6 @@ class ReceptorType(GeneratedsSuper):
                 eol_)).encode()))
         if self.Ubicacion is not None:
             self.Ubicacion.export(outfile, level, namespace_, name_='Ubicacion', pretty_print=pretty_print)
-        if self.OtrasSenasExtranjero is not None:
-            showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<OtrasSenasExtranjero>%s</OtrasSenasExtranjero>%s' % (self.gds_encode(
-                self.gds_format_string(quote_xml(self.OtrasSenasExtranjero), input_name='OtrasSenasExtranjero')),
-                                                                                        eol_)).encode()))
         if self.Telefono is not None:
             self.Telefono.export(outfile, level, namespace_, name_='Telefono', pretty_print=pretty_print)
         if self.CorreoElectronico is not None:
@@ -715,8 +716,6 @@ class ReceptorType(GeneratedsSuper):
             obj_.build(child_)
             self.Ubicacion = obj_
             obj_.original_tagname_ = 'Ubicacion'
-        elif nodeName_ == 'OtrasSenasExtranjero':
-            self.OtrasSenasExtranjero = child_.text
         elif nodeName_ == 'Telefono':
             obj_ = TelefonoType.factory()
             obj_.build(child_)
@@ -938,10 +937,6 @@ class UbicacionType(GeneratedsSuper):
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<Distrito>%s</Distrito>%s' % (
                 self.gds_format_integer(self.Distrito, input_name='Distrito').zfill(2), eol_)).encode()))
-        # if self.Barrio is not None:
-        #     showIndent(outfile, level, pretty_print)
-        #     outfile.write(bytes(('<Barrio>%s</Barrio>%s' % (
-        #         self.gds_format_integer(self.Barrio, input_name='Barrio').zfill(2), eol_)).encode()))
         if self.Barrio is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<Barrio>%s</Barrio>%s' % (

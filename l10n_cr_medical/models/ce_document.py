@@ -11,8 +11,7 @@ class Document(models.Model):
 
         :param line: The line invoicing.
         :param item: The item to set the values.
-        :param cedoc: The root element.
-        :param classdoc: The class of the document.
+        :param args: Additional arguments.
         """
 
         product_id = line.product_id

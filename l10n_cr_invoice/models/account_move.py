@@ -218,11 +218,11 @@ class AccountMove(models.Model):
             partner = rec.partner_id
             voucher_type_id = rec.voucher_type_id
 
-            if partner.identification_id.code == "05" and voucher_type_id.code != "08":
-                raise UserError(_('El código del tipo "Extranjero No Domiciliado" sole se permite en la FEC.'))
-
-            if partner.identification_id.code == "06" and voucher_type_id.code != "08":
-                raise UserError(_('El código del tipo "No Contribuyente" sole se permite en la FEC.'))
+            # if partner.identification_id.code == "05" and voucher_type_id.code != "08":
+            #     raise UserError(_('El código del tipo "Extranjero No Domiciliado" solo se permite en la FEC.'))
+            #
+            # if partner.identification_id.code == "06" and voucher_type_id.code != "08":
+            #     raise UserError(_('El código del tipo "No Contribuyente" sol se permite en la FEC.'))
 
             if voucher_type_id.code == "09" and partner.l10n_cr_exoneration_authorization:
                 raise UserError(_("No debe de ser utilizado exoneraciones en el tipo de comprobante “Factura electrónica de Exportación”"))
@@ -300,7 +300,7 @@ class AccountMove(models.Model):
 
                 """
         failed_moves = self.filtered(
-            lambda o: (not o.company_id.l10n_cr_auth_user or not o.company_id.l10n_cr_auth_pass)
+            lambda o: o.l10n_cr_fiscal_journal and (not o.company_id.l10n_cr_auth_user or not o.company_id.l10n_cr_auth_pass)
                       and o.country_code == 'CR')
         if failed_moves:
             invoices_str = ", ".join(failed_moves.mapped('name'))
@@ -323,7 +323,7 @@ class AccountMove(models.Model):
         now_utc = datetime.now(pytz.timezone('UTC'))
         now_cr = now_utc.astimezone(pytz.timezone('America/Costa_Rica'))
         dmy = now_cr.strftime("%d%m%y")
-        cedula = self.env["ce.document"].NumeroCedula(self.company_id.partner_id)
+        cedula = self.env["ce.document"].get_partner_vat(self.company_id.partner_id)
         security_code = str(random.randint(1, 99999999)).zfill(8)
 
         if self.l10n_cr_situation == 'normal':

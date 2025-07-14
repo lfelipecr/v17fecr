@@ -284,7 +284,7 @@ class PosOrder(models.Model):
         now_utc = datetime.now(pytz.timezone('UTC'))
         now_cr = now_utc.astimezone(pytz.timezone('America/Costa_Rica'))
         dmy = now_cr.strftime("%d%m%y")
-        cedula = self.env["ce.document"].NumeroCedula(self.company_id.partner_id)
+        cedula = self.env["ce.document"].get_partner_vat(self.company_id.partner_id)
         security_code = str(random.randint(1, 99999999)).zfill(8)
         situation = '1'  # situation == 'normal'
 

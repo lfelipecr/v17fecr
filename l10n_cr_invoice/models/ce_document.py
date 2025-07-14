@@ -185,15 +185,15 @@ class Document(models.Model):
         if voucher_type_code == '01':
             rootTag = 'FacturaElectronica'
             classdoc = FE
-            emisor = self.gen_emisor(classdoc)
-            receptor = self.gen_receptor(classdoc)
+            sender = self.gen_emisor(classdoc)
+            receiver = self.gen_receptor(classdoc)
             cedoc = FE.FacturaElectronica(Clave=self.name,
                                           ProveedorSistemas=provider_system,
                                           CodigoActividadEmisor=activity_code_sender,
                                           NumeroConsecutivo=self.number,
                                           FechaEmision=now,
-                                          Emisor=emisor,
-                                          Receptor=receptor,
+                                          Emisor=sender,
+                                          Receptor=receiver,
                                           CondicionVenta=get_condition_sale(),
                                           )
             if self.l10n_cr_buyer_activity_id:
@@ -207,15 +207,15 @@ class Document(models.Model):
         if voucher_type_code == '04':
             rootTag = 'TiqueteElectronico'
             classdoc = TE
-            emisor = self.gen_emisor(classdoc)
-            receptor = self.gen_receptor(classdoc)
+            sender = self.gen_emisor(classdoc)
+            receiver = self.gen_receptor(classdoc)
             cedoc = TE.TiqueteElectronico(Clave=self.name,
                                           ProveedorSistemas=provider_system,
                                           CodigoActividadEmisor=activity_code_sender,
                                           NumeroConsecutivo=self.number,
                                           FechaEmision=now,
-                                          Emisor=emisor,
-                                          Receptor=receptor,
+                                          Emisor=sender,
+                                          Receptor=receiver,
                                           CondicionVenta=get_condition_sale(),
                                           )
             other_charges = self._get_other_charges(classdoc)
@@ -226,17 +226,17 @@ class Document(models.Model):
         if voucher_type_code == '02':
             rootTag = 'NotaDebitoElectronica'
             classdoc = ND
-            emisor = self.gen_emisor(classdoc)
+            sender = self.gen_emisor(classdoc)
             cedoc = ND.NotaDebitoElectronica(Clave=self.name,
                                              ProveedorSistemas=provider_system,
                                              CodigoActividadEmisor=activity_code_sender,
                                              NumeroConsecutivo=self.number,
                                              FechaEmision=now,
-                                             Emisor=emisor,
+                                             Emisor=sender,
                                              CondicionVenta=get_condition_sale(),
                                              )
-            receptor = self.gen_receptor(classdoc)
-            cedoc.set_Receptor(receptor)
+            receiver = self.gen_receptor(classdoc)
+            cedoc.set_Receptor(receiver)
             other_charges = self._get_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
@@ -246,17 +246,17 @@ class Document(models.Model):
         if voucher_type_code == '03':
             rootTag = 'NotaCreditoElectronica'
             classdoc = NC
-            emisor = self.gen_emisor(classdoc)
+            sender = self.gen_emisor(classdoc)
             cedoc = NC.NotaCreditoElectronica(Clave=self.name,
                                               ProveedorSistemas=provider_system,
                                               CodigoActividadEmisor=activity_code_sender,
                                               NumeroConsecutivo=self.number,
                                               FechaEmision=now,
-                                              Emisor=emisor,
+                                              Emisor=sender,
                                               CondicionVenta=get_condition_sale(),
                                               )
-            receptor = self.gen_receptor(classdoc)
-            cedoc.set_Receptor(receptor)
+            receiver = self.gen_receptor(classdoc)
+            cedoc.set_Receptor(receiver)
             other_charges = self._get_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
@@ -265,17 +265,19 @@ class Document(models.Model):
             self._add_reference_information(cedoc, classdoc, reference_nc)
         if voucher_type_code == '08':
             rootTag = 'FacturaElectronicaCompra'
-            activity_code_buyer = '722003'
+            # partner_id = self.company_id.partner_id
+            activity_code_buyer = self.economic_activity_id.code
+            # activity_code_buyer = '722003'
             classdoc = FEC
-            emisor = self.gen_emisor(classdoc)
-            receptor = self.gen_receptor(classdoc)
+            sender = self.gen_emisor(classdoc)
+            receiver = self.gen_receptor(classdoc)
             cedoc = FEC.FacturaElectronicaCompra(Clave=self.name,
                                                  ProveedorSistemas=provider_system,
                                                  CodigoActividadReceptor=activity_code_buyer,
                                                  NumeroConsecutivo=self.number,
                                                  FechaEmision=now,
-                                                 Emisor=emisor,
-                                                 Receptor=receptor,
+                                                 Emisor=sender,
+                                                 Receptor=receiver,
                                                  CondicionVenta=get_condition_sale(),
                                                  )
             other_charges = self._get_other_charges(classdoc)
@@ -287,13 +289,13 @@ class Document(models.Model):
         if voucher_type_code == '09':
             rootTag = 'FacturaElectronicaExportacion'
             classdoc = FEE
-            emisor = self.gen_emisor(classdoc)
+            sender = self.gen_emisor(classdoc)
             cedoc = FEE.FacturaElectronicaExportacion(Clave=self.name,
                                                       ProveedorSistemas=provider_system,
                                                       CodigoActividadEmisor=activity_code_sender,
                                                       NumeroConsecutivo=self.number,
                                                       FechaEmision=now,
-                                                      Emisor=emisor,
+                                                      Emisor=sender,
                                                       CondicionVenta=get_condition_sale(),
                                                       )
 
@@ -301,29 +303,27 @@ class Document(models.Model):
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
 
-            receptor = self.gen_receptor(classdoc)
+            receiver = self.gen_receptor(classdoc)
             cedoc = self._gen_detail_and_summary(cedoc, classdoc)
-            cedoc.set_Receptor(receptor)
+            cedoc.set_Receptor(receiver)
         if voucher_type_code == '10':
             rootTag = 'ReciboElectronicoPago'
             classdoc = REP
-            emisor = self.gen_emisor(classdoc)
-            receptor = self.gen_receptor(classdoc)
+            sender = self.gen_emisor(classdoc)
+            receiver = self.gen_receptor(classdoc)
             cedoc = REP.ReciboElectronicoPago(Clave=self.name,
                                               ProveedorSistemas=provider_system,
                                               NumeroConsecutivo=self.number,
                                               FechaEmision=now,
-                                              Emisor=emisor,
-                                              Receptor=receptor,
+                                              Emisor=sender,
+                                              Receptor=receiver,
                                               CondicionVenta=get_condition_sale(),
                                               )
             other_charges = self._get_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
 
-            # receptor = self.gen_receptor(classdoc)
             cedoc = self._gen_detail_and_summary(cedoc, classdoc)
-            # cedoc.set_Receptor(receptor)
 
         xmlType = VOUCHER_TYPE_XMLNS[voucher_type_code]
         ns = HACIENDA_NAMESPACE_URL + xmlType + '"'
@@ -411,11 +411,17 @@ class Document(models.Model):
                     raise ValidationError(
                         'El distrito del cliente seleccionado no tiene codigo para Hacienda, favor corregir!')
 
-            ubicacion = classdoc.UbicacionType(Provincia=self.char_or_int(partner_id.state_id.code),
-                                               Canton=self.char_or_int(partner_id.canton_id.code),
-                                               Distrito=self.char_or_int(partner_id.distrito_id.code),
+            ubicacion = classdoc.UbicacionType(Provincia=int(partner_id.state_id.code),
+                                               Canton=int(partner_id.canton_id.code),
+                                               Distrito=int(partner_id.distrito_id.code),
                                                OtrasSenas=self.limit(partner_id.street or '', 250),
                                                )
+
+            if partner_id.identification_id.code == '05':
+                if not partner_id.street:
+                    raise UserError("Al utilizar el código 05 de Identificación del Emisor debe estar presente el campo direccion")
+
+                ubicacion.set_OtrasSenasExtranjero(self.limit(partner_id.street or '', 250))
 
             if partner_id.neighborhood_id.name:
                 ubicacion.set_Barrio(self.limit(partner_id.neighborhood_id.name, 50))
@@ -424,6 +430,9 @@ class Document(models.Model):
                                          Identificacion=identification,
                                          Ubicacion=ubicacion if self.voucher_type_code != '08' else None,
                                          CorreoElectronico=self.voucher_type_code != '08' and partner_id.email or None)
+
+            if self.voucher_type_code == '08' and partner_id.identification_id.code == '05':
+                sender.set_Ubicacion(ubicacion)
 
         if voucher_type_code != '10' and partner_id.commercial_name:
             sender_commercial_name = partner_id.commercial_name.replace('&', ' ')
@@ -492,11 +501,10 @@ class Document(models.Model):
                 receiver_commercial_name = partner_id.commercial_name.replace('&', ' ')
                 receiver.set_NombreComercial(self.limit(receiver_commercial_name, 80))
 
-            # if voucher_type_code != '10':
             if partner_id.state_id and partner_id.canton_id and partner_id.distrito_id:
-                ubicacion = classdoc.UbicacionType(Provincia=self.char_or_int(partner_id.state_id.code),
-                                                   Canton=self.char_or_int(partner_id.canton_id.code),
-                                                   Distrito=self.char_or_int(partner_id.distrito_id.code),
+                ubicacion = classdoc.UbicacionType(Provincia=int(partner_id.state_id.code),
+                                                   Canton=int(partner_id.canton_id.code),
+                                                   Distrito=int(partner_id.distrito_id.code),
                                                    OtrasSenas=self.limit(partner_id.street, 250),
                                                    )
                 if partner_id.neighborhood_id.name:
@@ -553,17 +561,17 @@ class Document(models.Model):
                 receiver.set_Identificacion(classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
                                                                         Numero=partner_id.vat))
                 if partner_id.state_id and partner_id.canton_id and partner_id.distrito_id:
-                    ubicacion = classdoc.UbicacionType(Provincia=self.char_or_int(partner_id.state_id.code),
-                                                       Canton=self.char_or_int(partner_id.canton_id.code),
-                                                       Distrito=self.char_or_int(partner_id.distrito_id.code))
+                    ubicacion = classdoc.UbicacionType(Provincia=int(partner_id.state_id.code),
+                                                       Canton=int(partner_id.canton_id.code),
+                                                       Distrito=int(partner_id.distrito_id.code))
                     if partner_id.neighborhood_id.name:
                         ubicacion.set_Barrio(self.limit(partner_id.neighborhood_id.name, 50))
 
                     ubicacion.set_OtrasSenas(self.limit(partner_id.street or "NA", 250))
                     receiver.set_Ubicacion(ubicacion)
             else:
-                receiver.set_IdentificacionExtranjero(self.limit(partner_id.vat, 20))
-                receiver.set_OtrasSenasExtranjero(partner_id.street or "NA")
+                # receiver.set_IdentificacionExtranjero(self.limit(partner_id.vat, 20))
+                receiver.set_OtrasSenasExtranjero(partner_id.street or "NAAAAA")
 
             if partner_id.phone or partner_id.mobile:
                 tel = partner_id.phone if partner_id.phone else partner_id.mobile
@@ -837,7 +845,6 @@ class Document(models.Model):
                     if 'order_id' in self._fields:
                         line_name = line.full_product_name
 
-                # item.set_Detalle(self.limit(line.name, 160))
                 item.set_Detalle(self.limit(line_name, 160))
                 price_unit = round(price_unit_untaxed, 5)
                 base_line = abs(round(price_unit * quantity, 5))
@@ -943,7 +950,6 @@ class Document(models.Model):
         total_service = self._get_item_total_vals(cedoc, ['service'], indicator_prod_service=2)  # 2: service
         totals_vals = {"TotalServ": total_service,
                        "TotalMercancias": total_product}
-        # totals_vals = totals_vals
         if totals_vals["TotalServ"]:
             total_taxed_service = totals_vals["TotalServ"]['total_taxable']
             total_exempt_service = totals_vals["TotalServ"]['total_exempt']
@@ -1007,9 +1013,7 @@ class Document(models.Model):
             total_other_charges = sum([other.get_MontoCargo() for other in cedoc.get_OtrosCargos()])
             summary.set_TotalOtrosCargos(total_other_charges)
 
-        # if self.voucher_type_code == '10':
         summary.set_MedioPago(self.get_payment_way(cedoc, classdoc))
-
         summary.set_TotalComprobante(
             abs(summary.get_TotalVentaNeta() + summary.get_TotalImpuesto() + summary.get_TotalOtrosCargos()))
 
@@ -1134,7 +1138,7 @@ class Document(models.Model):
         elif self.invoice_id and self.voucher_type_code == '08':
             info_reference.set_TipoDoc("16")
             info_reference.set_Numero(self.invoice_id.ref or 'SN')
-            info_reference.set_FechaEmision(self.GetTimeNow())
+            info_reference.set_FechaEmision(self.get_time_now_cr())
             info_reference.set_Codigo('04')
             info_reference.set_Razon('Documento original aportado por el contribuyente.')
 
@@ -1268,7 +1272,6 @@ class Document(models.Model):
         xml_file = xml_f.read()
         xml_encoded = bytes(xml_file)
         subprocess.call(['rm', '-f', signed_filename])
-        # hacienda_api = HaciendaApi(ceconfig)
         hacienda_api = HaciendaApi(company_id=self.company_id)
         try:
             xml_signed = hacienda_api.generate_signature(xml_encoded, HACIENDA_RESOLUTION_URL)
@@ -1318,18 +1321,12 @@ class Document(models.Model):
     def limit(literal, limit):
         return (literal[:limit - 3] + '...') if len(literal) > limit else literal
 
-    def char_or_int(self, value):
-        ret_val = value
-        if isinstance(value, str):
-            ret_val = int(value)
-        return ret_val
-
     def get_time_now_cr(self):
         now_utc = datetime.now(pytz.timezone('UTC'))
         now_cr = now_utc.astimezone(pytz.timezone('America/Costa_Rica'))
         return now_cr
 
-    def NumeroCedula(self, partner):
+    def get_partner_vat(self, partner):
         inv_cedula = str(partner.vat).zfill(12)
         cedula_emisor = self.limit(inv_cedula, 20)
         return cedula_emisor
@@ -1346,7 +1343,6 @@ class Document(models.Model):
             return
         for doc in documents:
             company_id = doc.company_id
-            # hacienda_api = HaciendaApi(ceconfig)
             hacienda_api = HaciendaApi(company_id=company_id)
 
             if not doc.xml_file:
@@ -1396,11 +1392,6 @@ class Document(models.Model):
 
         for doc in documents:
             company_id = doc.company_id
-            # ceconfig = company_id.setting_id or company_id.parent_id.setting_id
-            # if not ceconfig:
-            #     return
-
-            # hacienda_api = HaciendaApi(ceconfig)
             hacienda_api = HaciendaApi(company_id=company_id)
             get_json = hacienda_api.getMH(doc)
             status = get_json['status']
