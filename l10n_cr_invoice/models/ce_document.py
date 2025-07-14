@@ -392,47 +392,48 @@ class Document(models.Model):
                                          Identificacion=identification,
                                          CorreoElectronico=partner_id.email)
         else:
-            if not partner_id.state_id:
-                raise ValidationError(_('The province of partner must be required.'))
-            if partner_id.state_id:
-                if not partner_id.state_id.code:
-                    raise ValidationError(
-                        'La Provincia del cliente seleccionado no tiene codigo para Hacienda, favor corregir!')
-            if not partner_id.canton_id:
-                raise ValidationError(_('Then canton of partner must be required.'))
-            if partner_id.canton_id:
-                if not partner_id.canton_id.code:
-                    raise ValidationError(
-                        'El canton del cliente seleccionado no tiene codigo para Hacienda, favor corregir!')
-            if not partner_id.distrito_id:
-                raise ValidationError(_('Then distrito of partner must be required.'))
-            if partner_id.distrito_id:
-                if not partner_id.distrito_id.code:
-                    raise ValidationError(
-                        'El distrito del cliente seleccionado no tiene codigo para Hacienda, favor corregir!')
+            if voucher_type_code not in ['08']:
+                if not partner_id.state_id:
+                    raise ValidationError(_('The province of partner must be required.'))
+                if partner_id.state_id:
+                    if not partner_id.state_id.code:
+                        raise ValidationError(
+                            'La Provincia del cliente seleccionado no tiene codigo para Hacienda, favor corregir!')
+                if not partner_id.canton_id:
+                    raise ValidationError(_('Then canton of partner must be required.'))
+                if partner_id.canton_id:
+                    if not partner_id.canton_id.code:
+                        raise ValidationError(
+                            'El canton del cliente seleccionado no tiene codigo para Hacienda, favor corregir!')
+                if not partner_id.distrito_id:
+                    raise ValidationError(_('Then distrito of partner must be required.'))
+                if partner_id.distrito_id:
+                    if not partner_id.distrito_id.code:
+                        raise ValidationError(
+                            'El distrito del cliente seleccionado no tiene codigo para Hacienda, favor corregir!')
 
-            ubicacion = classdoc.UbicacionType(Provincia=int(partner_id.state_id.code),
-                                               Canton=int(partner_id.canton_id.code),
-                                               Distrito=int(partner_id.distrito_id.code),
-                                               OtrasSenas=self.limit(partner_id.street or '', 250),
-                                               )
+                ubicacion = classdoc.UbicacionType(Provincia=int(partner_id.state_id.code),
+                                                   Canton=int(partner_id.canton_id.code),
+                                                   Distrito=int(partner_id.distrito_id.code),
+                                                   OtrasSenas=self.limit(partner_id.street or '', 250),
+                                                   )
 
-            if partner_id.identification_id.code == '05':
-                if not partner_id.street:
-                    raise UserError("Al utilizar el código 05 de Identificación del Emisor debe estar presente el campo direccion")
-
-                ubicacion.set_OtrasSenasExtranjero(self.limit(partner_id.street or '', 250))
-
-            if partner_id.neighborhood_id.name:
-                ubicacion.set_Barrio(self.limit(partner_id.neighborhood_id.name, 50))
+                if partner_id.neighborhood_id.name:
+                    ubicacion.set_Barrio(self.limit(partner_id.neighborhood_id.name, 50))
 
             sender = classdoc.EmisorType(Nombre=sender_name,
                                          Identificacion=identification,
                                          Ubicacion=ubicacion if self.voucher_type_code != '08' else None,
                                          CorreoElectronico=self.voucher_type_code != '08' and partner_id.email or None)
 
-            if self.voucher_type_code == '08' and partner_id.identification_id.code == '05':
-                sender.set_Ubicacion(ubicacion)
+            if partner_id.identification_id.code == '05':
+                if not partner_id.street:
+                    raise UserError("Al utilizar el código 05 de Identificación del Emisor debe estar presente el campo direccion")
+
+                sender.set_OtrasSenasExtranjero(self.limit(partner_id.street or '', 250))
+
+            # if self.voucher_type_code == '08' and partner_id.identification_id.code == '05':
+            #     sender.set_Ubicacion(ubicacion)
 
         if voucher_type_code != '10' and partner_id.commercial_name:
             sender_commercial_name = partner_id.commercial_name.replace('&', ' ')
