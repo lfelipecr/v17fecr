@@ -288,7 +288,7 @@ class AccountMove(models.Model):
 
                 """
         failed_moves = self.filtered(
-            lambda o: (not o.company_id.l10n_cr_auth_user or not o.company_id.l10n_cr_auth_pass)
+            lambda o: o.l10n_cr_fiscal_journal and (not o.company_id.l10n_cr_auth_user or not o.company_id.l10n_cr_auth_pass)
                       and o.country_code == 'CR')
         if failed_moves:
             invoices_str = ", ".join(failed_moves.mapped('name'))

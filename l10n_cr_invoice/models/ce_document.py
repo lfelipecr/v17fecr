@@ -1343,7 +1343,6 @@ class Document(models.Model):
             return
         for doc in documents:
             company_id = doc.company_id
-            # hacienda_api = HaciendaApi(ceconfig)
             hacienda_api = HaciendaApi(company_id=company_id)
 
             if not doc.xml_file:
@@ -1393,11 +1392,6 @@ class Document(models.Model):
 
         for doc in documents:
             company_id = doc.company_id
-            # ceconfig = company_id.setting_id or company_id.parent_id.setting_id
-            # if not ceconfig:
-            #     return
-
-            # hacienda_api = HaciendaApi(ceconfig)
             hacienda_api = HaciendaApi(company_id=company_id)
             get_json = hacienda_api.getMH(doc)
             status = get_json['status']

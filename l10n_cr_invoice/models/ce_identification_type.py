@@ -9,4 +9,4 @@ class IdentificationType(models.Model):
 
     name = fields.Char(required=True)
     code = fields.Char(required=True)
-    notes = fields.Text(string="Notas", required=True)
+    notes = fields.Text(required=True)
