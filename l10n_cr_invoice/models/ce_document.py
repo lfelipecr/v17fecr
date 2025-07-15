@@ -998,8 +998,9 @@ class Document(models.Model):
 
         summary.set_TotalVenta(abs(total_sale))
 
-        desglose_impuesto_data = self.get_desglose_impuesto_data(cedoc, classdoc)
-        for impuesto_data in desglose_impuesto_data.values():
+        # desglose_impuesto_data = self.get_desglose_impuesto_data(cedoc, classdoc)
+        tax_breakdown_data = self.get_desglose_impuesto_data(cedoc, classdoc)
+        for impuesto_data in tax_breakdown_data.values():
             total_desglose_impuesto = classdoc.TotalDesgloseImpuesto(Codigo=impuesto_data['tax_code'],
                                                                      # CodigoTarifaIVA=impuesto_data['iva_tax_rate_code'],
                                                                      CodigoTarifaIVA=impuesto_data.get('iva_tax_rate_code', None),
@@ -1105,7 +1106,6 @@ class Document(models.Model):
                 """
 
         info_reference = classdoc.InformacionReferenciaType()
-
         if self.voucher_type_code not in ['08']:
             if self.invoice_id:
                 info_reference.set_TipoDoc(self.invoice_id.cod_doc_ref or "04")
@@ -1304,7 +1304,7 @@ class Document(models.Model):
         self.QR_code = qrcode_img
 
     def _l10n_cr_check_documents_for_send(self):
-        """ Ensure the current records are eligible for sent to NETVUX.
+        """ Ensure the current records are eligible for sent to Hacienda.
 
                 """
         failed_documents = self.filtered(
