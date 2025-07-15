@@ -356,7 +356,6 @@ class Document(models.Model):
             :param object classdoc: Clase del tipo de documento.
             """
         voucher_type_code = self.voucher_type_code
-
         if not self.company_id.vat:
             raise ValidationError(_('Your company has not defined an NIF.'))
         if not self.company_id.name:
@@ -410,18 +409,18 @@ class Document(models.Model):
                         raise ValidationError(
                             'El distrito del cliente seleccionado no tiene codigo para Hacienda, favor corregir!')
 
-                ubicacion = classdoc.UbicacionType(Provincia=int(partner_id.state_id.code),
-                                                   Canton=int(partner_id.canton_id.code),
-                                                   Distrito=int(partner_id.distrito_id.code),
-                                                   OtrasSenas=self.limit(partner_id.street or '', 250),
-                                                   )
+                location = classdoc.UbicacionType(Provincia=int(partner_id.state_id.code),
+                                                  Canton=int(partner_id.canton_id.code),
+                                                  Distrito=int(partner_id.distrito_id.code),
+                                                  OtrasSenas=self.limit(partner_id.street or '', 250),
+                                                  )
 
                 if partner_id.neighborhood_id.name:
-                    ubicacion.set_Barrio(self.limit(partner_id.neighborhood_id.name, 50))
+                    location.set_Barrio(self.limit(partner_id.neighborhood_id.name, 50))
 
             sender = classdoc.EmisorType(Nombre=sender_name,
                                          Identificacion=identification,
-                                         Ubicacion=ubicacion if self.voucher_type_code != '08' else None,
+                                         Ubicacion=location if self.voucher_type_code != '08' else None,
                                          CorreoElectronico=self.voucher_type_code != '08' and partner_id.email or None)
 
             if partner_id.identification_id.code == '05':
@@ -501,15 +500,15 @@ class Document(models.Model):
                 receiver.set_NombreComercial(self.limit(receiver_commercial_name, 80))
 
             if partner_id.state_id and partner_id.canton_id and partner_id.distrito_id:
-                ubicacion = classdoc.UbicacionType(Provincia=int(partner_id.state_id.code),
-                                                   Canton=int(partner_id.canton_id.code),
-                                                   Distrito=int(partner_id.distrito_id.code),
-                                                   OtrasSenas=self.limit(partner_id.street, 250),
-                                                   )
+                location = classdoc.UbicacionType(Provincia=int(partner_id.state_id.code),
+                                                  Canton=int(partner_id.canton_id.code),
+                                                  Distrito=int(partner_id.distrito_id.code),
+                                                  OtrasSenas=self.limit(partner_id.street, 250),
+                                                  )
                 if partner_id.neighborhood_id.name:
-                    ubicacion.set_Barrio(self.limit(partner_id.neighborhood_id.name, 50))
+                    location.set_Barrio(self.limit(partner_id.neighborhood_id.name, 50))
 
-                receiver.set_Ubicacion(ubicacion)
+                receiver.set_Ubicacion(location)
 
             if partner_id.phone or partner_id.mobile:
                 tel = partner_id.phone if partner_id.phone else partner_id.mobile
@@ -560,16 +559,15 @@ class Document(models.Model):
                 receiver.set_Identificacion(classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
                                                                         Numero=partner_id.vat))
                 if partner_id.state_id and partner_id.canton_id and partner_id.distrito_id:
-                    ubicacion = classdoc.UbicacionType(Provincia=int(partner_id.state_id.code),
-                                                       Canton=int(partner_id.canton_id.code),
-                                                       Distrito=int(partner_id.distrito_id.code))
+                    location = classdoc.UbicacionType(Provincia=int(partner_id.state_id.code),
+                                                      Canton=int(partner_id.canton_id.code),
+                                                      Distrito=int(partner_id.distrito_id.code))
                     if partner_id.neighborhood_id.name:
-                        ubicacion.set_Barrio(self.limit(partner_id.neighborhood_id.name, 50))
+                        location.set_Barrio(self.limit(partner_id.neighborhood_id.name, 50))
 
-                    ubicacion.set_OtrasSenas(self.limit(partner_id.street or "NA", 250))
-                    receiver.set_Ubicacion(ubicacion)
+                    location.set_OtrasSenas(self.limit(partner_id.street or "NA", 250))
+                    receiver.set_Ubicacion(location)
             else:
-                # receiver.set_IdentificacionExtranjero(self.limit(partner_id.vat, 20))
                 receiver.set_OtrasSenasExtranjero(partner_id.street or "NAAAAA")
 
             if partner_id.phone or partner_id.mobile:
@@ -883,7 +881,6 @@ class Document(models.Model):
 
                     if exoneration:
                         fpos = self.invoice_id.fiscal_position_id
-                        # exo_doc = self.invoice_id.exoneration_id
 
                         for tax_map in fpos.tax_ids:
                             if tax_map.tax_dest_id.id == t.id and tax_map.tax_src_id.id == imp.id:
@@ -958,7 +955,6 @@ class Document(models.Model):
             total_exempt_product = totals_vals["TotalMercancias"]['total_exempt']
             total_product_exonerated = totals_vals["TotalMercancias"]['total_exonerado']
 
-        # resumen = classdoc.ResumenFacturaType(TotalComprobante=abs(self.xml_amount_total), CodigoTipoMoneda=None)
         summary = classdoc.ResumenFacturaType(TotalComprobante=0.00, CodigoTipoMoneda=None)
 
         if self.invoice_id:
