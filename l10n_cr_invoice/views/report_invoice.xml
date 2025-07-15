@@ -184,18 +184,18 @@
             <attribute name="t-if">not is_l10n_cr_invoice</attribute>
         </xpath>
     </template>
-    <template id="l10n_cr_document_tax_totals_template" inherit_id="account.document_tax_totals_template">
-        <xpath expr="//tr[@class='o_subtotal']" position="after">
-            <t t-set="display_exonerated" t-value="is_l10n_cr_invoice and o.l10n_cr_has_exoneration and o.amount_exonerated and o.state == 'posted'"/>
-            <tr t-if="display_exonerated">
-                <td>Exonerado</td>
-                <td class="text-end">
-                    <span t-field="o.amount_exonerated" t-att-class="oe_subtotal_footer_separator"
-                          t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
-                </td>
-            </tr>
-        </xpath>
-    </template>
+<!--    <template id="l10n_cr_document_tax_totals_template" inherit_id="account.document_tax_totals_template">-->
+<!--        <xpath expr="//tr[@class='o_subtotal']" position="after">-->
+<!--            <t t-set="display_exonerated" t-value="is_l10n_cr_invoice and o.l10n_cr_has_exoneration and o.amount_exonerated and o.state == 'posted'"/>-->
+<!--            <tr t-if="display_exonerated">-->
+<!--                <td>Exonerado</td>-->
+<!--                <td class="text-end">-->
+<!--                    <span t-field="o.amount_exonerated" t-att-class="oe_subtotal_footer_separator"-->
+<!--                          t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>-->
+<!--                </td>-->
+<!--            </tr>-->
+<!--        </xpath>-->
+<!--    </template>-->
 </odoo>
 
 
