@@ -71,6 +71,57 @@ class ResPartner(models.Model):
             if partner.l10n_cr_percentage_exoneration < 0.00:
                 raise ValidationError(_("The percentage exoneration cannot be negative."))
 
+    # @api.onchange('l10n_cr_document_number')
+    # def _onchange_exoneration_number(self):
+    #     if self.exoneration_number:
+    #         self.definir_informacion_exo(self.l10n_cr_document_number)
+    #
+    # def definir_informacion_exo(self, cedula):
+    #     url_base = self.sudo().env.company.url_base_exo
+    #     if url_base:
+    #         url_base = url_base.strip()
+    #
+    #         if url_base[-1:] == '/':
+    #             url_base = url_base[:-1]
+    #
+    #         end_point = url_base + 'autorizacion=' + cedula
+    #
+    #         headers = {
+    #             'content-type': 'application/json',
+    #         }
+    #
+    #         peticion = requests.get(end_point, headers=headers, timeout=10)
+    #
+    #         ultimo_mensaje = 'Fecha/Hora: ' + str(datetime.now()) + ', Codigo: ' + str(
+    #             peticion.status_code) + ', Mensaje: ' + str(peticion._content.decode())
+    #
+    #         if peticion.status_code in (200, 202) and len(peticion._content) > 0:
+    #             contenido = json.loads(str(peticion._content, 'utf-8'))
+    #
+    #             self.sudo().env.company.ultima_respuesta_exo = ultimo_mensaje
+    #
+    #             if 'identificacion' in contenido:
+    #                 if self.vat != contenido.get('identificacion'):
+    #                     raise UserError(_('El código de exoneración no concuerda con la cédula del socio de negocio.'))
+    #                 fecha_emision = datetime.strptime(str(contenido.get('fechaEmision'))[:10], '%Y-%m-%d')
+    #                 self.date_issue = fecha_emision
+    #                 fecha_vencimiento = datetime.strptime(str(contenido.get('fechaVencimiento'))[:10], '%Y-%m-%d')
+    #                 self.date_expiration = fecha_vencimiento
+    #                 self.percentage_exoneration = float(contenido.get('porcentajeExoneracion'))
+    #                 self.institution_name = contenido.get('nombreInstitucion')
+    #                 if contenido.get('cabys'):
+    #                     self.allowed_cabys_ids = [(0, 0, {'name': code}) for code in contenido.get('cabys')]
+    #
+    #                 tipo_documento = contenido.get('tipoDocumento')
+    #
+    #                 autorizacion = self.env['aut.ex'].sudo().search([('code',
+    #                                                                   '=',
+    #                                                                   tipo_documento.get('codigo')),
+    #                                                                  ('active', '=', True)], limit=1)
+    #
+    #                 if len(autorizacion) > 0:
+    #                     self.type_exoneration = autorizacion.id
+
 
 class ResPartnerCabysLine(models.Model):
     _name = "res.partner.cabys.line"
