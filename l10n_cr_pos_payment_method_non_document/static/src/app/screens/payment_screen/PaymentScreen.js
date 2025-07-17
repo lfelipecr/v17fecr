@@ -8,9 +8,6 @@ patch(PaymentScreen.prototype, {
     },
     async validateOrder(isForceValidate) {
         let order = this.currentOrder;
-//        const existingNonDocumentPayment = order
-//            .paymentLines
-//            .find((payment) => payment.payment_method.non_document);
         const existingNonDocumentPayment = order.payment_ids.find(
             (payment) => payment.payment_method_id.non_document
         );
