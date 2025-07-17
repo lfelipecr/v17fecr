@@ -69,7 +69,6 @@ class PosOrder(models.Model):
         nc_bool = False
         reference_nc = ''
 
-        # for line in order.get('data').get('lines'):
         for line in order.get('lines'):
             if line[2].get('refunded_orderline_id'):
                 nc_bool = True
