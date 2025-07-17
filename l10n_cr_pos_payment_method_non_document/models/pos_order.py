@@ -22,8 +22,8 @@ class PosOrder(models.Model):
             if not terminal_id:
                 raise UserError(_("Not found terminal for this TPV."))
 
-            if self.refunded_orders_count:
-                raise UserError(_("Only apply to FE or NC."))
+            # if self.refunded_orders_count:
+            #     raise UserError(_("Only apply to FE or NC."))
 
             voucher_type_code = '01' if self.to_invoice else '04'
             return self.l10n_cr_create_document(terminal_id, code=voucher_type_code)
