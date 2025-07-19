@@ -791,7 +791,7 @@ class Document(models.Model):
                     if self.voucher_type_code in ["02", "03"] and self.invoice_id and self.invoice_id.cod_referencia_id.code not in ["09", "09"]:
                         raise ValidationError(
                             f"El producto {product_id.name} carece de Codigo CABYS, no se puede generar XML. Origen: {self.get_origin_name()}")
-                    
+
                     raise ValidationError(
                         f"El producto {product_id.name} carece de Codigo CABYS, no se puede generar XML. Origen: {self.get_origin_name()}")
 
@@ -942,7 +942,7 @@ class Document(models.Model):
             total_service_exonerated = 0
 
         cedoc.set_DetalleServicio(detail)
-        total_product = self._get_item_total_vals(cedoc, ['consu'], indicator_prod_service=1)  #1: product
+        total_product = self._get_item_total_vals(cedoc, ['consu'], indicator_prod_service=1)  # 1: product
         total_service = self._get_item_total_vals(cedoc, ['service'], indicator_prod_service=2)  # 2: service
         totals_vals = {"TotalServ": total_service,
                        "TotalMercancias": total_product}
@@ -994,7 +994,6 @@ class Document(models.Model):
 
         summary.set_TotalVenta(abs(total_sale))
 
-        # desglose_impuesto_data = self.get_desglose_impuesto_data(cedoc, classdoc)
         tax_breakdown_data = self.get_desglose_impuesto_data(cedoc, classdoc)
         for impuesto_data in tax_breakdown_data.values():
             total_desglose_impuesto = classdoc.TotalDesgloseImpuesto(Codigo=impuesto_data['tax_code'],
@@ -1457,7 +1456,6 @@ class Document(models.Model):
             if attachment_ids:
                 email_template.attachment_ids = [Command.set(attachment_ids)]
                 email_template.subject = "{{ object.company_id.name }} Factura (Ref {{ object.name or 'n/a' }})"
-
                 email_template.with_context(type='binary', default_type='binary').send_mail(
                     doc.invoice_id.id, raise_exception=False, force_send=True)
 
