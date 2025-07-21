@@ -44,7 +44,7 @@ class SaleOrderLine(models.Model):
                 if cache_key in cached_taxes:
                     result = cached_taxes[cache_key]
                 else:
-                    if line.order_id.fiscal_position_id and line.l10n_cr_has_exoneration:
+                    if line.order_id.fiscal_position_id and line.l10n_cr_has_exoneration and self.order_id.country_code == 'CR':
                         result = fiscal_position.map_tax(taxes)
                         cached_taxes[cache_key] = result
                     else:
