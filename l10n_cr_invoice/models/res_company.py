@@ -2,8 +2,8 @@
 
 from odoo import models, fields, api, Command
 from odoo.exceptions import UserError
-import json
 from ..hacienda_api import get_economic_activities
+import json
 import logging
 _logger = logging.getLogger(__name__)
 
