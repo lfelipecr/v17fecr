@@ -99,8 +99,8 @@ class ResPartner(models.Model):
 
                 issue_date = datetime.strptime(str(content.get('fechaEmision'))[:10], '%Y-%m-%d')
                 self.l10n_cr_issue_date = issue_date
-                fecha_vencimiento = datetime.strptime(str(content.get('fechaVencimiento'))[:10], '%Y-%m-%d')
-                self.l10n_cr_date_expiration = fecha_vencimiento
+                date_expiration = datetime.strptime(str(content.get('fechaVencimiento'))[:10], '%Y-%m-%d')
+                self.l10n_cr_date_expiration = date_expiration
                 self.l10n_cr_percentage_exoneration = float(content.get('porcentajeExoneracion'))
                 # self.l10n_cr_institution_name = contenido.get('nombreInstitucion')
 
@@ -110,8 +110,6 @@ class ResPartner(models.Model):
                     self.l10n_cr_document_type_id = aa.id
 
                 if content.get('cabys'):
-                    # self.l10n_cr_allowed_cabys_ids = [(0, 0, {'exoneration_code': code, 'cabys_code': code}) for code in contenido.get('cabys')]
-                    # cabys_vals = {'exoneration_code': code, 'cabys_code': code}
                     self.l10n_cr_allowed_cabys_ids = [Command.clear()]
                     self.l10n_cr_allowed_cabys_ids = [Command.create({'exoneration_code': code, 'cabys_code': code}) for code in content.get('cabys')]
 

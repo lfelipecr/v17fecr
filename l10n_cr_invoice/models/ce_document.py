@@ -882,6 +882,9 @@ class Document(models.Model):
                     if exoneration:
                         fpos = self.invoice_id.fiscal_position_id
 
+                        if not self.partner_id.l10n_cr_institution_name:
+                            raise UserError(_('El cliente debe tener un nombre de institución para la exoneración.'))
+
                         for tax_map in fpos.tax_ids:
                             if tax_map.tax_dest_id.id == t.id and tax_map.tax_src_id.id == imp.id:
                                 purchase_amount = int(imp.amount - t.amount)
