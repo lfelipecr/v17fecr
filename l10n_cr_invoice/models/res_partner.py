@@ -5,6 +5,9 @@ from datetime import datetime, timedelta, date
 from odoo.exceptions import ValidationError, UserError
 from ..hacienda_api import get_exoneration_info
 import json
+import logging
+
+_logger = logging.getLogger(__name__)
 
 DESCRIPTION_INSTITUTION_CODE = [
     ('01', 'Ministerio de Hacienda'),
@@ -83,28 +86,34 @@ class ResPartner(models.Model):
         This method is used to define the exoneration information based on the document number.
         It can be overridden in custom modules to implement specific logic.
         """
-        # if not self.vat:
-        #     return False
 
-        peticion, vals = get_exoneration_info(l10n_cr_document_number)
-        if peticion.status_code in (200, 202) and len(peticion._content) > 0:
-            contenido = json.loads(str(peticion._content, 'utf-8'))
+        response, vals = get_exoneration_info(l10n_cr_document_number)
+        if response.status_code in (200, 202) and len(response._content) > 0:
+            content = json.loads(str(response._content, 'utf-8'))
 
-            if 'identificacion' in contenido:
-                if self.vat != contenido.get('identificacion'):
-                    raise UserError(_('El código de exoneración no concuerda con la cédula del socio de negocio.'))
+            if 'identificacion' in content:
+                if self.vat != content.get('identificacion'):
+                    # raise UserError(_('El código de exoneración no concuerda con la cédula del socio de negocio.'))
+                    _logger.error('El código de exoneración no concuerda con la cédula del socio de negocio.')
+                    return
 
-                issue_date = datetime.strptime(str(contenido.get('fechaEmision'))[:10], '%Y-%m-%d')
+                issue_date = datetime.strptime(str(content.get('fechaEmision'))[:10], '%Y-%m-%d')
                 self.l10n_cr_issue_date = issue_date
-                fecha_vencimiento = datetime.strptime(str(contenido.get('fechaVencimiento'))[:10], '%Y-%m-%d')
+                fecha_vencimiento = datetime.strptime(str(content.get('fechaVencimiento'))[:10], '%Y-%m-%d')
                 self.l10n_cr_date_expiration = fecha_vencimiento
-                self.l10n_cr_percentage_exoneration = float(contenido.get('porcentajeExoneracion'))
+                self.l10n_cr_percentage_exoneration = float(content.get('porcentajeExoneracion'))
                 # self.l10n_cr_institution_name = contenido.get('nombreInstitucion')
-                if contenido.get('cabys'):
+
+                document_type = content.get('tipoDocumento')
+                aa = self.env["ce.exoneration.type"].search([('ce_code', '=', document_type.get('codigo'))], limit=1)
+                if aa:
+                    self.l10n_cr_document_type_id = aa.id
+
+                if content.get('cabys'):
                     # self.l10n_cr_allowed_cabys_ids = [(0, 0, {'exoneration_code': code, 'cabys_code': code}) for code in contenido.get('cabys')]
                     # cabys_vals = {'exoneration_code': code, 'cabys_code': code}
                     self.l10n_cr_allowed_cabys_ids = [Command.clear()]
-                    self.l10n_cr_allowed_cabys_ids = [Command.create({'exoneration_code': code, 'cabys_code': code}) for code in contenido.get('cabys')]
+                    self.l10n_cr_allowed_cabys_ids = [Command.create({'exoneration_code': code, 'cabys_code': code}) for code in content.get('cabys')]
 
 
 class ResPartnerCabysLine(models.Model):
