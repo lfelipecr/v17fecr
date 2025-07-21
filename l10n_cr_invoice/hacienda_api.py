@@ -15,6 +15,7 @@ except (ImportError, IOError) as err:
     logging.info(err)
 
 HACIENDA_URL_BASE = 'https://api.hacienda.go.cr'
+HACIENDA_URL_EXONERATION = 'https://api.hacienda.go.cr/fe/ex?'
 HACIENDA_VERSION = '4.4'
 HACIENDA_API_PROD_URL = 'https://api.comprobanteselectronicos.go.cr/recepcion/v1/'
 HACIENDA_API_STAG_URL = 'https://api-sandbox.comprobanteselectronicos.go.cr/recepcion/v1/'
@@ -24,9 +25,9 @@ HACIENDA_RESOLUTION_URL = 'https://tribunet.hacienda.go.cr/docs/esquemas/2016/v4
 HACIENDA_NAMESPACE_URL = 'xmlns="https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v{version}/'.format(version=HACIENDA_VERSION)
 
 
-def get_economic_activities(vat):
+def get_economic_activities(exoneration_number):
     url_base = HACIENDA_URL_BASE
-    end_point = url_base + '/fe/ae?identificacion=' + str(vat)
+    end_point = url_base + '/fe/ae?identificacion=' + str(exoneration_number)
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/png,image/svg+xml,*/*;q=0.8",
@@ -39,6 +40,30 @@ def get_economic_activities(vat):
         "Host": "api.hacienda.go.cr"
     }
     # Petición GET a la API
+    response = requests.get(end_point, headers=headers, timeout=10)
+    _logger.info(response.status_code)
+    _logger.info(response.text)
+
+    try:
+        vals = response.text
+        _logger.debug(vals)
+    except (
+            ValueError,
+            TypeError,
+            SyntaxError,
+    ):  # could not parse a dict from response text
+        vals = {}
+
+    return response, vals
+
+
+def get_exoneration_info(vat):
+    url_base = HACIENDA_URL_EXONERATION
+    end_point = url_base + 'autorizacion=' + vat
+    headers = {
+        'content-type': 'application/json',
+    }
+
     response = requests.get(end_point, headers=headers, timeout=10)
     _logger.info(response.status_code)
     _logger.info(response.text)
