@@ -20,6 +20,7 @@
         "purchase"
     ],
     "data": [
+        "data/email_template_response_receiver_data.xml",
         "views/account_move_views.xml",
         "views/res_config_settings_view.xml",
     ],

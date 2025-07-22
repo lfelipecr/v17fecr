@@ -25,10 +25,10 @@ VOUCHER_TYPE_MAP = {
 
 
 def l10n_cr_prepare_document(self, tipo_xml, attachment, move_type):
-    SITE_ROOT = os.path.dirname(os.path.realpath(__file__))
-    PARENT_ROOT = os.path.abspath(os.path.join(SITE_ROOT, os.pardir))
-    w_dirname_cert = '/FE43/xsd_4.3/'
-    w_path_dir_cert = PARENT_ROOT + w_dirname_cert
+    # SITE_ROOT = os.path.dirname(os.path.realpath(__file__))
+    # PARENT_ROOT = os.path.abspath(os.path.join(SITE_ROOT, os.pardir))
+    # w_dirname_cert = '/FE43/xsd_4.3/'
+    # w_path_dir_cert = PARENT_ROOT + w_dirname_cert
 
     file = tempfile.NamedTemporaryFile(delete=False)
     file.write(attachment.raw)
@@ -37,27 +37,30 @@ def l10n_cr_prepare_document(self, tipo_xml, attachment, move_type):
 
     if tipo_xml == 'FacturaElectronica':
         docu = FE_43.parseString(attachment.raw, silence=True)
-        tipo = 'fe'
-        path_fe = w_path_dir_cert + "FacturaElectronica_V4.3.xsd"
-        result = self.parse_xsd(filename, path_fe)
-        if not result['valid']:
-            raise ValidationError(result['message'])
+        # tipo = 'fe'
+        tipo = VOUCHER_TYPE_MAP[tipo_xml]
+        # path_fe = w_path_dir_cert + "FacturaElectronica_V4.3.xsd"
+        # result = self.parse_xsd(filename, path_fe)
+        # if not result['valid']:
+        #     raise ValidationError(result['message'])
 
     elif tipo_xml == 'NotaCreditoElectronica':
         docu = NC_43.parseString(attachment.raw, silence=True)
-        tipo = 'nc'
-        path_nc = w_path_dir_cert + "NotaCreditoElectronica_V4.3.xsd"
-        result = self.parse_xsd(filename, path_nc)
-        if not result['valid']:
-            raise ValidationError(result['message'])
+        # tipo = 'nc'
+        tipo = VOUCHER_TYPE_MAP[tipo_xml]
+        # path_nc = w_path_dir_cert + "NotaCreditoElectronica_V4.3.xsd"
+        # result = self.parse_xsd(filename, path_nc)
+        # if not result['valid']:
+        #     raise ValidationError(result['message'])
 
     elif tipo_xml == 'NotaDebitoElectronica':
         docu = ND_43.parseString(attachment.raw, silence=True)
-        tipo = 'nd'
-        path_nc = w_path_dir_cert + "NotaDebitoElectronica_V4.3.xsd"
-        result = self.parse_xsd(filename, path_nc)
-        if not result['valid']:
-            raise ValidationError(result['message'])
+        # tipo = 'nd'
+        tipo = VOUCHER_TYPE_MAP[tipo_xml]
+        # path_nc = w_path_dir_cert + "NotaDebitoElectronica_V4.3.xsd"
+        # result = self.parse_xsd(filename, path_nc)
+        # if not result['valid']:
+        #     raise ValidationError(result['message'])
 
     else:
         _logger.info("Tipo de comprobante desconocido: " + tipo_xml)
@@ -308,7 +311,7 @@ def _l10n_cr_prepare_invoice_model(self, docu, partner_id, tipo, voucher_type_tx
     move_type = self._context.get("default_move_type", "in_invoice")
     company_id = self.company_id
     invoice_type = move_type
-    if tipo == 'nc':
+    if tipo == '03':
         invoice_type = 'in_refund'
 
     plazo_credito = docu.get_PlazoCredito()
@@ -366,9 +369,9 @@ def _l10n_cr_prepare_invoice_model(self, docu, partner_id, tipo, voucher_type_tx
         else:
             raise ValidationError(_("Economic Activity not found: " + docu.get_CodigoActividad()))
 
-    if tipo == 'fe':
+    if tipo == '01':
         voucher_type_id = self.env.ref('l10n_cr_invoice.voucher_01')
-    elif tipo == 'nc':
+    elif tipo == '03':
         voucher_type_id = self.env.ref('l10n_cr_invoice.voucher_03')
     else:
         voucher_type_id = self.env.ref('l10n_cr_invoice.voucher_02')

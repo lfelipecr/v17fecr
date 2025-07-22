@@ -22,11 +22,11 @@ class AccountMove(models.Model):
 
     l10n_cr_supplier_economic_activity_id = fields.Many2one('ce.economic.activity', string="Supplier Economic Activity",
                                                             ondelete="restrict")
+    l10n_cr_acknowledgement_date = fields.Date()
 
     # === BUSINESS METHODS ===#
     def _l10n_cr_action_gen_xml_MR(self):
         self.ensure_one()
-        # ceconfig = self.company_id.setting_id or self.company_id.parent_id.setting_id
         terminal_id = self.env['ce.terminal'].search([('company_id', '=', self.company_id.id)], limit=1)
         if not terminal_id:
             raise ValidationError(_("There is not active Terminal"))
@@ -42,8 +42,6 @@ class AccountMove(models.Model):
                         l10n_cr_document_name=self.l10n_cr_document_name,
                         economic_activity_id=self.economic_activity_id)
         cedoc = mr_doc.gen_mr_doc(terminal_id, state_inv_supplier_dict)
-        # cedoc = self._gen_mr_doc()
-
         file = tempfile.NamedTemporaryFile(delete=False)
         file.write(b'<?xml version="1.0" encoding="utf-8"?>')
         cedoc.export(file, 0, namespacedef_="", pretty_print=False)
@@ -58,15 +56,14 @@ class AccountMove(models.Model):
         xml_f = open(signed_filename, 'rb')
         xml_file = xml_f.read()
         xml_encoded = bytes(xml_file)
-        # hacienda_api = HaciendaApi(ceconfig)
         hacienda_api = HaciendaApi(company_id=self.company_id)
         xml_signed = hacienda_api.generate_signature(xml_encoded, HACIENDA_RESOLUTION_URL)
         _logger.info("##### MR FIRMADO: " + signed_filename)
-        consecutivo = cedoc.get_NumeroConsecutivoReceptor()
+        consecutive = cedoc.get_NumeroConsecutivoReceptor()
         subprocess.call(['rm', '-f', signed_filename])
         self.write({'xml_mh_file': base64.b64encode(xml_signed), 'xml_mh_file_name': xml_name})
         xml_f.close()
-        return (self.xml_mh_file, consecutivo)
+        return (self.xml_mh_file, consecutive)
 
     def _l10n_cr_get_hacienda_status(self):
         invoices = self._l10n_cr_check_moves_for_send()
@@ -97,7 +94,6 @@ class AccountMove(models.Model):
 
         invoices = self._l10n_cr_check_moves_for_send()
         for move in invoices:
-            # move.document_id.action_send_to_hacienda()
             company_id = move.company_id
             now = fields.Datetime.context_timestamp(
                 self.with_context(tz="America/Costa_Rica"),
@@ -113,8 +109,6 @@ class AccountMove(models.Model):
                          }
             xml_signed, consecutivo = move._l10n_cr_action_gen_xml_MR()
             data_sent['consecutivo'] = consecutivo
-            # ceconfig = company_id.setting_id
-            # hacienda_api = HaciendaApi(ceconfig)
             hacienda_api = HaciendaApi(company_id=company_id)
 
             try:
@@ -122,7 +116,14 @@ class AccountMove(models.Model):
                 response_status = post_json.get('status')
                 response_text = post_json.get('text')
                 if 200 <= response_status <= 299:
-                    move.write({'l10n_cr_mh_send_state': MR_STATE_MAP.get(response_text)})
+                    move_vals = {'l10n_cr_mh_send_state': MR_STATE_MAP.get(response_text)}
+                    if move.state_inv_supplier == '1':
+                        move_vals.update({"l10n_cr_acknowledgement_date": fields.Datetime.now()})
+
+                    move.write(move_vals)
+                    email_template = move.env.ref("l10n_cr_invoice_receptor.email_template_response_receiver")
+                    if email_template:
+                        email_template.send_mail(move.id, force_send=True)
                     return True
                 elif response_status == 400:
                     response_text = response_text

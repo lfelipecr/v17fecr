@@ -607,8 +607,8 @@ class AccountJournal(models.Model):
             invoice_line = InvoiceLine(
                 name=product_name,
                 total=l.get_MontoTotalLinea(),
-                quantity=l.get_Cantidad(),
-                price=l.get_PrecioUnitario(),
+                quantity=float(l.get_Cantidad()),
+                price=float(l.get_PrecioUnitario()),
                 tax_ids=line_taxes,
             )
 
