@@ -120,7 +120,6 @@ class AccountMove(models.Model):
                     if move.state_inv_supplier == '1':
                         move_vals.update({"l10n_cr_acknowledgement_date": fields.Datetime.now()})
 
-                    # move.write({'l10n_cr_mh_send_state': MR_STATE_MAP.get(response_text)})
                     move.write(move_vals)
                     email_template = move.env.ref("l10n_cr_invoice_receptor.email_template_response_receiver")
                     if email_template:

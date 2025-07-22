@@ -460,7 +460,7 @@ class AccountJournal(models.Model):
 
         if tipo == '01':
             voucher_type_id = self.env.ref('l10n_cr_invoice.voucher_01')
-        elif tipo == '01':
+        elif tipo == '03':
             voucher_type_id = self.env.ref('l10n_cr_invoice.voucher_03')
         else:
             voucher_type_id = self.env.ref('l10n_cr_invoice.voucher_02')
