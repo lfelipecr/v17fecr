@@ -105,13 +105,15 @@ class ResPartner(models.Model):
                 # self.l10n_cr_institution_name = contenido.get('nombreInstitucion')
 
                 document_type = content.get('tipoDocumento')
-                aa = self.env["ce.exoneration.type"].search([('ce_code', '=', document_type.get('codigo'))], limit=1)
-                if aa:
-                    self.l10n_cr_document_type_id = aa.id
+                exoneration_type_id = self.env["ce.exoneration.type"].search(
+                    [('ce_code', '=', document_type.get('codigo'))], limit=1)
+                if exoneration_type_id:
+                    self.l10n_cr_document_type_id = exoneration_type_id.id
 
                 if content.get('cabys'):
                     self.l10n_cr_allowed_cabys_ids = [Command.clear()]
-                    self.l10n_cr_allowed_cabys_ids = [Command.create({'exoneration_code': code, 'cabys_code': code}) for code in content.get('cabys')]
+                    self.l10n_cr_allowed_cabys_ids = [Command.create({'exoneration_code': code, 'cabys_code': code}) for
+                                                      code in content.get('cabys')]
 
 
 class ResPartnerCabysLine(models.Model):
