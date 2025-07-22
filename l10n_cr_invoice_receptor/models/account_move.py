@@ -59,11 +59,11 @@ class AccountMove(models.Model):
         hacienda_api = HaciendaApi(company_id=self.company_id)
         xml_signed = hacienda_api.generate_signature(xml_encoded, HACIENDA_RESOLUTION_URL)
         _logger.info("##### MR FIRMADO: " + signed_filename)
-        consecutivo = cedoc.get_NumeroConsecutivoReceptor()
+        consecutive = cedoc.get_NumeroConsecutivoReceptor()
         subprocess.call(['rm', '-f', signed_filename])
         self.write({'xml_mh_file': base64.b64encode(xml_signed), 'xml_mh_file_name': xml_name})
         xml_f.close()
-        return (self.xml_mh_file, consecutivo)
+        return (self.xml_mh_file, consecutive)
 
     def _l10n_cr_get_hacienda_status(self):
         invoices = self._l10n_cr_check_moves_for_send()
@@ -95,7 +95,6 @@ class AccountMove(models.Model):
         invoices = self._l10n_cr_check_moves_for_send()
         for move in invoices:
             company_id = move.company_id
-            move.write({"l10n_cr_acknowledgement_date": fields.Datetime.now()})
             now = fields.Datetime.context_timestamp(
                 self.with_context(tz="America/Costa_Rica"),
                 fields.Datetime.now(),
@@ -117,7 +116,12 @@ class AccountMove(models.Model):
                 response_status = post_json.get('status')
                 response_text = post_json.get('text')
                 if 200 <= response_status <= 299:
-                    move.write({'l10n_cr_mh_send_state': MR_STATE_MAP.get(response_text)})
+                    move_vals = {'l10n_cr_mh_send_state': MR_STATE_MAP.get(response_text)}
+                    if move.state_inv_supplier == '1':
+                        move_vals.update({"l10n_cr_acknowledgement_date": fields.Datetime.now()})
+
+                    # move.write({'l10n_cr_mh_send_state': MR_STATE_MAP.get(response_text)})
+                    move.write(move_vals)
                     email_template = move.env.ref("l10n_cr_invoice_receptor.email_template_response_receiver")
                     if email_template:
                         email_template.send_mail(move.id, force_send=True)
