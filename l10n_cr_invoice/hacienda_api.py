@@ -25,9 +25,9 @@ HACIENDA_RESOLUTION_URL = 'https://tribunet.hacienda.go.cr/docs/esquemas/2016/v4
 HACIENDA_NAMESPACE_URL = 'xmlns="https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v{version}/'.format(version=HACIENDA_VERSION)
 
 
-def get_economic_activities(exoneration_number):
+def get_economic_activities(vat):
     url_base = HACIENDA_URL_BASE
-    end_point = url_base + '/fe/ae?identificacion=' + str(exoneration_number)
+    end_point = url_base + '/fe/ae?identificacion=' + str(vat)
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:130.0) Gecko/20100101 Firefox/130.0",
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/png,image/svg+xml,*/*;q=0.8",
@@ -57,9 +57,9 @@ def get_economic_activities(exoneration_number):
     return response, vals
 
 
-def get_exoneration_info(vat):
+def get_exoneration_info(exoneration_number):
     url_base = HACIENDA_URL_EXONERATION
-    end_point = url_base + 'autorizacion=' + vat
+    end_point = url_base + 'autorizacion=' + exoneration_number
     headers = {
         'content-type': 'application/json',
     }
