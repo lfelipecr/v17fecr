@@ -1475,7 +1475,7 @@ class Document(models.Model):
             date_origin = datetime.now() - timedelta(days=max_dias)
             documents = self.search([
                 ('ind_state', '=', 'aceptado'),
-                ('invoice_type', 'in', ['out_invoice', 'out_refund']),
+                # ('invoice_type', 'in', ['out_invoice', 'out_refund']),
                 ('create_date', '>=', date_origin),
                 ('state_mail', 'not in', ['sent', 'not_mail'])], order='id', limit=max_mails)
 
