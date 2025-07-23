@@ -189,6 +189,9 @@ class AccountJournal(models.Model):
             domain = [('vat', '=', ident_number), ('identification_id', '=', tin_type.id)]
             partner_id = self.env['res.partner'].search(domain, limit=1)
 
+            if not partner_id:
+                partner_id = self.l10n_cr_create_partner_from_doc(sender)
+
         return docu, partner_id, tipo, tipo_xml
 
     @api.model
