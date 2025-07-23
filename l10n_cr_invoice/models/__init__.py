@@ -21,5 +21,5 @@ from . import ce_location
 from . import ce_terminal
 from . import uom
 from . import ce_voucher_type
-from . import product_template
 from . import l10n_cr_code_type_product
+from . import product_template

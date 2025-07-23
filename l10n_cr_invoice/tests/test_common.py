@@ -10,8 +10,9 @@ from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 class TestL10nCRCommon(AccountTestInvoicingCommon):
 
     @classmethod
-    def setUpClass(cls, chart_template_ref='cr'):
-        super().setUpClass(chart_template_ref=chart_template_ref)
+    @AccountTestInvoicingCommon.setup_country('cr')
+    def setUpClass(cls):
+        super().setUpClass()
         cls.company = cls.company_data["company"]
         
         # Models

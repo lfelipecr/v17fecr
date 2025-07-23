@@ -1,8 +1,10 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import tagged
-from odoo.tools import misc, os
+from odoo.tools import misc
+import os
 
 from .test_common import TestL10nCRCommon
 import base64
@@ -12,8 +14,9 @@ import base64
 class TestL10nCREdiCommon(TestL10nCRCommon):
 
     @classmethod
-    def setUpClass(cls, chart_template_ref='cr'):
-        super().setUpClass(chart_template_ref=chart_template_ref)
+    @AccountTestInvoicingCommon.setup_country('cr')
+    def setUpClass(cls):
+        super().setUpClass()
         file_path = os.path.join(
             "l10n_cr_invoice", "tests", "certificates", "test.p12"
         )
@@ -25,7 +28,6 @@ class TestL10nCREdiCommon(TestL10nCRCommon):
             .create(
                 {
                     "name": "Test",
-                    "environment": "api-stag",
                     "p12_name": "test.p12",
                     "p12_pin": "6890",
                     "p12_file": base64.b64encode(file_content),
@@ -55,7 +57,7 @@ class TestL10nCREdiCommon(TestL10nCRCommon):
         self.company.write(
             {
                 "setting_id": self.certificate.id,
-                "economic_activity_ids": [(6, 0,
+                "l10n_cr_economic_activity_ids": [(6, 0,
                                            [self.env["ce.economic.activity"].search([('code', '=', '722003')],
                                                                                     limit=1).id])],
             }
