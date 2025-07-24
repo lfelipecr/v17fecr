@@ -3,7 +3,7 @@
     <template id="l10n_cr_report_invoice_document" inherit_id="account.report_invoice_document">
         <xpath expr="//t[@t-set='o']" position="after">
             <t t-set="is_l10n_cr_invoice"
-               t-value="o.l10n_cr_fiscal_journal and o.company_id.country_id and o.company_id.l10n_cr_country_code == 'CR'"/>
+               t-value="o.l10n_cr_fiscal_journal and o.company_id.country_id and o.company_id.country_code == 'CR'"/>
         </xpath>
 
         <!-- Hide when l10n cr invoice -->
