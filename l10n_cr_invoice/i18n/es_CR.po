@@ -772,6 +772,11 @@ msgid "Detalle del Mensaje"
 msgstr ""
 
 #. module: l10n_cr_invoice
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_move_line__l10n_cr_discount_type_code
+msgid "Discount Type Code"
+msgstr "Código tipo de descuento"
+
+#. module: l10n_cr_invoice
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_document__display_name
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_economic_activity__display_name
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_exoneration__display_name
