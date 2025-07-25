@@ -13,8 +13,6 @@ from . import ce_economic_activity
 from . import ce_identification_type
 from . import ce_payment_term_type
 from . import ce_reference_information
-from . import res_company
-from . import res_config_settings
 from . import res_partner
 from . import ce_setting
 from . import ce_location
@@ -23,3 +21,5 @@ from . import uom
 from . import ce_voucher_type
 from . import l10n_cr_code_type_product
 from . import product_template
+from . import res_company
+from . import res_config_settings

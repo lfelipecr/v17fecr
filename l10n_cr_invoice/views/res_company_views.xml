@@ -6,7 +6,6 @@
         <field name="inherit_id" ref="base.view_company_form"/>
         <field name="arch" type="xml">
             <form>
-<!--                <field name="l10n_cr_country_code" invisible="1"/>-->
                 <field name="setting_id" invisible="1"/>
                 <field name="l10n_cr_auth_user" invisible="1"/>
                 <field name="l10n_cr_auth_pass" invisible="1"/>
