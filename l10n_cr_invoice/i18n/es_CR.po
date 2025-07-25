@@ -772,6 +772,11 @@ msgid "Detalle del Mensaje"
 msgstr ""
 
 #. module: l10n_cr_invoice
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_move_line__l10n_cr_discount_type_code
+msgid "Discount Type Code"
+msgstr "Código tipo de descuento"
+
+#. module: l10n_cr_invoice
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_document__display_name
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_economic_activity__display_name
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_exoneration__display_name
@@ -962,6 +967,17 @@ msgid "Exonerado"
 msgstr ""
 
 #. module: l10n_cr_invoice
+#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_partner_form
+msgid "Exoneration"
+msgstr "Exoneración"
+
+#. module: l10n_cr_invoice
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_res_partner__l10n_cr_exoneration_authorization
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_res_users__l10n_cr_exoneration_authorization
+msgid "Exoneration or Authorization"
+msgstr "Exoneración o autorización"
+
+#. module: l10n_cr_invoice
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.cr_exoauth_doc_form
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.cr_exoauthdoc_type_form
 msgid "Exoneration / Authorization Document Type"
@@ -989,6 +1005,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.cr_exoauth_doc_tree
 msgid "Exonerations"
 msgstr "Exoneraciones"
+
+#. module: l10n_cr_invoice
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_res_partner__l10n_cr_date_expiration
+msgid "Expiration Date"
+msgstr "Fecha de expiración"
 
 #. module: l10n_cr_invoice
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.ai_rollo_payment
@@ -1750,6 +1771,11 @@ msgstr ""
 #: model:ir.model.fields.selection,name:l10n_cr_invoice.selection__cr_ce_setting__environment__api-prod
 msgid "Producción"
 msgstr ""
+
+#. module: l10n_cr_invoice
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_res_partner_cabys_line__product_id
+msgid "Product"
+msgstr "Producto"
 
 #. module: l10n_cr_invoice
 #: model:ir.model,name:l10n_cr_invoice.model_uom_uom
