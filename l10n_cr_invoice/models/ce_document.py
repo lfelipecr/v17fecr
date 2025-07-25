@@ -540,8 +540,39 @@ class Document(models.Model):
                 receiver.set_CorreoElectronico(partner_id.email)
 
             return receiver
+        elif voucher_type_code == '04':
+            receiver_name = self.limit(partner_id.name, 80)
+            receiver = classdoc.ReceptorType(Nombre=receiver_name, Identificacion=None)
+
+            if partner_id.commercial_name:
+                receptor_commercial_name = partner_id.commercial_name.replace('&', ' ')
+                receiver.set_NombreComercial(self.limit(receptor_commercial_name, 80))
+
+            if partner_id.country_id == self.env.ref("base.cr"):
+                if partner_id.state_id and partner_id.canton_id and partner_id.distrito_id:
+                    location = classdoc.UbicacionType(Provincia=int(partner_id.state_id.code),
+                                                      Canton=int(partner_id.canton_id.code),
+                                                      Distrito=int(partner_id.distrito_id.code))
+                    if partner_id.neighborhood_id.name:
+                        location.set_Barrio(self.limit(partner_id.neighborhood_id.name, 50))
+
+                    location.set_OtrasSenas(self.limit(partner_id.street or "NA", 250))
+                    receiver.set_Ubicacion(location)
+            else:
+                receiver.set_OtrasSenasExtranjero(partner_id.street or "NAAAAA")
+
+            if partner_id.phone or partner_id.mobile:
+                tel = partner_id.phone if partner_id.phone else partner_id.mobile
+                phone = phonenumbers.parse(tel, 'CR')
+                receiver.set_Telefono(
+                    classdoc.TelefonoType(CodigoPais=phone.country_code,
+                                          NumTelefono=phone.national_number))
+            if partner_id.email:
+                receiver.set_CorreoElectronico(partner_id.email)
+
+            return receiver
         else:
-            """ TE, NC y ND"""
+            """ NC y ND"""
 
             if not partner_id.identification_id:
                 raise ValidationError(_('Debe especificar Tipo de identificacion.'))
