@@ -265,9 +265,7 @@ class Document(models.Model):
             self._add_reference_information(cedoc, classdoc, reference_nc)
         if voucher_type_code == '08':
             rootTag = 'FacturaElectronicaCompra'
-            # partner_id = self.company_id.partner_id
             activity_code_buyer = self.economic_activity_id.code
-            # activity_code_buyer = '722003'
             classdoc = FEC
             sender = self.gen_emisor(classdoc)
             receiver = self.gen_receptor(classdoc)
@@ -358,7 +356,6 @@ class Document(models.Model):
             :param object classdoc: Clase del tipo de documento.
             """
         voucher_type_code = self.voucher_type_code
-
         if not self.company_id.vat:
             raise ValidationError(_('Your company has not defined an NIF.'))
         if not self.company_id.name:
@@ -392,47 +389,48 @@ class Document(models.Model):
                                          Identificacion=identification,
                                          CorreoElectronico=partner_id.email)
         else:
-            if not partner_id.state_id:
-                raise ValidationError(_('The province of partner must be required.'))
-            if partner_id.state_id:
-                if not partner_id.state_id.code:
-                    raise ValidationError(
-                        'La Provincia del cliente seleccionado no tiene codigo para Hacienda, favor corregir!')
-            if not partner_id.canton_id:
-                raise ValidationError(_('Then canton of partner must be required.'))
-            if partner_id.canton_id:
-                if not partner_id.canton_id.code:
-                    raise ValidationError(
-                        'El canton del cliente seleccionado no tiene codigo para Hacienda, favor corregir!')
-            if not partner_id.distrito_id:
-                raise ValidationError(_('Then distrito of partner must be required.'))
-            if partner_id.distrito_id:
-                if not partner_id.distrito_id.code:
-                    raise ValidationError(
-                        'El distrito del cliente seleccionado no tiene codigo para Hacienda, favor corregir!')
+            if voucher_type_code not in ['08']:
+                if not partner_id.state_id:
+                    raise ValidationError(_('The province of partner must be required.'))
+                if partner_id.state_id:
+                    if not partner_id.state_id.code:
+                        raise ValidationError(
+                            'La Provincia del cliente seleccionado no tiene codigo para Hacienda, favor corregir!')
+                if not partner_id.canton_id:
+                    raise ValidationError(_('Then canton of partner must be required.'))
+                if partner_id.canton_id:
+                    if not partner_id.canton_id.code:
+                        raise ValidationError(
+                            'El canton del cliente seleccionado no tiene codigo para Hacienda, favor corregir!')
+                if not partner_id.distrito_id:
+                    raise ValidationError(_('Then distrito of partner must be required.'))
+                if partner_id.distrito_id:
+                    if not partner_id.distrito_id.code:
+                        raise ValidationError(
+                            'El distrito del cliente seleccionado no tiene codigo para Hacienda, favor corregir!')
 
-            ubicacion = classdoc.UbicacionType(Provincia=int(partner_id.state_id.code),
-                                               Canton=int(partner_id.canton_id.code),
-                                               Distrito=int(partner_id.distrito_id.code),
-                                               OtrasSenas=self.limit(partner_id.street or '', 250),
-                                               )
+                location = classdoc.UbicacionType(Provincia=int(partner_id.state_id.code),
+                                                  Canton=int(partner_id.canton_id.code),
+                                                  Distrito=int(partner_id.distrito_id.code),
+                                                  OtrasSenas=self.limit(partner_id.street or '', 250),
+                                                  )
+
+                if partner_id.neighborhood_id.name:
+                    location.set_Barrio(self.limit(partner_id.neighborhood_id.name, 50))
+
+            sender = classdoc.EmisorType(Nombre=sender_name,
+                                         Identificacion=identification,
+                                         Ubicacion=location if self.voucher_type_code != '08' else None,
+                                         CorreoElectronico=self.voucher_type_code != '08' and partner_id.email or None)
 
             if partner_id.identification_id.code == '05':
                 if not partner_id.street:
                     raise UserError("Al utilizar el código 05 de Identificación del Emisor debe estar presente el campo direccion")
 
-                ubicacion.set_OtrasSenasExtranjero(self.limit(partner_id.street or '', 250))
+                sender.set_OtrasSenasExtranjero(self.limit(partner_id.street or '', 250))
 
-            if partner_id.neighborhood_id.name:
-                ubicacion.set_Barrio(self.limit(partner_id.neighborhood_id.name, 50))
-
-            sender = classdoc.EmisorType(Nombre=sender_name,
-                                         Identificacion=identification,
-                                         Ubicacion=ubicacion if self.voucher_type_code != '08' else None,
-                                         CorreoElectronico=self.voucher_type_code != '08' and partner_id.email or None)
-
-            if self.voucher_type_code == '08' and partner_id.identification_id.code == '05':
-                sender.set_Ubicacion(ubicacion)
+            # if self.voucher_type_code == '08' and partner_id.identification_id.code == '05':
+            #     sender.set_Ubicacion(ubicacion)
 
         if voucher_type_code != '10' and partner_id.commercial_name:
             sender_commercial_name = partner_id.commercial_name.replace('&', ' ')
@@ -502,15 +500,15 @@ class Document(models.Model):
                 receiver.set_NombreComercial(self.limit(receiver_commercial_name, 80))
 
             if partner_id.state_id and partner_id.canton_id and partner_id.distrito_id:
-                ubicacion = classdoc.UbicacionType(Provincia=int(partner_id.state_id.code),
-                                                   Canton=int(partner_id.canton_id.code),
-                                                   Distrito=int(partner_id.distrito_id.code),
-                                                   OtrasSenas=self.limit(partner_id.street, 250),
-                                                   )
+                location = classdoc.UbicacionType(Provincia=int(partner_id.state_id.code),
+                                                  Canton=int(partner_id.canton_id.code),
+                                                  Distrito=int(partner_id.distrito_id.code),
+                                                  OtrasSenas=self.limit(partner_id.street, 250),
+                                                  )
                 if partner_id.neighborhood_id.name:
-                    ubicacion.set_Barrio(self.limit(partner_id.neighborhood_id.name, 50))
+                    location.set_Barrio(self.limit(partner_id.neighborhood_id.name, 50))
 
-                receiver.set_Ubicacion(ubicacion)
+                receiver.set_Ubicacion(location)
 
             if partner_id.phone or partner_id.mobile:
                 tel = partner_id.phone if partner_id.phone else partner_id.mobile
@@ -592,16 +590,15 @@ class Document(models.Model):
                 receiver.set_Identificacion(classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
                                                                         Numero=partner_id.vat))
                 if partner_id.state_id and partner_id.canton_id and partner_id.distrito_id:
-                    ubicacion = classdoc.UbicacionType(Provincia=int(partner_id.state_id.code),
-                                                       Canton=int(partner_id.canton_id.code),
-                                                       Distrito=int(partner_id.distrito_id.code))
+                    location = classdoc.UbicacionType(Provincia=int(partner_id.state_id.code),
+                                                      Canton=int(partner_id.canton_id.code),
+                                                      Distrito=int(partner_id.distrito_id.code))
                     if partner_id.neighborhood_id.name:
-                        ubicacion.set_Barrio(self.limit(partner_id.neighborhood_id.name, 50))
+                        location.set_Barrio(self.limit(partner_id.neighborhood_id.name, 50))
 
-                    ubicacion.set_OtrasSenas(self.limit(partner_id.street or "NA", 250))
-                    receiver.set_Ubicacion(ubicacion)
+                    location.set_OtrasSenas(self.limit(partner_id.street or "NA", 250))
+                    receiver.set_Ubicacion(location)
             else:
-                # receiver.set_IdentificacionExtranjero(self.limit(partner_id.vat, 20))
                 receiver.set_OtrasSenasExtranjero(partner_id.street or "NAAAAA")
 
             if partner_id.phone or partner_id.mobile:
@@ -825,7 +822,7 @@ class Document(models.Model):
                     if self.voucher_type_code in ["02", "03"] and self.invoice_id and self.invoice_id.cod_referencia_id.code not in ["09", "09"]:
                         raise ValidationError(
                             f"El producto {product_id.name} carece de Codigo CABYS, no se puede generar XML. Origen: {self.get_origin_name()}")
-                    
+
                     raise ValidationError(
                         f"El producto {product_id.name} carece de Codigo CABYS, no se puede generar XML. Origen: {self.get_origin_name()}")
 
@@ -915,7 +912,9 @@ class Document(models.Model):
 
                     if exoneration:
                         fpos = self.invoice_id.fiscal_position_id
-                        # exo_doc = self.invoice_id.exoneration_id
+
+                        if not self.partner_id.l10n_cr_institution_name:
+                            raise UserError(_('El cliente debe tener un nombre de institución para la exoneración.'))
 
                         for tax_map in fpos.tax_ids:
                             if tax_map.tax_dest_id.id == t.id and tax_map.tax_src_id.id == imp.id:
@@ -977,7 +976,7 @@ class Document(models.Model):
             total_service_exonerated = 0
 
         cedoc.set_DetalleServicio(detail)
-        total_product = self._get_item_total_vals(cedoc, ['consu'], indicator_prod_service=1)  #1: product
+        total_product = self._get_item_total_vals(cedoc, ['consu'], indicator_prod_service=1)  # 1: product
         total_service = self._get_item_total_vals(cedoc, ['service'], indicator_prod_service=2)  # 2: service
         totals_vals = {"TotalServ": total_service,
                        "TotalMercancias": total_product}
@@ -990,7 +989,6 @@ class Document(models.Model):
             total_exempt_product = totals_vals["TotalMercancias"]['total_exempt']
             total_product_exonerated = totals_vals["TotalMercancias"]['total_exonerado']
 
-        # resumen = classdoc.ResumenFacturaType(TotalComprobante=abs(self.xml_amount_total), CodigoTipoMoneda=None)
         summary = classdoc.ResumenFacturaType(TotalComprobante=0.00, CodigoTipoMoneda=None)
 
         if self.invoice_id:
@@ -1030,8 +1028,8 @@ class Document(models.Model):
 
         summary.set_TotalVenta(abs(total_sale))
 
-        desglose_impuesto_data = self.get_desglose_impuesto_data(cedoc, classdoc)
-        for impuesto_data in desglose_impuesto_data.values():
+        tax_breakdown_data = self.get_desglose_impuesto_data(cedoc, classdoc)
+        for impuesto_data in tax_breakdown_data.values():
             total_desglose_impuesto = classdoc.TotalDesgloseImpuesto(Codigo=impuesto_data['tax_code'],
                                                                      # CodigoTarifaIVA=impuesto_data['iva_tax_rate_code'],
                                                                      CodigoTarifaIVA=impuesto_data.get('iva_tax_rate_code', None),
@@ -1137,7 +1135,6 @@ class Document(models.Model):
                 """
 
         info_reference = classdoc.InformacionReferenciaType()
-
         if self.voucher_type_code not in ['08']:
             if self.invoice_id:
                 info_reference.set_TipoDoc(self.invoice_id.cod_doc_ref or "04")
@@ -1170,7 +1167,11 @@ class Document(models.Model):
             info_reference.set_TipoDoc("16")
             info_reference.set_Numero(self.invoice_id.ref or 'SN')
             info_reference.set_FechaEmision(self.get_time_now_cr())
-            info_reference.set_Codigo('04')
+            if cedoc.get_Emisor().get_Identificacion().get_Tipo() == '05':
+                info_reference.set_Codigo('11')
+            else:
+                info_reference.set_Codigo('04')
+
             info_reference.set_Razon('Documento original aportado por el contribuyente.')
 
         cedoc.add_InformacionReferencia(info_reference)
@@ -1332,7 +1333,7 @@ class Document(models.Model):
         self.QR_code = qrcode_img
 
     def _l10n_cr_check_documents_for_send(self):
-        """ Ensure the current records are eligible for sent to NETVUX.
+        """ Ensure the current records are eligible for sent to Hacienda.
 
                 """
         failed_documents = self.filtered(
@@ -1489,7 +1490,6 @@ class Document(models.Model):
             if attachment_ids:
                 email_template.attachment_ids = [Command.set(attachment_ids)]
                 email_template.subject = "{{ object.company_id.name }} Factura (Ref {{ object.name or 'n/a' }})"
-
                 email_template.with_context(type='binary', default_type='binary').send_mail(
                     doc.invoice_id.id, raise_exception=False, force_send=True)
 
@@ -1506,7 +1506,6 @@ class Document(models.Model):
             date_origin = datetime.now() - timedelta(days=max_dias)
             documents = self.search([
                 ('ind_state', '=', 'aceptado'),
-                ('invoice_type', 'in', ['out_invoice', 'out_refund']),
                 ('create_date', '>=', date_origin),
                 ('state_mail', 'not in', ['sent', 'not_mail'])], order='id', limit=max_mails)
 
