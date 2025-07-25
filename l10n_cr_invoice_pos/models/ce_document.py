@@ -59,8 +59,8 @@ class Document(models.Model):
         else:
             return super().get_payment_way(cedoc, classdoc)
 
-    def gen_receptor(self, classdoc):
-        if self.order_id and self.voucher_type_code == '04':
-            return None
-        else:
-            return super().gen_receptor(classdoc)
+    # def gen_receptor(self, classdoc):
+    #     if self.order_id and self.voucher_type_code == '04':
+    #         return None
+    #     else:
+    #         return super().gen_receptor(classdoc)
