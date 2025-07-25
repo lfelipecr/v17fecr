@@ -11,8 +11,6 @@ _logger = logging.getLogger(__name__)
 class ResCompany(models.Model):
     _inherit = 'res.company'
 
-    # l10n_cr_country_code = fields.Char(related="country_id.code", search='_search_country_code',
-    #                                    string="Country Code", readonly=True)
     setting_id = fields.Many2one('cr.ce.setting', string="Configuración Comprobante Electrónico")
     l10n_cr_economic_activity_ids = fields.Many2many('ce.economic.activity', string="Economic Activities")
     l10n_cr_provider_system = fields.Char(help='Proveedor de sistemas para emisión de Comprobantes',
@@ -23,10 +21,6 @@ class ResCompany(models.Model):
         string='Test environment',
         help='Enable the usage of test credentials',
         default=True)
-
-    # @api.model
-    # def _search_country_code(self, operator, operand):
-    #     return [('country_id.code', operator, operand)]
 
     def get_economic_activity(self):
         if not self.vat:
