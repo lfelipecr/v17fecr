@@ -548,6 +548,13 @@ class Document(models.Model):
                 receptor_commercial_name = partner_id.commercial_name.replace('&', ' ')
                 receiver.set_NombreComercial(self.limit(receptor_commercial_name, 80))
 
+            identification = classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
+                                                         Numero=partner_id.vat)
+
+            if identification.get_Tipo() and identification.get_Numero():
+                receiver.set_Identificacion(classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
+                                                                        Numero=partner_id.vat))
+
             if partner_id.country_id == self.env.ref("base.cr"):
                 if partner_id.state_id and partner_id.canton_id and partner_id.distrito_id:
                     location = classdoc.UbicacionType(Provincia=int(partner_id.state_id.code),
@@ -574,10 +581,10 @@ class Document(models.Model):
         else:
             """ NC y ND"""
 
-            if not partner_id.identification_id:
-                raise ValidationError(_('Debe especificar Tipo de identificacion.'))
-            if not partner_id.vat:
-                raise ValidationError(_('Debe especificar VAT.'))
+            # if not partner_id.identification_id:
+            #     raise ValidationError(_('Debe especificar Tipo de identificacion.'))
+            # if not partner_id.vat:
+            #     raise ValidationError(_('Debe especificar VAT.'))
 
             receiver_name = self.limit(partner_id.name, 80)
             receiver = classdoc.ReceptorType(Nombre=receiver_name, Identificacion=None)
@@ -587,8 +594,16 @@ class Document(models.Model):
                 receiver.set_NombreComercial(self.limit(receptor_commercial_name, 80))
 
             if partner_id.country_id == self.env.ref("base.cr"):
-                receiver.set_Identificacion(classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
-                                                                        Numero=partner_id.vat))
+                # receiver.set_Identificacion(classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
+                #                                                         Numero=partner_id.vat))
+
+                identification = classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
+                                                             Numero=partner_id.vat)
+
+                if identification.get_Tipo() and identification.get_Numero():
+                    receiver.set_Identificacion(classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
+                                                                            Numero=partner_id.vat))
+
                 if partner_id.state_id and partner_id.canton_id and partner_id.distrito_id:
                     location = classdoc.UbicacionType(Provincia=int(partner_id.state_id.code),
                                                       Canton=int(partner_id.canton_id.code),
