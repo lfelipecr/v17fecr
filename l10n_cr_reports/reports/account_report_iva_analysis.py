@@ -173,7 +173,7 @@ class IVAAnalysis(models.Model):
     @api.model
     def get_activity_data(self, measure="", domain=[]):
         company_id = self.env.company
-        activities = self.env["ce.economic.activity"].search([('id', 'in', company_id.economic_activity_ids.ids)])
+        activities = self.env["ce.economic.activity"].search([('id', 'in', company_id.l10n_cr_economic_activity_ids.ids)])
         tuple_taxes = ('taxed_base_05', 'taxed_amount_05', 'taxed_base_1', 'taxed_amount_1', 'taxed_base_2',
                        'taxed_amount_2', 'taxed_base_4', 'taxed_amount_4', 'taxed_base_8', 'taxed_amount_8',
                        'taxed_base_13', 'taxed_amount_13', 'exempt_amount')
