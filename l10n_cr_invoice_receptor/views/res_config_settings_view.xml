@@ -9,7 +9,7 @@
                 <block title="Recepción XML proveedor" name="fee_setting_container">
                     <setting id="default_product_from_xml" string="Crear productos desde XML importado"
                          help="Configuración por defecto para todo el sistema">
-                    <field name="l10n_cr_create_product_from_xml"/>
+                        <field name="l10n_cr_create_product_from_xml"/>
                     </setting>
                     <setting id="default_activity_from_xml" string="Crear actividad de seguimiento a los XML importados"
                              help="Configuración por defecto para todo el sistema">
