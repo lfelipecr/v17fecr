@@ -50,6 +50,19 @@ VOUCHER_TYPE_ABBR = {
     '10': 'REP',
 }
 
+L10N_CR_DESCRIPTION_DISCOUNT_TYPE_CODE_MAP = {
+    '01': 'Descuento por Regalía',
+    '02': 'Descuento por Regalía IVA Cobrado al Cliente',
+    '03': 'Descuento por Bonificación',
+    '04': 'Descuento por volumen',
+    '05': 'Descuento por Temporada (estacional)',
+    '06': 'Descuento promocional',
+    '07': 'Descuento Comercial',
+    '08': 'Descuento por frecuencia',
+    '09': 'Descuento sostenido',
+    '10': 'Otros descuentos',
+}
+
 
 class Document(models.Model):
     _name = "ce.document"
@@ -897,7 +910,7 @@ class Document(models.Model):
                     total_discount += discount_amount
                     discount = classdoc.DescuentoType(MontoDescuento=discount_amount,
                                                       CodigoDescuento=line.l10n_cr_discount_type_code or "07",
-                                                      NaturalezaDescuento="Descuento Comercial")
+                                                      NaturalezaDescuento=L10N_CR_DESCRIPTION_DISCOUNT_TYPE_CODE_MAP[line.l10n_cr_discount_type_code])
                     item.add_Descuento(discount)
 
                 subtotal_line = base_line - discount_amount
