@@ -22,7 +22,7 @@ class ResCompany(models.Model):
         help='Enable the usage of test credentials',
         default=True)
 
-    def get_economic_activity(self):
+    def l10n_cr_get_economic_activity(self):
         if not self.vat:
             return False
 
@@ -52,13 +52,13 @@ class ResCompany(models.Model):
                 peticion.status_code) + ', Mensaje: ' + str(peticion._content.decode())
             _logger.error(output)
 
-    def action_view_economic_activity(self):
+    def l10n_cr_action_view_economic_activity(self):
         self.ensure_one()
         action = self.env.ref("l10n_cr_invoice.action_res_caecr").read()[0]
-        if self.economic_activity_ids:
+        if self.l10n_cr_economic_activity_ids:
             action["views"] = [(self.env.ref("l10n_cr_invoice.view_res_caecr_tree").id, "tree"),
                                (self.env.ref("l10n_cr_invoice.view_res_caecr_form").id, "form")]
-            action["domain"] = [('id', 'in', self.economic_activity_ids.ids)]
+            action["domain"] = [('id', 'in', self.l10n_cr_economic_activity_ids.ids)]
         else:
             action = {"type": "ir.actions.act_window_close"}
 
