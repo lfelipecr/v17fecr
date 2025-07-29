@@ -3,7 +3,7 @@
 from odoo import models, fields, api, _, Command
 from datetime import datetime, timedelta, date
 from odoo.exceptions import ValidationError, UserError
-from ..hacienda_api import get_exoneration_info
+from ..hacienda_api import get_exoneration_info, get_economic_activities
 import json
 import logging
 
@@ -59,6 +59,8 @@ class ResPartner(models.Model):
                                                   ('expired', 'Expired')], default='active',
                                                  compute="_compute_l10n_cr_exoneration_state")
 
+    # === COMPUTE METHODS ===#
+
     @api.depends("l10n_cr_date_expiration")
     def _compute_l10n_cr_exoneration_state(self):
         for partner in self:
@@ -69,6 +71,37 @@ class ResPartner(models.Model):
                 partner.l10n_cr_exoneration_state = 'expired'
             else:
                 partner.l10n_cr_exoneration_state = 'active'
+
+    # === BUSINESS METHODS ===#
+
+    def l10n_cr_get_economic_activity(self):
+        if not self.vat:
+            return False
+
+        response, vals = get_economic_activities(self.vat)
+        if response.status_code in (200, 202) and len(response._content) > 0:
+            content = json.loads(str(response._content, 'utf-8'))
+            if content.get('actividades'):
+                activities = content.get('actividades')
+                if not len(activities):
+                    raise UserError("No se encontraron actividades económicas para la identificación: " + str(self.vat))
+
+                EconomicActivity = self.env['ce.economic.activity']
+                activity = activities[0]
+                search_ae = EconomicActivity.search([('code', '=', activity['codigo'])], limit=1)
+
+                if activity:
+                    self.l10n_cr_activity_id = search_ae.id
+                else:
+                    activity = EconomicActivity.create({
+                        'code': activity['codigo'],
+                        'name': activity['descripcion'],
+                    })
+                    self.l10n_cr_activity_id = [Command.set(activity.ids)]
+        else:
+            output = 'Codigo: ' + str(
+                response.status_code) + ', Mensaje: ' + str(response._content.decode())
+            _logger.error(output)
 
     @api.constrains('l10n_cr_percentage_exoneration')
     def _check_l10n_cr_percentage_exoneration(self):
@@ -93,7 +126,6 @@ class ResPartner(models.Model):
 
             if 'identificacion' in content:
                 if self.vat != content.get('identificacion'):
-                    # raise UserError(_('El código de exoneración no concuerda con la cédula del socio de negocio.'))
                     _logger.error('El código de exoneración no concuerda con la cédula del socio de negocio.')
                     return
 
