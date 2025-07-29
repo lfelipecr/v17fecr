@@ -548,8 +548,8 @@ msgstr "Confirmar"
 
 #. module: l10n_cr_invoice
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_terminal_form
-msgid "Sequences"
-msgstr "Secuencias"
+msgid "<span class=\"o_stat_text\">Sequences</span>"
+msgstr "<span class=\"o_stat_text\">Secuencias</span>"
 
 #. module: l10n_cr_invoice
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_terminal__sequence_cace
