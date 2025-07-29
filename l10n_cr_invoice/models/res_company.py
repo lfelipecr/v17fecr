@@ -22,7 +22,7 @@ class ResCompany(models.Model):
         help='Enable the usage of test credentials',
         default=True)
 
-    def get_economic_activity(self):
+    def l10n_cr_get_economic_activity(self):
         if not self.vat:
             return False
 
