@@ -37,8 +37,10 @@ patch(PosStore.prototype, {
     validate_empty_product_cabys_code() {
         const currentOrder = this.get_order();
         let orderlines = currentOrder.get_orderlines();
+        console.log(orderlines);
         const empty_product_cabys_code = orderlines.find(
-            (line) => line.product_id.cabys_code == undefined || line.product_id.cabys_code == false
+//            (line) => line.product_id.cabys_code == undefined || line.product_id.cabys_code == false
+            (line) => line.product_id.product_cabys_id == undefined || line.product_id.product_cabys_id == false
         );
         return empty_product_cabys_code;
     }

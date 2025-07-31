@@ -846,7 +846,8 @@ class Document(models.Model):
                         'Por favor configure los campos código y tarifa para los impuesto.'
                     )
 
-                if self.voucher_type_code != "10" and not product_id.cabys_code:
+                # if self.voucher_type_code != "10" and not product_id.cabys_code:
+                if self.voucher_type_code != "10" and not product_id.product_cabys_id:
                     if self.voucher_type_code in ["02", "03"] and self.invoice_id and self.invoice_id.cod_referencia_id.code not in ["09", "09"]:
                         raise ValidationError(
                             f"El producto {product_id.name} carece de Codigo CABYS, no se puede generar XML. Origen: {self.get_origin_name()}")
@@ -854,9 +855,10 @@ class Document(models.Model):
                     raise ValidationError(
                         f"El producto {product_id.name} carece de Codigo CABYS, no se puede generar XML. Origen: {self.get_origin_name()}")
 
-                if product_id.cabys_code and len(product_id.cabys_code) < 13:
+                # if product_id.cabys_code and len(product_id.cabys_code) < 13:
+                if product_id.product_cabys_id and len(product_id.product_cabys_id.code) < 13:
                     raise UserError(
-                        f"El codigo CABYS {product_id.cabys_code} del producto {product_id.name} debe tener minimo 13 digitos para poder ser aceptado por Hacienda, "
+                        f"El codigo CABYS {product_id.product_cabys_id.code} del producto {product_id.name} debe tener minimo 13 digitos para poder ser aceptado por Hacienda, "
                         "de lo contrario sera rechazado incluso existiendo códigos de 12 dígitos correctos.")
 
                 price_unit_untaxed = self._construct_tax_excluded(line.price_unit, line)
@@ -869,7 +871,8 @@ class Document(models.Model):
                     item.set_ImpuestoAsumidoEmisorFabrica(0.00)
 
                 if self.voucher_type_code not in ["10"]:
-                    item.set_CodigoCABYS(product_id.cabys_code)
+                    # item.set_CodigoCABYS(product_id.cabys_code)
+                    item.set_CodigoCABYS(product_id.product_cabys_id.code)
 
                 self.set_item_additional_vals(line, item, cedoc, classdoc)
 

@@ -20,13 +20,13 @@ class ProductProduct(models.Model):
 class ProductTemplate(models.Model):
     _inherit = "product.template"
 
-    cabys_code = fields.Char(string="Código CAByS", size=13, help='Código CAByS del Ministerio de Hacienda')
+    # cabys_code = fields.Char(string="Código CAByS", size=13, help='Código CAByS del Ministerio de Hacienda')
     product_cabys_id = fields.Many2one('ce.product.cabys', string="Cabys Relacionado")
 
-    @api.onchange('product_cabys_id')
-    def change_cabys(self):
-        if self.product_cabys_id:
-            self.cabys_code = self.product_cabys_id.code
+    # @api.onchange('product_cabys_id')
+    # def change_cabys(self):
+    #     if self.product_cabys_id:
+    #         self.cabys_code = self.product_cabys_id.code
 
     def search_code(self):
         if not self.cabys_code:

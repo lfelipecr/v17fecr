@@ -6,8 +6,8 @@
         <field name="model">ce.product.cabys</field>
         <field name="arch" type="xml">
             <list string="CABYS">
-                <field name="name"/>
                 <field name="code"/>
+                <field name="name"/>
                 <field name="tax"/>
             </list>
         </field>
@@ -19,8 +19,8 @@
             <form string="CABYS">
                 <sheet>
                     <group>
-                        <field name="name"/>
                         <field name="code"/>
+                        <field name="name"/>
                         <field name="tax"/>
                     </group>
                 </sheet>
