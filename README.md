@@ -19,6 +19,7 @@ addon | version    | resumen
 [l10n_cr_invoice](l10n_cr_invoice/) | 18.0.1.0.0 | Factura electrónica Costa Rica.
 [l10n_cr_invoice_pos](l10n_cr_invoice_pos/) | 18.0.1.0.0 | Factura electrónica Costa Rica - POS.
 [l10n_cr_invoice_receptor](l10n_cr_invoice_receptor/) | 18.0.1.0.0 | Importa y Aceptar Facturas de Proveedor.
+[l10n_cr_invoice_receptor_extract](l10n_cr_invoice_receptor_extract) | 18.0.1.0.0 | Digitaliza Facturas de Proveedor desde la bandeja de entrada del correo.
 [l10n_cr_medical](l10n_cr_medical/) | 18.0.1.0.0 | Datos de uso para medicamentos de Comprobantes Electronicos de Costa Rica.
 [l10n_cr_partner_autocomplete](l10n_cr_partner_autocomplete/) | 18.0.1.0.0 | Autocompletado de contactos por el NIT.
 [l10n_cr_pos_sale](l10n_cr_pos_sale) | 18.0.1.0.0 | Modulo de enlace entre la POS-FE y Ventas.
