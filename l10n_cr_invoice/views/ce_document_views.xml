@@ -34,7 +34,7 @@
                         <group>
                             <field name="number"/>
                             <field name="invoice_id" invisible="not invoice_id"/>
-                            <field name="voucher_type_id"/>
+                            <field name="voucher_type_id" options="{'no_open': True, 'no_create': True}"/>
                             <field name="invoice_type"/>
                             <field name="partner_id" invisible="not partner_id"/>
                             <field name="date_issue"/>
