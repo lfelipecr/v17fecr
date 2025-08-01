@@ -101,26 +101,3 @@ class ProductTemplate(models.Model):
                                     'name': r['descripcion'],
                                     'tax': r['impuesto'],
                                 })
-
-
-class ProductCabys(models.Model):
-    _name = "ce.product.cabys"
-    _description = "Catalog of products and services CABYS"
-    _sql_constraints = [('ce_code_uniq', 'unique (code)', 'Ya existe un registro con el mismo código.')]
-
-    code = fields.Char('Código', required=True, size=13)
-    name = fields.Char('Descripción', required=True)
-    tax = fields.Integer('Impuesto')
-
-    @api.depends('code', 'name')
-    def _compute_display_name(self):
-        for rec in self:
-            rec.display_name = f"({rec.code}) {rec.name}"
-
-    @api.model
-    def _name_search(self, search_value, args=None, operator='ilike', limit=100, order=None):
-        """ search in name, code and category"""
-        args = args or []
-        # search in name and code
-        domain = args + ['|', ('name', operator, search_value), ('code', operator, search_value)]
-        return self._search(domain, limit=limit, order=order)

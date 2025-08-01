@@ -15,6 +15,7 @@ except (ImportError, IOError) as err:
     logging.info(err)
 
 HACIENDA_URL_BASE = 'https://api.hacienda.go.cr'
+HACIENDA_URL_EXONERATION = 'https://api.hacienda.go.cr/fe/ex?'
 HACIENDA_VERSION = '4.4'
 HACIENDA_API_PROD_URL = 'https://api.comprobanteselectronicos.go.cr/recepcion/v1/'
 HACIENDA_API_STAG_URL = 'https://api-sandbox.comprobanteselectronicos.go.cr/recepcion/v1/'
@@ -56,20 +57,39 @@ def get_economic_activities(vat):
     return response, vals
 
 
+def get_exoneration_info(exoneration_number):
+    url_base = HACIENDA_URL_EXONERATION
+    end_point = url_base + 'autorizacion=' + exoneration_number
+    headers = {
+        'content-type': 'application/json',
+    }
+
+    response = requests.get(end_point, headers=headers, timeout=10)
+    _logger.info(response.status_code)
+    _logger.info(response.text)
+
+    try:
+        vals = response.text
+        _logger.debug(vals)
+    except (
+            ValueError,
+            TypeError,
+            SyntaxError,
+    ):  # could not parse a dict from response text
+        vals = {}
+
+    return response, vals
+
+
 class HaciendaApi:
-    def __init__(self, ce_config=None, company_id=None):
-        # self.ce_config = ce_config
+    def __init__(self, company_id=None):
         self.company_id = company_id
         self._api_prod_url = HACIENDA_API_PROD_URL
         self._api_stag_url = HACIENDA_API_STAG_URL
         self._token_stag_url = HACIENDA_TOKEN_STAG_URL
         self._token_prod_url = HACIENDA_TOKEN_PROD_URL
-        # self._environment = ce_config.environment
-        # self._environment = 'api-stag' if ce_config.company_id.l10n_cr_test_env else 'api-prod'
         self._environment = 'api-stag' if company_id.l10n_cr_test_env else 'api-prod'
-        # self.cert = ce_config.p12_file
         self.cert = company_id.setting_id.p12_file
-        # self.password = ce_config.p12_pin
         self.password = company_id.setting_id.p12_pin
 
     def generate_signature(self, xml, policy_id):

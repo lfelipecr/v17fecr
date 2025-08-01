@@ -25,6 +25,7 @@
         "data/ce_identification_type_data.xml",
         "data/ce_location_data.xml",
         "data/ce_terminal_data.xml",
+        "data/ir_action_data.xml",
         "data/ir_cron_data.xml",
         "data/ce_payment_term_type_data.xml",
         "data/ce_exoneration_type_data.xml",

@@ -10,7 +10,7 @@
 <!--                <button name="search_cabys" colspan="2" nolabel="1" invisible="cabys_relacionados_id != False"-->
 <!--                        string="Buscar Códigos CAByS relacionados al producto" type="object" class="oe_edit_only oe_highlight oe_right"/>-->
                 <field name="product_cabys_id" invisible="'CR' not in fiscal_country_codes"/>
-                <field name="cabys_code" invisible="product_cabys_id or 'CR' not in fiscal_country_codes"/>
+<!--                <field name="cabys_code" invisible="product_cabys_id or 'CR' not in fiscal_country_codes"/>-->
 <!--                <button name="search_code" colspan="2" nolabel="1" string="Buscar Código CAByS" type="object"-->
 <!--                        class="oe_edit_only oe_highlight oe_right"-->
 <!--                        invisible="not product_cabys_id and not cabys_code"/>-->
@@ -23,7 +23,8 @@
         <field name="inherit_id" ref="product.product_template_tree_view"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='default_code']" position="after">
-                <field name="cabys_code"/>
+<!--                <field name="cabys_code"/>-->
+                <field name="product_cabys_id"/>
             </xpath>
         </field>
     </record>
@@ -33,7 +34,8 @@
         <field name="inherit_id" ref="account.product_template_view_tree"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='default_code']" position="after">
-                <field name="cabys_code"/>
+<!--                <field name="cabys_code"/>-->
+                <field name="product_cabys_id"/>
             </xpath>
         </field>
     </record>

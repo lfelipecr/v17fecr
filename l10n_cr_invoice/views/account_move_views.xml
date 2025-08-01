@@ -41,13 +41,13 @@
                        invisible="not l10n_cr_document_number or (move_type in ('out_invoice', 'out_refund')) or country_code != 'CR'"
                        readonly="state != 'draft'"/>
             </xpath>
-            <xpath expr="//group[@id='header_left_group']/div" position="inside">
-                <div>
-                    <div class="text-muted" invisible="not l10n_cr_has_exoneration">
-                        Cliente exonerado
-                    </div>
-                </div>
-            </xpath>
+<!--            <xpath expr="//group[@id='header_left_group']/div" position="inside">-->
+<!--                <div>-->
+<!--                    <div class="text-muted" invisible="not l10n_cr_has_exoneration">-->
+<!--                        Cliente exonerado-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--            </xpath>-->
             <xpath expr="//span[hasclass('o_form_label')]" position="replace">
                 <span class="o_form_label">
                     <field name="move_type" invisible="move_type == 'entry'" readonly="1"
