@@ -20,10 +20,17 @@
         <field name="name">ce.exoneration.type.tree</field>
         <field name="model">ce.exoneration.type</field>
         <field name="arch" type="xml">
-            <tree string="Exonerations Type">
+            <tree string="Exoneration Types">
                 <field name="name"/>
                 <field name="ce_code"/>
             </tree>
         </field>
     </record>
+    <record id="action_exoneration_type" model="ir.actions.act_window">
+		<field name="name">Exoneration Types</field>
+		<field name="res_model">ce.exoneration.type</field>
+		<field name="type">ir.actions.act_window</field>
+		<field name="view_mode">list,form</field>
+	</record>
+    <menuitem id="menu_exoneration_type" parent="menu_electronic_invoice" sequence="4" action="action_exoneration_type"/>
 </odoo>
