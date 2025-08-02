@@ -9,6 +9,8 @@ class Document(models.Model):
     def set_additional_vals(self, cedoc, classdoc, *args):
         """Set additional values to the item.
 
+        :param cedoc: Instancia del Elemento raiz.
+        :param classdoc: Clase del tipo de documento.
         :param args: Additional arguments.
         """
 
@@ -39,7 +41,8 @@ class Document(models.Model):
         other_text3 = classdoc.OtroTextoType(codigo="EnviarGLN", valueOf_=self.terminal_id.code or "")
         other_text4 = classdoc.OtroTextoType(codigo="FechaOrden", valueOf_=delivery_date)
         other_text5 = classdoc.OtroTextoType(codigo="NumeroRecepcion", valueOf_=reception_number)
-        other.add_OtroTexto(other_text)
+        if invoice_user_id.partner_id.company_registry:
+            other.add_OtroTexto(other_text)
         if order_number:
             other.add_OtroTexto(other_text2)
         other.add_OtroTexto(other_text3)
@@ -48,4 +51,3 @@ class Document(models.Model):
         if reception_number:
             other.add_OtroTexto(other_text5)
         cedoc.set_Otros(other)
-
