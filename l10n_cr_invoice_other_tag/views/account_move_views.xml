@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_move_form_inherit1" model="ir.ui.view">
+        <field name="name">account.move.form.inherit</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+<!--            <form>-->
+<!--                &lt;!&ndash; Invisible fields &ndash;&gt;-->
+<!--                <field name="xml_file" invisible="1"/>-->
+<!--                <field name="l10n_cr_fiscal_journal" invisible="1"/>-->
+<!--                <field name="l10n_cr_available_voucher_type_ids" invisible="1"/>-->
+<!--                <field name="l10n_cr_available_economic_activities_ids" invisible="1"/>-->
+<!--                <field name="is_exportation" invisible="1"/>-->
+<!--                <field name="l10n_cr_buyer_activity_id" invisible="1"/>-->
+<!--                <field name="l10n_cr_has_exoneration" invisible="1"/>-->
+<!--                <field name="l10n_cr_message_detail" invisible="1"/>-->
+<!--            </form>-->
+            <field name="terminal_id" position="after">
+                <field name="l10n_cr_order_number"/>
+                <field name="l10n_cr_delivery_date"/>
+                <field name="l10n_cr_reception_number"/>
+            </field>
+        </field>
+    </record>
+</odoo>
