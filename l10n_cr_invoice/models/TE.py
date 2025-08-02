@@ -3,6 +3,7 @@
 from .MixedClass import GeneratedsSuper
 from .MixedClass import showIndent
 from .MixedClass import quote_xml
+from .MixedClass import quote_attrib
 import sys
 
 try:
@@ -32,8 +33,7 @@ class TiqueteElectronico(GeneratedsSuper):
     superclass = None
 
     def __init__(self, Clave, ProveedorSistemas, CodigoActividadEmisor, NumeroConsecutivo, FechaEmision, Emisor,
-                 CondicionVenta, Receptor=None, PlazoCredito=None, CodigoActividadReceptor=None,
-                 DetalleServicio=None,
+                 CondicionVenta, Receptor=None, PlazoCredito=None, DetalleServicio=None,
                  OtrosCargos=None, ResumenFactura=None, InformacionReferencia=None, Otros=None):
         self.original_tagname_ = None
         self.Clave = Clave
@@ -2515,7 +2515,8 @@ class OtroTextoType(GeneratedsSuper):
 
     def __init__(self, codigo=None, valueOf_=None):
         self.original_tagname_ = None
-        self.codigo = _cast(None, codigo)
+        # self.codigo = _cast(None, codigo)
+        self.codigo = codigo
         self.valueOf_ = valueOf_
 
     def get_codigo(self):
@@ -2549,23 +2550,33 @@ class OtroTextoType(GeneratedsSuper):
         if self.original_tagname_ is not None:
             name_ = self.original_tagname_
         showIndent(outfile, level, pretty_print)
+        # outfile.write(bytes('<%s%s%s' % (namespace_, name_, namespacedef_ and ' ' + namespacedef_ or '',)))
         outfile.write(bytes(('<%s%s%s' % (namespace_, name_, namespacedef_ and ' ' + namespacedef_ or '',)).encode()))
         already_processed = set()
         self.exportAttributes(outfile, level, already_processed, namespace_, name_='OtroTextoType')
         if self.hasContent_():
-            outfile.write(b'>')
-            outfile.write(self.convert_unicode(self.valueOf_))
-            self.exportChildren(outfile, level + 1, namespace_='', name_='OtroTextoType', pretty_print=pretty_print)
+            outfile.write(bytes(('>%s' % ('',)).encode()))
+            # outfile.write(self.convert_unicode(self.valueOf_))
+            self.exportChildren(outfile, level + 1, namespace_='', name_='OtroTextoType', pretty_print=False)
             outfile.write(bytes(('</%s%s>%s' % (namespace_, name_, eol_)).encode()))
         else:
             outfile.write(bytes(('/>%s' % (eol_,)).encode()))
 
     def exportAttributes(self, outfile, level, already_processed, namespace_='', name_='OtroTextoType'):
-        pass
+        if self.codigo is not None and 'codigo' not in already_processed:
+            already_processed.add('codigo')
+            outfile.write(bytes((' codigo=%s' % (quote_attrib(self.codigo),)).encode()))
 
     def exportChildren(self, outfile, level, namespace_='', name_='OtroTextoType', fromsubclass_=False,
                        pretty_print=True):
-        pass
+        if pretty_print:
+            eol_ = '\n'
+        else:
+            eol_ = ''
+        if self.valueOf_ is not None:
+            outfile.write(bytes(('%s%s' % (
+                self.gds_encode(self.gds_format_string(quote_xml(self.valueOf_),
+                                                       input_name='valueOf_')), eol_)).encode()))
 
 
 class OtroContenidoType(GeneratedsSuper):
