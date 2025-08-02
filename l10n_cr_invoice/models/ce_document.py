@@ -336,6 +336,8 @@ class Document(models.Model):
 
             cedoc = self._gen_detail_and_summary(cedoc, classdoc)
 
+        self.set_additional_vals(cedoc, classdoc)
+
         xmlType = VOUCHER_TYPE_XMLNS[voucher_type_code]
         ns = HACIENDA_NAMESPACE_URL + xmlType + '"'
         file = tempfile.NamedTemporaryFile(delete=False)
@@ -1141,7 +1143,12 @@ class Document(models.Model):
 
         return payment_methods
 
-    def set_item_additional_vals(self, *args):
+    def set_item_additional_vals(self, line, item, *args):
+        """Set additional values to the item.
+        """
+        pass
+
+    def set_additional_vals(self, cedoc, classdoc, *args):
         """Set additional values to the item.
         """
         pass

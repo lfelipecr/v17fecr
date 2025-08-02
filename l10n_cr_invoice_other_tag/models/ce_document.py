@@ -6,15 +6,13 @@ from odoo import models, fields, api, _
 class Document(models.Model):
     _inherit = "ce.document"
 
-    def set_item_additional_vals(self, line, item, *args):
+    def set_additional_vals(self, cedoc, classdoc, *args):
         """Set additional values to the item.
 
-        :param line: The line invoicing.
-        :param item: The item to set the values.
         :param args: Additional arguments.
         """
 
-        super().set_item_additional_vals(line, item, *args)
+        super().set_additional_vals(cedoc, classdoc, *args)
 
         if self.invoice_id:
             invoice_user_id = (
@@ -23,7 +21,7 @@ class Document(models.Model):
                     or self.env.user
             )
             order_number = self.invoice_id.l10n_cr_order_number or ""
-            delivery_date = self.invoice_id.l10n_cr_delivery_date.strftime('%Y-%m-%d')
+            delivery_date = self.invoice_id.l10n_cr_delivery_date and self.invoice_id.l10n_cr_delivery_date.strftime('%Y-%m-%d')
             reception_number = self.invoice_id.l10n_cr_reception_number
         else:
             invoice_user_id = (
@@ -35,8 +33,6 @@ class Document(models.Model):
             delivery_date = ""
             reception_number = ""
 
-        cedoc = args[0]
-        classdoc = args[1]
         other = classdoc.OtrosType()
         other_text = classdoc.OtroTextoType(codigo="NumeroVendedor", valueOf_=invoice_user_id.partner_id.company_registry)
         other_text2 = classdoc.OtroTextoType(codigo="NumeroOrden", valueOf_=order_number)
@@ -44,9 +40,12 @@ class Document(models.Model):
         other_text4 = classdoc.OtroTextoType(codigo="FechaOrden", valueOf_=delivery_date)
         other_text5 = classdoc.OtroTextoType(codigo="NumeroRecepcion", valueOf_=reception_number)
         other.add_OtroTexto(other_text)
-        other.add_OtroTexto(other_text2)
+        if order_number:
+            other.add_OtroTexto(other_text2)
         other.add_OtroTexto(other_text3)
-        other.add_OtroTexto(other_text4)
-        other.add_OtroTexto(other_text5)
+        if delivery_date:
+            other.add_OtroTexto(other_text4)
+        if reception_number:
+            other.add_OtroTexto(other_text5)
         cedoc.set_Otros(other)
 
