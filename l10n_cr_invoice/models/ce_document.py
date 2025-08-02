@@ -1062,7 +1062,6 @@ class Document(models.Model):
         tax_breakdown_data = self.get_desglose_impuesto_data(cedoc, classdoc)
         for impuesto_data in tax_breakdown_data.values():
             total_desglose_impuesto = classdoc.TotalDesgloseImpuesto(Codigo=impuesto_data['tax_code'],
-                                                                     # CodigoTarifaIVA=impuesto_data['iva_tax_rate_code'],
                                                                      CodigoTarifaIVA=impuesto_data.get('iva_tax_rate_code', None),
                                                                      TotalMontoImpuesto=impuesto_data['amount_total'])
             summary.add_TotalDesgloseImpuesto(total_desglose_impuesto)
@@ -1334,7 +1333,7 @@ class Document(models.Model):
         xml_f = open(signed_filename, 'rb')
         xml_file = xml_f.read()
         xml_encoded = bytes(xml_file)
-        subprocess.call(['rm', '-f', signed_filename])
+        # subprocess.call(['rm', '-f', signed_filename])
         hacienda_api = HaciendaApi(company_id=self.company_id)
         try:
             xml_signed = hacienda_api.generate_signature(xml_encoded, HACIENDA_RESOLUTION_URL)

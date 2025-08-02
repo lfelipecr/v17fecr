@@ -3,6 +3,7 @@
 from .MixedClass import GeneratedsSuper
 from .MixedClass import showIndent
 from .MixedClass import quote_xml
+from .MixedClass import quote_attrib
 from .MixedClass import parsexml_
 import re as re_
 import sys
@@ -3230,7 +3231,8 @@ class OtroTextoType(GeneratedsSuper):
 
     def __init__(self, codigo=None, valueOf_=None):
         self.original_tagname_ = None
-        self.codigo = _cast(None, codigo)
+        # self.codigo = _cast(None, codigo)
+        self.codigo = codigo
         self.valueOf_ = valueOf_
 
     def get_codigo(self):
@@ -3264,12 +3266,14 @@ class OtroTextoType(GeneratedsSuper):
         if self.original_tagname_ is not None:
             name_ = self.original_tagname_
         showIndent(outfile, level, pretty_print)
-        outfile.write(bytes('<%s%s%s' % (namespace_, name_, namespacedef_ and ' ' + namespacedef_ or '',)))
+        # outfile.write(bytes('<%s%s%s' % (namespace_, name_, namespacedef_ and ' ' + namespacedef_ or '',)))
+        outfile.write(bytes(('<%s%s%s' % (namespace_, name_, namespacedef_ and ' ' + namespacedef_ or '',)).encode()))
         already_processed = set()
         self.exportAttributes(outfile, level, already_processed, namespace_, name_='OtroTextoType')
         if self.hasContent_():
-            outfile.write('>')
-            outfile.write(self.convert_unicode(self.valueOf_))
+            # outfile.write('>')
+            outfile.write(bytes(('>%s' % (eol_,)).encode()))
+            # outfile.write(self.convert_unicode(self.valueOf_))
             self.exportChildren(outfile, level + 1, namespace_='', name_='OtroTextoType', pretty_print=pretty_print)
             outfile.write(bytes(('</%s%s>%s' % (namespace_, name_, eol_)).encode()))
         else:
@@ -3278,8 +3282,9 @@ class OtroTextoType(GeneratedsSuper):
     def exportAttributes(self, outfile, level, already_processed, namespace_='', name_='OtroTextoType'):
         if self.codigo is not None and 'codigo' not in already_processed:
             already_processed.add('codigo')
-            outfile.write(' codigo=%s' % (
-                self.gds_encode(self.gds_format_string(quote_attrib(self.codigo), input_name='codigo')),))
+            outfile.write(bytes((' codigo=%s' % (quote_attrib(self.codigo),)).encode()))
+            # outfile.write(' codigo=%s' % (
+            #     self.gds_encode(self.gds_format_string(quote_attrib(self.codigo), input_name='codigo')),))
 
     def exportChildren(self, outfile, level, namespace_='', name_='OtroTextoType', fromsubclass_=False,
                        pretty_print=True):
