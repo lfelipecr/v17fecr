@@ -14,6 +14,8 @@ class Document(models.Model):
         :param args: Additional arguments.
         """
 
+        super().set_item_additional_vals(line, item, *args)
+
         product_id = line.product_id
         if product_id.l10n_cr_medication_registry:
             item.set_RegistroMedicamento(self.limit(product_id.l10n_cr_medication_registry, 100))
