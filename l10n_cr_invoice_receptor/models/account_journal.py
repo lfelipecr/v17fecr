@@ -627,11 +627,6 @@ class AccountJournal(models.Model):
                 total_amount_discount += float(discount.get_MontoDescuento())
 
             if total_amount_discount > 0:
-                # price_subtotal = float(l.get_Cantidad()) * float(l.get_PrecioUnitario())
-                # if total_amount_discount >= price_subtotal:
-                #     raise ValidationError(
-                #         f"Importe del descuento({total_amount_discount}) debe ser menor que el subtotal({price_subtotal}). Linea {l.get_NumeroLinea()}")
-
                 price_subtotal = float(l.get_MontoTotal())
                 discount_percent = round((total_amount_discount / price_subtotal) * 100, 2)
                 if discount_percent > 0:

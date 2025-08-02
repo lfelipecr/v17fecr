@@ -184,9 +184,9 @@ class Document(models.Model):
         now = datetime.now(pytz.timezone('America/Costa_Rica'))
         now = now.replace(microsecond=0)
         activity_code_sender = self.economic_activity_id.code
-        provider_system = (self.company_id.l10n_cr_provider_system
-                           if self.company_id.l10n_cr_provider_system
-                           else self.company_id.partner_id.vat)
+        provider_system = (company_id.l10n_cr_provider_system
+                           if company_id.l10n_cr_provider_system
+                           else company_id.partner_id.vat)
         voucher_type_code = self.voucher_type_code
 
         def get_condition_sale():
@@ -335,6 +335,8 @@ class Document(models.Model):
                 cedoc.set_OtrosCargos(other_charges)
 
             cedoc = self._gen_detail_and_summary(cedoc, classdoc)
+
+        self.set_additional_vals(cedoc, classdoc)
 
         xmlType = VOUCHER_TYPE_XMLNS[voucher_type_code]
         ns = HACIENDA_NAMESPACE_URL + xmlType + '"'
@@ -607,9 +609,6 @@ class Document(models.Model):
                 receiver.set_NombreComercial(self.limit(receptor_commercial_name, 80))
 
             if partner_id.country_id == self.env.ref("base.cr"):
-                # receiver.set_Identificacion(classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
-                #                                                         Numero=partner_id.vat))
-
                 identification = classdoc.IdentificacionType(Tipo=partner_id.identification_id.code,
                                                              Numero=partner_id.vat)
 
@@ -1142,7 +1141,12 @@ class Document(models.Model):
 
         return payment_methods
 
-    def set_item_additional_vals(self, *args):
+    def set_item_additional_vals(self, line, item, *args):
+        """Set additional values to the item.
+        """
+        pass
+
+    def set_additional_vals(self, cedoc, classdoc, *args):
         """Set additional values to the item.
         """
         pass
