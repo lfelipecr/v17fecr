@@ -1333,7 +1333,7 @@ class Document(models.Model):
         xml_f = open(signed_filename, 'rb')
         xml_file = xml_f.read()
         xml_encoded = bytes(xml_file)
-        # subprocess.call(['rm', '-f', signed_filename])
+        subprocess.call(['rm', '-f', signed_filename])
         hacienda_api = HaciendaApi(company_id=self.company_id)
         try:
             xml_signed = hacienda_api.generate_signature(xml_encoded, HACIENDA_RESOLUTION_URL)
