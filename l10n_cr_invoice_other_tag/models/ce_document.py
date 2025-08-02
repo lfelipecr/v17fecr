@@ -36,18 +36,20 @@ class Document(models.Model):
             reception_number = ""
 
         other = classdoc.OtrosType()
-        other_text = classdoc.OtroTextoType(codigo="NumeroVendedor", valueOf_=invoice_user_id.partner_id.company_registry)
-        other_text2 = classdoc.OtroTextoType(codigo="NumeroOrden", valueOf_=order_number)
         other_text3 = classdoc.OtroTextoType(codigo="EnviarGLN", valueOf_=self.terminal_id.code or "")
-        other_text4 = classdoc.OtroTextoType(codigo="FechaOrden", valueOf_=delivery_date)
-        other_text5 = classdoc.OtroTextoType(codigo="NumeroRecepcion", valueOf_=reception_number)
+
         if invoice_user_id.partner_id.company_registry:
+            other_text = classdoc.OtroTextoType(codigo="NumeroVendedor",
+                                                valueOf_=invoice_user_id.partner_id.company_registry)
             other.add_OtroTexto(other_text)
         if order_number:
+            other_text2 = classdoc.OtroTextoType(codigo="NumeroOrden", valueOf_=order_number)
             other.add_OtroTexto(other_text2)
         other.add_OtroTexto(other_text3)
         if delivery_date:
+            other_text4 = classdoc.OtroTextoType(codigo="FechaOrden", valueOf_=delivery_date)
             other.add_OtroTexto(other_text4)
         if reception_number:
+            other_text5 = classdoc.OtroTextoType(codigo="NumeroRecepcion", valueOf_=reception_number)
             other.add_OtroTexto(other_text5)
         cedoc.set_Otros(other)
