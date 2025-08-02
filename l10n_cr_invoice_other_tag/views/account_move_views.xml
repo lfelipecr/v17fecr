@@ -17,9 +17,9 @@
 <!--                <field name="l10n_cr_message_detail" invisible="1"/>-->
 <!--            </form>-->
             <field name="terminal_id" position="after">
-                <field name="l10n_cr_order_number"/>
-                <field name="l10n_cr_delivery_date"/>
-                <field name="l10n_cr_reception_number"/>
+                <field name="l10n_cr_order_number" readonly="state != 'draft'"/>
+                <field name="l10n_cr_delivery_date" readonly="state != 'draft'"/>
+                <field name="l10n_cr_reception_number" readonly="state != 'draft'"/>
             </field>
         </field>
     </record>
