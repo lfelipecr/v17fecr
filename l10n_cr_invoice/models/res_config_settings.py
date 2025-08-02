@@ -17,14 +17,6 @@ class ResConfigSettings(models.TransientModel):
     l10n_cr_auth_pass = fields.Char(related='company_id.l10n_cr_auth_pass', readonly=False)
     l10n_cr_setting_id = fields.Many2one(related='company_id.setting_id', readonly=False)
 
-    # def l10n_cr_action_verify(self):
-    #     self.ensure_one()
-    #     interface = self.env["cr.ce.setting"].search([('company_id', '=', self.company_id.id)], limit=1)
-    #     if not interface:
-    #         return
-    #
-    #     return interface.action_verify()
-
     def l10n_cr_action_verify(self):
         self.ensure_one()
         hacienda_api = HaciendaApi(company_id=self.company_id)

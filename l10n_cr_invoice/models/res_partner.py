@@ -1,8 +1,13 @@
 # -*- coding: utf-8 -*-
 
-from odoo import models, fields, api, _
+from odoo import models, fields, api, _, Command
 from datetime import datetime, timedelta, date
-from odoo.exceptions import ValidationError
+from odoo.exceptions import ValidationError, UserError
+from ..hacienda_api import get_exoneration_info, get_economic_activities
+import json
+import logging
+
+_logger = logging.getLogger(__name__)
 
 DESCRIPTION_INSTITUTION_CODE = [
     ('01', 'Ministerio de Hacienda'),
@@ -54,6 +59,8 @@ class ResPartner(models.Model):
                                                   ('expired', 'Expired')], default='active',
                                                  compute="_compute_l10n_cr_exoneration_state")
 
+    # === COMPUTE METHODS ===#
+
     @api.depends("l10n_cr_date_expiration")
     def _compute_l10n_cr_exoneration_state(self):
         for partner in self:
@@ -65,11 +72,80 @@ class ResPartner(models.Model):
             else:
                 partner.l10n_cr_exoneration_state = 'active'
 
+    # === BUSINESS METHODS ===#
+
+    def l10n_cr_get_economic_activity(self):
+        if not self.vat:
+            return False
+
+        response, vals = get_economic_activities(self.vat)
+        if response.status_code in (200, 202) and len(response._content) > 0:
+            content = json.loads(str(response._content, 'utf-8'))
+            if content.get('actividades'):
+                activities = content.get('actividades')
+                if not len(activities):
+                    raise UserError("No se encontraron actividades económicas para la identificación: " + str(self.vat))
+
+                EconomicActivity = self.env['ce.economic.activity']
+                activity = activities[0]
+                search_ae = EconomicActivity.search([('code', '=', activity['codigo'])], limit=1)
+
+                if activity:
+                    self.l10n_cr_activity_id = search_ae.id
+                else:
+                    activity = EconomicActivity.create({
+                        'code': activity['codigo'],
+                        'name': activity['descripcion'],
+                    })
+                    self.l10n_cr_activity_id = [Command.set(activity.ids)]
+        else:
+            output = 'Codigo: ' + str(
+                response.status_code) + ', Mensaje: ' + str(response._content.decode())
+            _logger.error(output)
+
     @api.constrains('l10n_cr_percentage_exoneration')
     def _check_l10n_cr_percentage_exoneration(self):
         for partner in self:
             if partner.l10n_cr_percentage_exoneration < 0.00:
                 raise ValidationError(_("The percentage exoneration cannot be negative."))
+
+    @api.onchange('l10n_cr_document_number')
+    def _onchange_exoneration_number(self):
+        if self.l10n_cr_document_number:
+            self.definir_informacion_exo(self.l10n_cr_document_number)
+
+    def definir_informacion_exo(self, l10n_cr_document_number):
+        """
+        This method is used to define the exoneration information based on the document number.
+        It can be overridden in custom modules to implement specific logic.
+        """
+
+        response, vals = get_exoneration_info(l10n_cr_document_number)
+        if response.status_code in (200, 202) and len(response._content) > 0:
+            content = json.loads(str(response._content, 'utf-8'))
+
+            if 'identificacion' in content:
+                if self.vat != content.get('identificacion'):
+                    _logger.error('El código de exoneración no concuerda con la cédula del socio de negocio.')
+                    return
+
+                issue_date = datetime.strptime(str(content.get('fechaEmision'))[:10], '%Y-%m-%d')
+                self.l10n_cr_issue_date = issue_date
+                date_expiration = datetime.strptime(str(content.get('fechaVencimiento'))[:10], '%Y-%m-%d')
+                self.l10n_cr_date_expiration = date_expiration
+                self.l10n_cr_percentage_exoneration = float(content.get('porcentajeExoneracion'))
+                # self.l10n_cr_institution_name = contenido.get('nombreInstitucion')
+
+                document_type = content.get('tipoDocumento')
+                exoneration_type_id = self.env["ce.exoneration.type"].search(
+                    [('ce_code', '=', document_type.get('codigo'))], limit=1)
+                if exoneration_type_id:
+                    self.l10n_cr_document_type_id = exoneration_type_id.id
+
+                if content.get('cabys'):
+                    self.l10n_cr_allowed_cabys_ids = [Command.clear()]
+                    self.l10n_cr_allowed_cabys_ids = [Command.create({'exoneration_code': code, 'cabys_code': code}) for
+                                                      code in content.get('cabys')]
 
 
 class ResPartnerCabysLine(models.Model):

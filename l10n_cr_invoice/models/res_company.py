@@ -2,8 +2,8 @@
 
 from odoo import models, fields, api, Command
 from odoo.exceptions import UserError
-import json
 from ..hacienda_api import get_economic_activities
+import json
 import logging
 _logger = logging.getLogger(__name__)
 
@@ -26,17 +26,16 @@ class ResCompany(models.Model):
         if not self.vat:
             return False
 
-        peticion, vals = get_economic_activities(self.vat)
-        if peticion.status_code in (200, 202) and len(peticion._content) > 0:
-            contenido = json.loads(str(peticion._content, 'utf-8'))
-
-            if contenido.get('actividades'):
-                actividades = contenido.get('actividades')
-                if len(actividades) < 1:
+        response, vals = get_economic_activities(self.vat)
+        if response.status_code in (200, 202) and len(response._content) > 0:
+            content = json.loads(str(response._content, 'utf-8'))
+            if content.get('actividades'):
+                activities = content.get('actividades')
+                if len(activities) < 1:
                     raise UserError("No se encontraron actividades económicas para la identificación: " + str(self.vat))
 
                 EconomicActivity = self.env['ce.economic.activity']
-                for a in actividades:
+                for a in activities:
                     search_ae = EconomicActivity.search([('code', '=', a['codigo'])])
 
                     if search_ae:
@@ -49,7 +48,7 @@ class ResCompany(models.Model):
                         self.l10n_cr_economic_activity_ids = [Command.set(activity.ids)]
         else:
             output = 'Codigo: ' + str(
-                peticion.status_code) + ', Mensaje: ' + str(peticion._content.decode())
+                response.status_code) + ', Mensaje: ' + str(response._content.decode())
             _logger.error(output)
 
     def l10n_cr_action_view_economic_activity(self):
