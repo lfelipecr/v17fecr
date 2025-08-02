@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 
 {
-    "name": "Se agrega informacion en el tag Otros",
+    "name": "FE Otros Tag - Costa Rica",
+    "summary": "Se agrega informacion en el tag Otros",
     'countries': ['cr'],
     "version": "18.0.1.0.0",
     "author": "SEGU",

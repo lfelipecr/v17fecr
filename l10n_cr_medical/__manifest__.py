@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 
 {
-    "name": "Datos de uso para medicamentos de Comprobantes Electronicos de Costa Rica",
+    "name": "FE Medicamento - Costa Rica",
+    "summary": "Datos de uso para medicamentos de Comprobantes Electronicos de Costa Rica",
     'countries': ['cr'],
     "version": "18.0.1.0.0",
     "author": "SEGU",
