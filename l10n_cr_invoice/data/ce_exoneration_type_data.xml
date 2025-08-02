@@ -4,7 +4,7 @@
         <!-- Tipo de Documento de exoneracion o autorizacion
              -->
         <record id="ce_exoauthdoctype_01" model="ce.exoneration.type">
-            <field name="name">Compras autorizadas</field>
+            <field name="name">Compras autorizadas por la Dirección General de Tributación</field>
             <field name="ce_code">01</field>
         </record>
         <record id="ce_exoauthdoctype_02" model="ce.exoneration.type">
@@ -12,19 +12,19 @@
             <field name="ce_code">02</field>
         </record>
         <record id="ce_exoauthdoctype_03" model="ce.exoneration.type">
-            <field name="name">Orden de compra (Instituciones Públicas y otros organismos)</field>
+            <field name="name">Autorizado por Ley especial</field>
             <field name="ce_code">03</field>
         </record>
         <record id="ce_exoauthdoctype_04" model="ce.exoneration.type">
-            <field name="name">Exenciones Dirección General de Hacienda</field>
+            <field name="name">Exenciones Dirección General de Hacienda Autorización Local Genérica</field>
             <field name="ce_code">04</field>
         </record>
         <record id="ce_exoauthdoctype_05" model="ce.exoneration.type">
-            <field name="name">Zonas Francas</field>
+            <field name="name">Exenciones Dirección General de Hacienda Transitorio V (servicios de ingeniería, arquitectura, topografía obra civil)</field>
             <field name="ce_code">05</field>
         </record>
         <record id="ce_exoauthdoctype_06" model="ce.exoneration.type">
-            <field name="name">Servicios turísticos inscritos ante el Instituto Costarricense de Turismo (ICT</field>
+            <field name="name">Servicios turísticos inscritos ante el Instituto Costarricense de Turismo (ICT)</field>
             <field name="ce_code">06</field>
         </record>
         <record id="ce_exoauthdoctype_07" model="ce.exoneration.type">
