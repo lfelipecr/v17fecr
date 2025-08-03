@@ -83,8 +83,10 @@
                             <field name="QR_code" nolabel="1" widget="image" style="width: 120px; height: 120px;" invisible="not document_id"/>
                         </group>
                         <group>
-                            <field name="journal_pay_ids" widget="many2many_tags" options="{'no_create':1}"
-                                   domain="[('type', 'in', ['cash','bank'])]" readonly="state != 'draft'"/>
+<!--                            <field name="journal_pay_ids" widget="many2many_tags" options="{'no_create':1}"-->
+<!--                                   domain="[('type', 'in', ['cash','bank'])]" readonly="state != 'draft'"/>-->
+                            <field name="l10n_cr_payment_method_ids" widget="many2many_tags" options="{'no_create':1}"
+                                   readonly="state != 'draft'"/>
                             <field name="payment_term_type_id" readonly="state != 'draft'"/>
                         </group>
                     </group>

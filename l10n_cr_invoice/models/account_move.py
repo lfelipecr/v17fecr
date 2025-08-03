@@ -38,6 +38,9 @@ class AccountMove(models.Model):
     journal_pay_ids = fields.Many2many('account.journal',
                                        'invoice_journal_rel', 'invoice_id', 'journal_id',
                                        string="Medio de pago")
+    l10n_cr_payment_method_ids = fields.Many2many('l10n_cr.payment_method',
+                                       'payment_method_rel', 'invoice_id', 'payment_method_id',
+                                       string="Medio de pago")
     payment_term_type_id = fields.Many2one("ce.payment.term.type", "Condition Sale",
                                            compute="_compute_payment_term_type_id", store=True)
     amount_discount = fields.Monetary(store=True, readonly=True, compute='_compute_amount',
