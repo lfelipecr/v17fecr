@@ -20,6 +20,7 @@ from . import ce_terminal
 from . import uom
 from . import ce_voucher_type
 from . import l10n_cr_code_type_product
+from . import l10n_cr_payment_method
 from . import product_template
 from . import res_company
 from . import res_config_settings
