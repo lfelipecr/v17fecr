@@ -15,6 +15,8 @@ class L10nCrPaymentMethod(models.Model):
             ("03", _("03 - Cheque")),
             ("04", _("04 - Transferencia – depósito bancario")),
             ("05", _("05 - Recaudado por terceros")),
+            ("06", _("06 - SINPE MOVIL")),
+            ("07", _("07 - Plataforma Digital")),
             ("99", _("99 - Otros (se debe indicar el medio de pago)")),
         ]
 
