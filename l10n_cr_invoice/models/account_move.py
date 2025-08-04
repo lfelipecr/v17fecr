@@ -38,9 +38,9 @@ class AccountMove(models.Model):
     journal_pay_ids = fields.Many2many('account.journal',
                                        'invoice_journal_rel', 'invoice_id', 'journal_id',
                                        string="Medio de pago")
-    l10n_cr_payment_method_ids = fields.Many2many('l10n_cr.payment_method',
-                                       'payment_method_rel', 'invoice_id', 'payment_method_id',
-                                       string="Medio de pago")
+    l10n_cr_payment_method_ids = fields.Many2many('l10n_cr.payment_method', 'payment_method_rel', 'invoice_id',
+                                                  'payment_method_id', compute="_compute_l10n_cr_payment_method_ids",
+                                                  string="Medio de pago", store=True, readonly=False, precompute=True)
     payment_term_type_id = fields.Many2one("ce.payment.term.type", "Condition Sale",
                                            compute="_compute_payment_term_type_id", store=True)
     amount_discount = fields.Monetary(store=True, readonly=True, compute='_compute_amount',
@@ -178,6 +178,13 @@ class AccountMove(models.Model):
             else:
                 cash = self.env.ref("l10n_cr_invoice.payment_type_01", False)
                 record.payment_term_type_id = cash and cash.id
+
+    @api.depends("move_type")
+    def _compute_l10n_cr_payment_method_ids(self):
+        for move in self.filtered(lambda r: r.l10n_cr_fiscal_journal and r.country_code == 'CR'):
+            if not move.l10n_cr_payment_method_ids:
+                default_payment_methods = self.env['l10n_cr.payment_method'].search([('code', '=', '01')], limit=1)
+                move.l10n_cr_payment_method_ids = [Command.set(default_payment_methods.ids)]
 
     @api.depends('currency_id', 'company_id')
     def _compute_currency_rate(self):
