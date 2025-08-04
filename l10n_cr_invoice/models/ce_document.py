@@ -450,7 +450,7 @@ class Document(models.Model):
         if voucher_type_code != '10' and partner_id.commercial_name:
             sender_commercial_name = partner_id.commercial_name.replace('&', ' ')
             sender.set_NombreComercial(self.limit(sender_commercial_name, 80))
-        if voucher_type_code != '10' and partner_id.phone or partner_id.mobile:
+        if voucher_type_code != '10' and (partner_id.phone or partner_id.mobile) and partner_id.identification_id.code != '05':
             tel = partner_id.phone if partner_id.phone else partner_id.mobile
             phone = phonenumbers.parse(tel, 'CR')
             sender.set_Telefono(classdoc.TelefonoType(CodigoPais=phone.country_code,
