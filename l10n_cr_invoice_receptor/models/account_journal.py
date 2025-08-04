@@ -112,10 +112,10 @@ class AccountJournal(models.Model):
 
     @api.model
     def l10n_cr_prepare_document(self, tipo_xml, attachment, move_type):
-        SITE_ROOT = os.path.dirname(os.path.realpath(__file__))
-        PARENT_ROOT = os.path.abspath(os.path.join(SITE_ROOT, os.pardir))
-        w_dirname_cert = '/data/xsd/'
-        w_path_dir_cert = PARENT_ROOT + w_dirname_cert
+        # SITE_ROOT = os.path.dirname(os.path.realpath(__file__))
+        # PARENT_ROOT = os.path.abspath(os.path.join(SITE_ROOT, os.pardir))
+        # w_dirname_cert = '/data/xsd/'
+        # w_path_dir_cert = PARENT_ROOT + w_dirname_cert
 
         file = tempfile.NamedTemporaryFile(delete=False)
         file.write(attachment.raw)
