@@ -80,7 +80,8 @@ class AccountMoveReversal(models.TransientModel):
                 'date_issue_ref': now_utc.strftime("%Y-%m-%d %H:%M:%S"),
                 'numero_ref': move.document_id.name,
                 'terminal_id': move.terminal_id.id,
-                'journal_pay_ids': [Command.set(move.journal_pay_ids.ids)] if move.journal_pay_ids else [],
+                # 'journal_pay_ids': [Command.set(move.journal_pay_ids.ids)] if move.journal_pay_ids else [],
+                'l10n_cr_payment_method_ids': [Command.set(move.l10n_cr_payment_method_ids.ids)] if move.l10n_cr_payment_method_ids else [],
                 'invoice_payment_term_id': move.invoice_payment_term_id.id,
             })
 
