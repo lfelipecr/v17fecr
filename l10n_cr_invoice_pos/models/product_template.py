@@ -9,7 +9,6 @@ class ProductProduct(models.Model):
     def _load_pos_data_fields(self, config_id):
         result = super()._load_pos_data_fields(config_id)
         if self.env.company.country_id.code == 'CR':
-            # result += ['cabys_code']
             result += ['product_cabys_id']
 
         return result

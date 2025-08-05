@@ -55,7 +55,6 @@ class PosOrder(models.Model):
         if self.session_id.company_id.country_id.code == 'CR' and self.config_id.invoice_journal_id.l10n_cr_fiscal_journal:
             terminal_id = self.session_id.config_id.terminal_id
             result['terminal_id'] = terminal_id.id
-
             if result['move_type'] == 'out_refund' and self.config_id.invoice_journal_id.l10n_cr_fiscal_journal:
                 result["numero_ref"] = self.reference_nc
 
@@ -95,19 +94,16 @@ class PosOrder(models.Model):
         """
 
         res = super(PosOrder, self).sync_from_ui(orders)
-
         for record in res['pos.order']:
             order = self.browse(record['id'])
             if self.l10n_cr_can_create_document(order):
                 nc_bool = False
                 reference_nc = ''
-
                 if order.reference_nc:
                     nc_bool = True
                     reference_nc = order.reference_nc
 
                 terminal_id = order.session_id.config_id.terminal_id
-
                 if not terminal_id:
                     return False
 
@@ -247,7 +243,6 @@ class PosOrder(models.Model):
     def _l10n_cr_invoice_pos_recreate_try(self):
         records_sorted = self.sorted('id')
         orders = records_sorted._l10n_cr_check_order_for_recreate()
-
         if len(orders.company_id) != 1:
             raise UserError(_("You can only process orders sharing the same company."))
 

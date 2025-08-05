@@ -2,7 +2,7 @@
 from odoo import models, fields, api
 
 
-class L10nSvVoucherType(models.Model):
+class L10nCrProductCabys(models.Model):
     _name = 'ce.product.cabys'
     _inherit = ['ce.product.cabys', 'pos.load.mixin']
 
