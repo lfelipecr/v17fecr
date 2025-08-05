@@ -586,21 +586,21 @@ class AccountJournal(models.Model):
                     # Tarifa reducida el receptor debe contar con la debida autorizacion
 
                     if not tax_id:
+                        journal_type = 'sale' if invoice_type == 'out_invoice' else 'purchase'
                         _logger.info(
                             "Tax not found in system: " + i.get_Codigo() + " with tarifa: " + str(
                                 i.get_Tarifa()))
 
                         if i.get_Codigo() in ('99', '05'):
                             _logger.info(
-                                'Impuesto de venta con codigo (' + i.get_Codigo()
+                                'Impuesto con codigo (' + i.get_Codigo()
                                 + ') no se encuentra en el sistema, favor crearlo antes de importar. '
                                   'Este impuesto es configurado como monto fijo y puede indicar 0.0 en dicho monto, '
                                   'el valor sera el que venga en la factura de venta.')
                         _logger.info(
-                            'Impuesto de venta con codigo (' + i.get_Codigo() + ') con tarifa="' + str(
+                            'Impuesto de ' + journal_type + ' con codigo (' + i.get_Codigo() + ') con tarifa="' + str(
                                 i.get_Tarifa()) + '" no se encuentra en el sistema, favor crearlo antes de importar')
 
-                        journal_type = 'sale' if invoice_type == 'out_invoice' else 'purchase'
                         raise ValidationError(_(f"Tax not found in system {journal_type}: {i.get_Codigo()} "
                                                 f"with amount: {str(i.get_Tarifa())} in company active."))
 
