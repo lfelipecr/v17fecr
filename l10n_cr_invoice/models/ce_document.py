@@ -1382,7 +1382,6 @@ class Document(models.Model):
         elif self.invoice_id and self.voucher_type_code == '10':
             # info_reference.set_TipoDoc("01")
             info_reference.set_TipoDoc(self.invoice_id.cod_doc_ref or "01")
-            # info_reference.set_Numero(self.name)
             info_reference.set_Numero(self.invoice_id.numero_ref)
             info_reference.set_FechaEmision(self.date_issue_ref or self.get_time_now_cr())
             if cedoc.get_Emisor().get_Identificacion().get_Tipo() == '05':
