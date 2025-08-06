@@ -760,9 +760,6 @@ class IdentificacionType(GeneratedsSuper):
             self.Numero = Numero_
 
 
-
-
-
 class TelefonoType(GeneratedsSuper):
     subclass = None
     superclass = None
@@ -1568,9 +1565,9 @@ class ResumenFacturaType(GeneratedsSuper):
     superclass = None
 
     def __init__(self, CodigoTipoMoneda=None, TotalServGravados=None, TotalServExentos=None,
-                 TotalMercanciasGravadas=None, TotalMercanciasExentas=None, TotalGravado=0.00,
-                 TotalExento=0.00, TotalVenta=None, TotalVentaNeta=None,
-                 TotalImpuesto=0.00, TotalIVADevuelto=None, TotalOtrosCargos=None, TotalComprobante=None,
+                 TotalMercanciasGravadas=None, TotalMercanciasExentas=None,
+                 TotalVenta=None, TotalVentaNeta=None,
+                 TotalImpuesto=0.00, TotalIVADevuelto=None, TotalComprobante=None,
                  TotalDesgloseImpuesto=None, MedioPago=None):
         self.original_tagname_ = None
         self.CodigoTipoMoneda = CodigoTipoMoneda
@@ -1578,12 +1575,9 @@ class ResumenFacturaType(GeneratedsSuper):
         self.TotalServExentos = TotalServExentos
         self.TotalMercanciasGravadas = TotalMercanciasGravadas
         self.TotalMercanciasExentas = TotalMercanciasExentas
-        self.TotalGravado = TotalGravado
-        self.TotalExento = TotalExento
         self.TotalVenta = TotalVenta
         self.TotalImpuesto = TotalImpuesto
         self.TotalIVADevuelto = TotalIVADevuelto
-        self.TotalOtrosCargos = TotalOtrosCargos
         if MedioPago is None:
             self.MedioPago = []
         else:
@@ -1638,18 +1632,6 @@ class ResumenFacturaType(GeneratedsSuper):
     def set_TotalMercanciasExentas(self, TotalMercanciasExentas):
         self.TotalMercanciasExentas = TotalMercanciasExentas
 
-    def get_TotalGravado(self):
-        return self.TotalGravado
-
-    def set_TotalGravado(self, TotalGravado):
-        self.TotalGravado = TotalGravado
-
-    def get_TotalExento(self):
-        return self.TotalExento
-
-    def set_TotalExento(self, TotalExento):
-        self.TotalExento = TotalExento
-
     def get_TotalVenta(self):
         return self.TotalVenta
 
@@ -1673,12 +1655,6 @@ class ResumenFacturaType(GeneratedsSuper):
 
     def set_TotalIVADevuelto(self, TotalIVADevuelto):
         self.TotalIVADevuelto = TotalIVADevuelto
-
-    def get_TotalOtrosCargos(self):
-        return self.TotalOtrosCargos
-
-    def set_TotalOtrosCargos(self, TotalOtrosCargos):
-        self.TotalOtrosCargos = TotalOtrosCargos
 
     def get_MedioPago(self):
         return self.MedioPago
@@ -1723,13 +1699,10 @@ class ResumenFacturaType(GeneratedsSuper):
                 self.TotalServExentos is not None or
                 self.TotalMercanciasGravadas is not None or
                 self.TotalMercanciasExentas is not None or
-                self.TotalGravado is not None or
-                self.TotalExento is not None or
                 self.TotalVenta is not None or
                 self.TotalVentaNeta is not None or
                 self.TotalImpuesto is not None or
                 self.TotalIVADevuelto is not None or
-                self.TotalOtrosCargos is not None or
                 self.MedioPago or
                 self.TotalComprobante is not None or
                 self.TotalDesgloseImpuesto is not None
@@ -1791,14 +1764,6 @@ class ResumenFacturaType(GeneratedsSuper):
             outfile.write(bytes(('<TotalMercanciasExentas>%s</TotalMercanciasExentas>%s' % (
                 self.gds_format_float(self.TotalMercanciasExentas, input_name='TotalMercanciasExentas'),
                 eol_)).encode()))
-        if self.TotalGravado is not None:
-            showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<TotalGravado>%s</TotalGravado>%s' % (
-                self.gds_format_float(self.TotalGravado, input_name='TotalGravado'), eol_)).encode()))
-        if self.TotalExento is not None:
-            showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<TotalExento>%s</TotalExento>%s' % (
-                self.gds_format_float(self.TotalExento, input_name='TotalExento'), eol_)).encode()))
         if self.TotalVenta is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<TotalVenta>%s</TotalVenta>%s' % (
@@ -1818,10 +1783,6 @@ class ResumenFacturaType(GeneratedsSuper):
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<TotalIVADevuelto>%s</TotalIVADevuelto>%s' % (
                 self.gds_format_float(self.TotalIVADevuelto, input_name='TotalIVADevuelto'), eol_)).encode()))
-        if self.TotalOtrosCargos is not None:
-            showIndent(outfile, level, pretty_print)
-            outfile.write(bytes(('<TotalOtrosCargos>%s</TotalOtrosCargos>%s' % (
-                self.gds_format_float(self.TotalOtrosCargos, input_name='TotalOtrosCargos'), eol_)).encode()))
         for MedioPago_ in self.MedioPago:
             MedioPago_.export(outfile, level, namespace_, name_='MedioPago',
                               pretty_print=pretty_print)
