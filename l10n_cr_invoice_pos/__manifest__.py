@@ -15,6 +15,7 @@
         "views/pos_config_views.xml",
         "views/pos_order_views.xml",
         "views/ce_document_view.xml",
+        "views/pos_payment_method_views.xml",
         "wizard/l10n_ce_invoice_pos_recreate_wizard_views.xml",
         "report/report_ticket_pos.xml",
         "report/pos_actions.xml",

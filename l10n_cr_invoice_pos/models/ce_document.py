@@ -48,8 +48,10 @@ class Document(models.Model):
         if self.order_id:
             payment_methods = []
             for i, pay in enumerate(self.order_id.payment_ids, 1):
-                if pay.payment_method_id.journal_id.code_cr:
-                    payment_way = classdoc.MedioPago(TipoMedioPago=pay.payment_method_id.journal_id.code_cr,
+                # if pay.payment_method_id.journal_id.code_cr:
+                if pay.payment_method_id.l10n_cr_payment_method_id:
+                    # payment_way = classdoc.MedioPago(TipoMedioPago=pay.payment_method_id.journal_id.code_cr,
+                    payment_way = classdoc.MedioPago(TipoMedioPago=pay.payment_method_id.l10n_cr_payment_method_id.code,
                                                      TotalMedioPago=abs(pay.amount))
                     payment_methods.append(payment_way)
                     if i >= 4:
