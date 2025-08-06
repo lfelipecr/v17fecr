@@ -322,6 +322,10 @@ class Document(models.Model):
             classdoc = REP
             sender = self.gen_emisor(classdoc)
             receiver = self.gen_receptor(classdoc)
+
+            if get_condition_sale() not in ["09", "11"]:
+                raise UserError("La condición de venta para el recibo electrónico de pago debe ser 09 - Pago de servicios prestado al Estado o 11 - Pago de venta a crédito en IVA hasta 90 días (Artículo 27, LIVA)")
+
             cedoc = REP.ReciboElectronicoPago(Clave=self.name,
                                               ProveedorSistemas=provider_system,
                                               NumeroConsecutivo=self.number,
