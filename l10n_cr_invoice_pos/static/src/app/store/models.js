@@ -92,20 +92,20 @@ patch(Order.prototype, {
         }
         return result;
     },
-    async pay () {
-        if (this.pos.is_cr_country()){
-            let empty_product_cabys_code = this.validate_empty_product_cabys_code();
-            if (empty_product_cabys_code) {
-                this.env.services.popup.add(ErrorPopup, {
-                    title: _t("Validation Error"),
-                    body: _t("There are products without CABYS."),
-                });
-                return;
-            }
-        }
-
-        await super.pay(...arguments);
-    },
+//    async pay () {
+//        if (this.pos.is_cr_country()){
+//            let empty_product_cabys_code = this.validate_empty_product_cabys_code();
+//            if (empty_product_cabys_code) {
+//                this.env.services.popup.add(ErrorPopup, {
+//                    title: _t("Validation Error"),
+//                    body: _t("There are products without CABYS."),
+//                });
+//                return;
+//            }
+//        }
+//
+//        await super.pay(...arguments);
+//    },
     validate_empty_product_cabys_code() {
         let orderlines = this.get_orderlines();
         const empty_product_cabys_code = orderlines.find(

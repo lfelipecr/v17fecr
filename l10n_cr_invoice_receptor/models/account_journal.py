@@ -432,11 +432,17 @@ class AccountJournal(models.Model):
         issue_date = docu.get_FechaEmision()
         condition_sale = docu.get_CondicionVenta()
 
-        journal_pay_ids = []
+        # journal_pay_ids = []
+        # for mp in medios_pago:
+        #     journal_pay = self.env['account.journal'].search([('code_cr', '=', mp.get_TipoMedioPago())], limit=1)
+        #     if len(journal_pay) == 1:
+        #         journal_pay_ids.append(journal_pay.id)
+
+        l10n_cr_payment_method_ids = []
         for mp in medios_pago:
-            journal_pay = self.env['account.journal'].search([('code_cr', '=', mp.get_TipoMedioPago())], limit=1)
+            journal_pay = self.env['l10n_cr.payment_method'].search([('code', '=', mp.get_TipoMedioPago())], limit=1)
             if len(journal_pay) == 1:
-                journal_pay_ids.append(journal_pay.id)
+                l10n_cr_payment_method_ids.append(journal_pay.id)
 
         EconomicActivity = self.env['ce.economic.activity']
         economic_activity_id = EconomicActivity.search([('code', '=', docu.get_CodigoActividadEmisor())], limit=1)
@@ -498,8 +504,11 @@ class AccountJournal(models.Model):
                                                                       limit=1)
             invoice_vals.update({"invoice_payment_term_id": payment_term_id.id})
 
-        if journal_pay_ids:
-            invoice_vals['journal_pay_ids'] = [(6, 0, journal_pay_ids)]
+        # if journal_pay_ids:
+        #     invoice_vals['journal_pay_ids'] = [(6, 0, journal_pay_ids)]
+
+        if l10n_cr_payment_method_ids:
+            invoice_vals['l10n_cr_payment_method_ids'] = [(6, 0, l10n_cr_payment_method_ids)]
 
         if (docu.get_ResumenFactura().get_CodigoTipoMoneda()
                 and docu.get_ResumenFactura().get_CodigoTipoMoneda().get_CodigoMoneda() != 'CRC'):
@@ -589,7 +598,7 @@ class AccountJournal(models.Model):
                                   'Este impuesto es configurado como monto fijo y puede indicar 0.0 en dicho monto, '
                                   'el valor sera el que venga en la factura de venta.')
                         _logger.info(
-                            'Impuesto de ' + journal_type + 'con codigo (' + i.get_Codigo() + ') con tarifa="' + str(
+                            'Impuesto de ' + journal_type + ' con codigo (' + i.get_Codigo() + ') con tarifa="' + str(
                                 i.get_Tarifa()) + '" no se encuentra en el sistema, favor crearlo antes de importar')
 
                         raise ValidationError(_(f"Tax not found in system {journal_type}: {i.get_Codigo()} "

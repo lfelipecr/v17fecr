@@ -12,6 +12,7 @@
                 <field name="l10n_cr_available_voucher_type_ids" invisible="1"/>
                 <field name="l10n_cr_available_economic_activities_ids" invisible="1"/>
                 <field name="is_exportation" invisible="1"/>
+                <field name="l10n_cr_is_rep" invisible="1"/>
                 <field name="l10n_cr_buyer_activity_id" invisible="1"/>
                 <field name="l10n_cr_has_exoneration" invisible="1"/>
                 <field name="l10n_cr_message_detail" invisible="1"/>
@@ -91,7 +92,7 @@
                         </group>
                     </group>
                 </page>
-                <page string="Información de referencia FE" invisible="not (move_type in ['out_refund', 'out_refund'] or debit_origin_id) or not l10n_cr_fiscal_journal">
+                <page string="Información de referencia FE" invisible="not (move_type in ['out_refund', 'out_refund'] or debit_origin_id or l10n_cr_is_rep) or not l10n_cr_fiscal_journal">
                     <group>
                         <field name="cod_doc_ref" invisible="1"/>
                         <group>
@@ -173,7 +174,22 @@
             </p>
         </field>
     </record>
+    <record id="action_electronic_payment_receipt" model="ir.actions.act_window">
+        <field name="name">Electronic Payment Receipt</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="account.view_invoice_tree"/>
+        <field name="domain">[('l10n_cr_is_rep', '=', True)]</field>
+        <field name="context">{'default_move_type': 'out_invoice','default_l10n_cr_is_rep': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Crear un Recibo Electrónico de Pago
+            </p>
+        </field>
+    </record>
 
 	<menuitem id="menu_invoice_exportation" name="Exportation Invoice" action="action_invoice_exportation"
               parent="account.menu_finance_receivables" sequence="3"/>
+    <menuitem id="menu_electronic_payment_receipt" name="Electronic Payment Receipt" action="action_electronic_payment_receipt"
+              parent="account.menu_finance_receivables" sequence="4"/>
 </odoo>

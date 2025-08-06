@@ -3,6 +3,7 @@
 {
     "name": "Topónimos de Costa Rica",
     'countries': ['cr'],
+    "summary": "Códigos País para Facturación electrónica Costa Rica.",
     "version": "17.0.1.0.0",
     "author": "SEGU",
     "license": "LGPL-3",

@@ -11,7 +11,8 @@ class PosSession(models.Model):
     def _loader_params_product_product(self):
         result = super()._loader_params_product_product()
         if self.company_id.country_code == 'CR':
-            result['search_params']['fields'].append('cabys_code')
+            # result['search_params']['fields'].append('cabys_code')
+            result['search_params']['fields'].append('product_cabys_id')
         return result
 
     def _loader_params_res_partner(self):
