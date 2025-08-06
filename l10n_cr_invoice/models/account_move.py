@@ -50,6 +50,7 @@ class AccountMove(models.Model):
     xml_amount_total = fields.Monetary(string="Monto total de documento")
     xml_amount_tax = fields.Monetary(string="Monto total de impuestos")
     is_exportation = fields.Boolean(string="Exportation Invoice", compute="_compute_is_exportation", store=True)
+    l10n_cr_is_rep = fields.Boolean(string="Electronic Payment Receipt", compute="_compute_l10n_cr_is_rep", store=True)
     currency_rate = fields.Float(string="Tipo de cambio", compute='_compute_currency_rate', readonly=False, store=True)
     voucher_type_id = fields.Many2one("ce.voucher.type", string="Voucher Type", compute='_compute_l10n_cr_voucher_type',
                                       store=True, readonly=False, auto_join=True, index=True)
@@ -104,6 +105,11 @@ class AccountMove(models.Model):
         for rec in self.filtered(lambda x: x.journal_id and x.journal_id.l10n_cr_fiscal_journal):
             rec.is_exportation = rec.voucher_type_id and rec.voucher_type_id.code == '09' or False
 
+    @api.depends("journal_id", "voucher_type_id")
+    def _compute_l10n_cr_is_rep(self):
+        for rec in self.filtered(lambda x: x.journal_id and x.journal_id.l10n_cr_fiscal_journal):
+            rec.l10n_cr_is_rep = rec.voucher_type_id and rec.voucher_type_id.code == '10' or False
+
     @api.depends('journal_id', 'company_id')
     def _compute_l10n_cr_available_economic_activities(self):
         self.l10n_cr_available_economic_activities_ids = False
@@ -146,6 +152,8 @@ class AccountMove(models.Model):
 
             if rec.is_exportation:
                 code = '09'
+            elif rec.l10n_cr_is_rep:
+                code = '10'
             elif rec.debit_origin_id:
                 code = "02"
             elif rec.partner_id and not rec.partner_id.vat and rec.move_type in ['out_invoice', 'in_invoice']:

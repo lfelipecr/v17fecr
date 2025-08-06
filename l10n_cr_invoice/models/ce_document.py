@@ -1096,14 +1096,6 @@ class Document(models.Model):
             :returns: object cedoc
             """
 
-        # condition_sale = cedoc.get_CondicionVenta()
-        # if condition_sale != '01':  # es a credito u otros
-        #     mayor = 1
-        #     for pline in self.invoice_id.invoice_payment_term_id.line_ids:
-        #         if pline.nb_days > mayor:
-        #             mayor = pline.nb_days
-        #     cedoc.set_PlazoCredito(mayor)
-
         detail = classdoc.DetalleServicioType()
         currency = self.currency_id
         total_discount = 0.0
@@ -1126,13 +1118,6 @@ class Document(models.Model):
                 tax_data["10_taxed_amount"],
             ]
         )
-
-        # total_taxed_service = 0.00
-        # total_exempt_service = 0.00
-        # total_taxed_product = 0.00
-        # total_exempt_product = 0.00
-        # total_product_exonerated = 0.00
-        # total_service_exonerated = 0.00
         base_subtotal = 0.0
         for i, line in enumerate(self._iterable_products_xml(lines),  1):
             discount_amount = 0.0
@@ -1238,25 +1223,7 @@ class Document(models.Model):
                 item.set_MontoTotalLinea(abs(monto_total_linea))
                 detail.add_LineaDetalle(item)
 
-        # if total_product_exonerated == total_exempt_product:
-        #     total_product_exonerated = 0
-        # if total_service_exonerated == total_exempt_service:
-        #     total_service_exonerated = 0
-        #
         cedoc.set_DetalleServicio(detail)
-        # total_product = self._get_item_total_vals(cedoc, ['consu'], indicator_prod_service=1)  # 1: product
-        # total_service = self._get_item_total_vals(cedoc, ['service'], indicator_prod_service=2)  # 2: service
-        # totals_vals = {"TotalServ": total_service,
-        #                "TotalMercancias": total_product}
-        # if totals_vals["TotalServ"]:
-        #     total_taxed_service = totals_vals["TotalServ"]['total_taxable']
-        #     total_exempt_service = totals_vals["TotalServ"]['total_exempt']
-        #     total_service_exonerated = totals_vals["TotalServ"]['total_exonerado']
-        # if totals_vals["TotalMercancias"]:
-        #     total_taxed_product = totals_vals["TotalMercancias"]['total_taxable']
-        #     total_exempt_product = totals_vals["TotalMercancias"]['total_exempt']
-        #     total_product_exonerated = totals_vals["TotalMercancias"]['total_exonerado']
-
         summary = classdoc.ResumenFacturaType(TotalComprobante=0.00, CodigoTipoMoneda=None)
 
         if self.invoice_id:
@@ -1265,14 +1232,6 @@ class Document(models.Model):
             code_currency_type.set_TipoCambio(abs(rate))
 
         summary.set_CodigoTipoMoneda(code_currency_type)
-
-        # if self.voucher_type_id.code not in ['09', '10']:
-        #     total_sale = float(summary.get_TotalGravado()) + float(summary.get_TotalExento()) + float(
-        #         summary.get_TotalExonerado())
-        # else:
-        #     total_sale = float(summary.get_TotalGravado())
-
-        # summary.set_TotalVenta(abs(100))
         summary.set_TotalVenta(abs(self.invoice_id.amount_untaxed))
         tax_breakdown_data = self.get_desglose_impuesto_data(cedoc, classdoc)
         for impuesto_data in tax_breakdown_data.values():
@@ -1281,7 +1240,6 @@ class Document(models.Model):
                                                                      TotalMontoImpuesto=impuesto_data['amount_total'])
             summary.add_TotalDesgloseImpuesto(total_desglose_impuesto)
 
-        # summary.set_TotalVentaNeta(float(summary.get_TotalVenta()) - float(summary.get_TotalDescuentos()))
         summary.set_TotalVentaNeta(float(summary.get_TotalVenta()))
         summary.set_TotalImpuesto(abs(total_iva))
 
@@ -1422,10 +1380,11 @@ class Document(models.Model):
 
             info_reference.set_Razon('Documento original aportado por el contribuyente.')
         elif self.invoice_id and self.voucher_type_code == '10':
-            info_reference.set_TipoDoc("01")
+            # info_reference.set_TipoDoc("01")
+            info_reference.set_TipoDoc(self.invoice_id.cod_doc_ref or "01")
             # info_reference.set_Numero(self.name)
-            info_reference.set_Numero("50601082500310188118800100011010000000067175007950")
-            info_reference.set_FechaEmision(self.get_time_now_cr())
+            info_reference.set_Numero(self.invoice_id.numero_ref)
+            info_reference.set_FechaEmision(self.date_issue_ref or self.get_time_now_cr())
             if cedoc.get_Emisor().get_Identificacion().get_Tipo() == '05':
                 info_reference.set_Codigo('11')
             else:
