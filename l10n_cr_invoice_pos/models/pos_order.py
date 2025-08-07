@@ -60,15 +60,6 @@ class PosOrder(models.Model):
 
         return result
 
-    # def _prepare_invoice_lines(self):
-    #     result = super(PosOrder, self)._prepare_invoice_lines()
-    #     if self.session_id.company_id.country_id.code == 'CR' and self.config_id.invoice_journal_id.l10n_cr_fiscal_journal:
-    #         if self['discount']:
-    #             result["l10n_cr_discount_type_code"] = "07"  # Descuento Comercial
-    #
-    #     return result
-
-    @api.model
     def _get_invoice_lines_values(self, line_values, pos_order_line):
         result = super(PosOrder, self)._get_invoice_lines_values(line_values, pos_order_line)
         if self.session_id.company_id.country_id.code == 'CR' and self.config_id.invoice_journal_id.l10n_cr_fiscal_journal:
