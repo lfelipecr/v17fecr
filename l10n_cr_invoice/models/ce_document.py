@@ -1157,13 +1157,13 @@ class Document(models.Model):
                 price_unit = round(price_unit_untaxed, 5)
                 base_line = abs(round(price_unit * quantity, 5))
                 item.set_MontoTotal(base_line)
-                if line.discount > 0:
-                    discount_amount = price_unit * quantity * line.discount / 100
-                    total_discount += discount_amount
-                    discount = classdoc.DescuentoType(MontoDescuento=discount_amount,
-                                                      CodigoDescuento=line.l10n_cr_discount_type_code or "07",
-                                                      NaturalezaDescuento=L10N_CR_DESCRIPTION_DISCOUNT_TYPE_CODE_MAP[line.l10n_cr_discount_type_code])
-                    item.add_Descuento(discount)
+                # if line.discount > 0:
+                #     discount_amount = price_unit * quantity * line.discount / 100
+                #     total_discount += discount_amount
+                #     discount = classdoc.DescuentoType(MontoDescuento=discount_amount,
+                #                                       CodigoDescuento=line.l10n_cr_discount_type_code or "07",
+                #                                       NaturalezaDescuento=L10N_CR_DESCRIPTION_DISCOUNT_TYPE_CODE_MAP[line.l10n_cr_discount_type_code])
+                #     item.add_Descuento(discount)
 
                 subtotal_line = base_line - discount_amount
                 base_subtotal += subtotal_line

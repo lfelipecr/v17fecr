@@ -20,7 +20,7 @@ class AccountMoveLine(models.Model):
 
     l10n_cr_discount_type_code = fields.Selection(selection=L10N_CR_DESCRIPTION_DISCOUNT_TYPE_CODE,
                                                   string="Discount Type Code", help="NOTA 20: ANEXOS y ESTRCUTURAS",)
-    l10n_cr_has_exoneration = fields.Boolean(compute="_compute_l10n_cr_has_exoneration")
+    l10n_cr_has_exoneration = fields.Boolean(compute="_compute_l10n_cr_has_exoneration", string="Has Exoneration")
 
     @api.depends('move_id.partner_id', 'product_id')
     def _compute_l10n_cr_has_exoneration(self):
