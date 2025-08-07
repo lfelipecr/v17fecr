@@ -87,6 +87,13 @@ class PosOrder(models.Model):
 
         return move_vals
 
+    def _get_invoice_lines_values(self, line_values, pos_order_line):
+        result = super(PosOrder, self)._get_invoice_lines_values(line_values, pos_order_line)
+        if self.session_id.company_id.country_id.code == 'CR' and self.config_id.invoice_journal_id.l10n_cr_fiscal_journal:
+            if line_values['discount']:
+                result['l10n_cr_discount_type_code'] = "07"
+        return result
+
     def action_pos_order_invoice(self):
         """" Convierte un TE a FE y genera la NC del TE. """
 
