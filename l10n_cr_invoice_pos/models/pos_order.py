@@ -74,11 +74,13 @@ class PosOrder(models.Model):
             move_vals['terminal_id'] = terminal_id.id
             journal_pay_ids = []
             for pay in self.payment_ids:
-                if pay.payment_method_id.journal_id.code_cr:
-                    journal_pay_ids.append(pay.payment_method_id.journal_id.id)
+                # if pay.payment_method_id.journal_id.code_cr:
+                #     journal_pay_ids.append(pay.payment_method_id.journal_id.id)
+                if pay.payment_method_id.l10n_cr_payment_method_id:
+                    journal_pay_ids.append(pay.payment_method_id.l10n_cr_payment_method_id.id)
 
             if journal_pay_ids:
-                move_vals['journal_pay_ids'] = [Command.set(journal_pay_ids)]
+                move_vals['l10n_cr_payment_method_ids'] = [Command.set(journal_pay_ids)]
 
             if move_vals['move_type'] == 'out_refund' and move_vals.get("reversed_entry_id"):
                 move_vals["numero_ref"] = self.reference_nc
