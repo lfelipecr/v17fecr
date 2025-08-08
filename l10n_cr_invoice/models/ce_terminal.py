@@ -182,6 +182,11 @@ class CRTerminal(models.Model):
             '09': self.sequence_fee,
             '10': self.sequence_rep,
         }
+        if voucher_type_id.code in sequence:
+            seq = sequence[voucher_type_id.code]
+            if not seq:
+                raise UserError(_("The voucher type has no defined sequence."))
+
         try:
             consecutive = "%s%s%s%s" % (
                 self.location_id.code,
