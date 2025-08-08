@@ -42,5 +42,5 @@ patch(PosStore.prototype, {
             (line) => line.product_id.product_cabys_id == undefined || line.product_id.product_cabys_id == false
         );
         return empty_product_cabys_code;
-    }
+    },
 });
