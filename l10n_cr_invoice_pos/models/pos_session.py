@@ -11,7 +11,6 @@ class PosSession(models.Model):
     def _loader_params_product_product(self):
         result = super()._loader_params_product_product()
         if self.company_id.country_code == 'CR':
-            # result['search_params']['fields'].append('cabys_code')
             result['search_params']['fields'].append('product_cabys_id')
         return result
 
@@ -36,6 +35,7 @@ class PosSession(models.Model):
                 'res.country.county',
                 'res.country.district',
                 'res.country.neighborhood',
+                'ce.product.cabys',
             ])
         return result
 
@@ -92,3 +92,14 @@ class PosSession(models.Model):
 
     def _get_pos_ui_res_country_neighborhood(self, params):
         return self.env['res.country.neighborhood'].search_read(**params['search_params'])
+
+    # CABYS
+    def _loader_params_ce_product_cabys(self):
+        return {
+            'search_params': {
+                'fields': ['id', 'name']
+            }
+        }
+
+    def _get_pos_ui_ce_product_cabys(self, params):
+        return self.env['ce.product.cabys'].search_read(**params['search_params'])
