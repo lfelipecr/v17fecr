@@ -26,5 +26,33 @@ patch(PosOrder.prototype, {
         result = Boolean(result || this.is_cr_country());
         return result;
     },
+    isFactura() {
+        let partner = this.get_partner();
+        if (!partner){
+            return false
+        }
+
+        if (!partner.identification_id){
+            return false;
+        }
+
+        if ((partner.identification_id && partner.identification_id.code != "02")){
+            return false;
+        }
+
+        if ((partner.email == undefined || partner.email == false)) {
+            return false;
+        }
+        return true;
+    },
+    set_partner(partner) {
+        super.set_partner(...arguments);
+        if (this.is_cr_country() && this.isFactura()) {
+            this.to_invoice = true;
+        }
+        else {
+            this.to_invoice = false;
+        }
+    }
 });
 

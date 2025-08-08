@@ -9,5 +9,5 @@ class PosSession(models.Model):
     def _load_pos_data_models(self, config_id):
         data = super()._load_pos_data_models(config_id)
         if self.env.company.country_id.code == 'CR':
-            data += ['ce.product.cabys']
+            data += ['ce.product.cabys', 'ce.identification.type',]
         return data

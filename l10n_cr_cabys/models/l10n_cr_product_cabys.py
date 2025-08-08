@@ -11,6 +11,7 @@ class ProductCabys(models.Model):
     code = fields.Char('Código', required=True, size=13)
     name = fields.Char('Descripción', required=True)
     tax = fields.Integer('Impuesto')
+    active = fields.Boolean(default=True)
 
     @api.depends('code', 'name')
     def _compute_display_name(self):
