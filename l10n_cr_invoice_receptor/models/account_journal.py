@@ -251,7 +251,8 @@ class AccountJournal(models.Model):
     def l10n_cr_create_get_product(self, lineadetalle, partner_id, company_id, currency_id):
         products = []
         ProductProduct = self.env['product.product']
-        codigo_cabys = lineadetalle.get_Codigo()
+        ProductCabys = self.env['ce.product.cabys']
+        codigo_cabys = lineadetalle.get_CodigoCABYS()
         product_name = lineadetalle.get_Detalle().strip()
         product_code = ""
         barcode = ""
@@ -302,11 +303,13 @@ class AccountJournal(models.Model):
         if not products:
             price_unit = lineadetalle.get_PrecioUnitario()
             journal_type = self.type
+            product_cabys_id = ProductCabys.search([('code', '=', codigo_cabys)], limit=1)
 
             vals = {
                 'name': product_name,
-                'detailed_type': 'product',
-                'cabys_code': codigo_cabys,
+                'type': 'consu',
+                # 'cabys_code': codigo_cabys,
+                'product_cabys_id': product_cabys_id.id,
                 'company_id': company_id.id,
                 'sale_ok': False,
             }
@@ -315,9 +318,9 @@ class AccountJournal(models.Model):
             if journal_type == "purchase":
                 vals['standard_price'] = price_unit
             
-            if codigo_cabys and len(codigo_cabys) == 13:
-                cabys = self.env['ce.product.cabys'].search([('code', '=', codigo_cabys)])
-                vals['product_cabys_id'] = cabys.id
+            # if codigo_cabys and len(codigo_cabys) == 13:
+            #     cabys = self.env['ce.product.cabys'].search([('code', '=', codigo_cabys)])
+            #     vals['product_cabys_id'] = cabys.id
 
             uom_code_id = self.env['uom.uom'].search([('code', '=', lineadetalle.get_UnidadMedida())])
             if not uom_code_id:
@@ -544,7 +547,7 @@ class AccountJournal(models.Model):
         for l in service_details.get_LineaDetalle():
             product_name = l.get_Detalle()
             default_product_from_xml = self.env['ir.config_parameter'].sudo().get_param(
-                'l10n_cr_invoice_receptor.create_product_from_xml')
+                'l10n_cr_invoice_receptor.l10n_cr_create_product_from_xml')
 
             line_taxes = []
             if l.get_Impuesto():
@@ -626,8 +629,8 @@ class AccountJournal(models.Model):
 
             if default_product_from_xml:
                 product_id = self.l10n_cr_create_get_product(l, partner_id, company_id, company_id.currency_id)
-                product_account = self.get_invoice_line_account(invoice_type, product_id, fpos, company_id)
-                invoice_line.product_id = product_id
+                product_account = self.get_invoice_line_account(invoice_type, product_id, None, company_id)
+                invoice_line.product_id = product_id.id
                 invoice_line.product_uom_id = product_id.uom_id.id
                 invoice_line.account_id = product_account.id if product_account else None
 

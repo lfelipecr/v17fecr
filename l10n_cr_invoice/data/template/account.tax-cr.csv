@@ -26,5 +26,5 @@
 
 "account_tax_service_911","","","","SERVICIO 911 0,75%","SERVICIO 911 0,75%","0.75","percent","sale","tax_group_cruz_parafiscal"
 "account_tax_cruz_roja","","","","IMPUESTO CRUZ ROJA 1%","IMPUESTO CRUZ ROJA 1%","1","percent","sale","tax_group_cruz_parafiscal"
-"account_tax_service","","","","Impuesto del 10 % de Servicio","Impuesto del 10 % de Servicio","10","percent","sale","tax_group_service"
+"account_tax_service","99","","","Impuesto del 10 % de Servicio","Impuesto del 10 % de Servicio","10","percent","sale","tax_group_service"
 
