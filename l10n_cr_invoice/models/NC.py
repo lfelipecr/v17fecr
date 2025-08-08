@@ -2358,8 +2358,8 @@ class LineaDetalleType(GeneratedsSuper):
             self.NumeroLinea = child_.text
         elif nodeName_ == 'PartidaArancelaria':
             self.PartidaArancelaria = child_.text
-        elif nodeName_ == 'Codigo':
-            self.Codigo = child_.text
+        elif nodeName_ == 'CodigoCABYS':
+            self.CodigoCABYS = child_.text
         elif nodeName_ == 'CodigoComercial':
             obj_ = CodigoType.factory()
             obj_.build(child_)
