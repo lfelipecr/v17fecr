@@ -42,16 +42,16 @@ class AccountMove(models.Model):
                                                   'payment_method_id', compute="_compute_l10n_cr_payment_method_ids",
                                                   string="Medio de pago", store=True, readonly=False, precompute=True)
     payment_term_type_id = fields.Many2one("ce.payment.term.type", "Condition Sale",
-                                           compute="_compute_payment_term_type_id", store=True)
+                                           compute="_compute_l10n_cr_payment_term_type_id", store=True)
     amount_discount = fields.Monetary(store=True, readonly=True, compute='_compute_amount',
                                       tracking=True)
     amount_exonerated = fields.Monetary(string="Monto Exonerado", readonly=True)
     QR_code = fields.Binary(string="QR", related="document_id.QR_code")
     xml_amount_total = fields.Monetary(string="Monto total de documento")
     xml_amount_tax = fields.Monetary(string="Monto total de impuestos")
-    is_exportation = fields.Boolean(string="Exportation Invoice", compute="_compute_is_exportation", store=True)
+    is_exportation = fields.Boolean(string="Exportation Invoice", compute="_compute_l10n_cr_is_exportation", store=True)
     l10n_cr_is_rep = fields.Boolean(string="Electronic Payment Receipt", compute="_compute_l10n_cr_is_rep", store=True)
-    currency_rate = fields.Float(string="Tipo de cambio", compute='_compute_currency_rate', readonly=False, store=True)
+    currency_rate = fields.Float(string="Tipo de cambio", compute='_compute_l10n_cr_currency_rate', readonly=False, store=True)
     voucher_type_id = fields.Many2one("ce.voucher.type", string="Voucher Type", compute='_compute_l10n_cr_voucher_type',
                                       store=True, readonly=False, auto_join=True, index=True)
     l10n_cr_available_voucher_type_ids = fields.Many2many('ce.voucher.type',
@@ -101,7 +101,7 @@ class AccountMove(models.Model):
             move.l10n_cr_has_exoneration = True if move.partner_id.l10n_cr_exoneration_authorization else False
 
     @api.depends("journal_id", "voucher_type_id")
-    def _compute_is_exportation(self):
+    def _compute_l10n_cr_is_exportation(self):
         for rec in self.filtered(lambda x: x.journal_id and x.journal_id.l10n_cr_fiscal_journal):
             rec.is_exportation = rec.voucher_type_id and rec.voucher_type_id.code == '09' or False
 
@@ -179,7 +179,7 @@ class AccountMove(models.Model):
                 inv.amount_discount = total_discount
 
     @api.depends("invoice_payment_term_id")
-    def _compute_payment_term_type_id(self):
+    def _compute_l10n_cr_payment_term_type_id(self):
         for record in self:
             if record.invoice_payment_term_id:
                 record.payment_term_type_id = record.invoice_payment_term_id.payment_type_id
@@ -195,7 +195,7 @@ class AccountMove(models.Model):
                 move.l10n_cr_payment_method_ids = [Command.set(default_payment_methods.ids)]
 
     @api.depends('currency_id', 'company_id')
-    def _compute_currency_rate(self):
+    def _compute_l10n_cr_currency_rate(self):
         for record in self:
             if record.is_invoice(include_receipts=False) and record.l10n_cr_fiscal_journal and record.currency_id:
                 date = record.invoice_date or record.date or fields.Date.context_today(record)
@@ -427,7 +427,7 @@ class AccountMove(models.Model):
         return self.env.ref('l10n_cr_invoice.account_invoices_rollo').report_action(self)
 
     @api.constrains("state", "voucher_type_id", "partner_id")
-    def validate_voucher_type(self):
+    def validate_l10n_cr_voucher_type(self):
         for inv in self.filtered(lambda i: i.move_type == "out_invoice" and i.state == "posted" and i.l10n_cr_fiscal_journal):
             if inv.voucher_type_id.code == '01':
                 if inv.partner_id.identification_id and inv.partner_id.identification_id.code == '05':
