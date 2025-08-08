@@ -1102,7 +1102,7 @@ class Document(models.Model):
 
         detail = classdoc.DetalleServicioType()
         currency = self.currency_id
-        total_discount = 0.0
+        # total_discount = 0.0
 
         if self.invoice_id:
             lines = self.invoice_id.invoice_line_ids
