@@ -886,6 +886,14 @@ msgid "El comprobante aun no ha sido validado"
 msgstr ""
 
 #. module: l10n_cr_invoice
+#: model:ir.actions.act_window,name:l10n_cr_invoice.action_electronic_payment_receipt
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_bank_statement_line__l10n_cr_is_rep
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_move__l10n_cr_is_rep
+#: model:ir.ui.menu,name:l10n_cr_invoice.menu_electronic_payment_receipt
+msgid "Electronic Payment Receipt"
+msgstr "Recibo Electrónico de Pago"
+
+#. module: l10n_cr_invoice
 #: model:ir.ui.menu,name:l10n_cr_invoice.ecf_documents_main
 msgid "Electronic Vouchers"
 msgstr "Comprobantes electrónicos"
