@@ -2986,9 +2986,11 @@ class InformacionReferenciaType(GeneratedsSuper):
     subclass = None
     superclass = None
 
-    def __init__(self, TipoDoc=None, Numero=None, FechaEmision=None, Codigo=None, Razon=None):
+    def __init__(self, TipoDoc=None, TipoDocRefOTRO=None, Numero=None, FechaEmision=None, Codigo=None,
+                 CodigoReferenciaOTRO=None, Razon=None):
         self.original_tagname_ = None
         self.TipoDoc = TipoDoc
+        self.TipoDocRefOTRO = TipoDocRefOTRO
         self.Numero = Numero
         if isinstance(FechaEmision, BaseStrType_):
             initvalue_ = datetime_.datetime.strptime(FechaEmision, '%Y-%m-%dT%H:%M:%S')
@@ -2996,6 +2998,7 @@ class InformacionReferenciaType(GeneratedsSuper):
             initvalue_ = FechaEmision
         self.FechaEmision = initvalue_
         self.Codigo = Codigo
+        self.CodigoReferenciaOTRO = CodigoReferenciaOTRO
         self.Razon = Razon
 
     def factory(*args_, **kwargs_):
@@ -3017,6 +3020,12 @@ class InformacionReferenciaType(GeneratedsSuper):
     def set_TipoDoc(self, TipoDoc):
         self.TipoDoc = TipoDoc
 
+    def get_TipoDocRefOTRO(self):
+        return self.TipoDocRefOTRO
+
+    def set_TipoDocRefOTRO(self, TipoDocRefOTRO):
+        self.TipoDocRefOTRO = TipoDocRefOTRO
+
     def get_Numero(self):
         return self.Numero
 
@@ -3035,6 +3044,12 @@ class InformacionReferenciaType(GeneratedsSuper):
     def set_Codigo(self, Codigo):
         self.Codigo = Codigo
 
+    def get_CodigoReferenciaOTRO(self):
+        return self.CodigoReferenciaOTRO
+
+    def set_CodigoReferenciaOTRO(self, CodigoReferenciaOTRO):
+        self.CodigoReferenciaOTRO = CodigoReferenciaOTRO
+
     def get_Razon(self):
         return self.Razon
 
@@ -3044,9 +3059,11 @@ class InformacionReferenciaType(GeneratedsSuper):
     def hasContent_(self):
         if (
                 self.TipoDoc is not None or
+                self.TipoDocRefOTRO is not None or
                 self.Numero is not None or
                 self.FechaEmision is not None or
                 self.Codigo is not None or
+                self.CodigoReferenciaOTRO is not None or
                 self.Razon is not None
         ):
             return True
@@ -3091,6 +3108,11 @@ class InformacionReferenciaType(GeneratedsSuper):
             outfile.write(bytes(('<TipoDocIR>%s</TipoDocIR>%s' % (
                 self.gds_encode(self.gds_format_string(quote_xml(self.TipoDoc), input_name='TipoDocIR')),
                 eol_)).encode()))
+        if self.TipoDocRefOTRO is not None:
+            showIndent(outfile, level, pretty_print)
+            outfile.write(bytes(('<TipoDocRefOTRO>%s</TipoDocRefOTRO>%s' % (
+                self.gds_encode(self.gds_format_string(quote_xml(self.TipoDocRefOTRO), input_name='TipoDocRefOTRO')),
+                eol_)).encode()))
         if self.Numero is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<Numero>%s</Numero>%s' % (
@@ -3103,6 +3125,10 @@ class InformacionReferenciaType(GeneratedsSuper):
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<Codigo>%s</Codigo>%s' % (
                 self.gds_encode(self.gds_format_string(quote_xml(self.Codigo), input_name='Codigo')), eol_)).encode()))
+        if self.CodigoReferenciaOTRO is not None:
+            showIndent(outfile, level, pretty_print)
+            outfile.write(bytes(('<CodigoReferenciaOTRO>%s</CodigoReferenciaOTRO>%s' % (
+                self.gds_encode(self.gds_format_string(quote_xml(self.CodigoReferenciaOTRO), input_name='CodigoReferenciaOTRO')), eol_)).encode()))
         if self.Razon is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<Razon>%s</Razon>%s' % (
