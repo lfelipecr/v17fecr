@@ -14,13 +14,13 @@ from lxml import etree
 from odoo import SUPERUSER_ID
 import xml.etree.ElementTree as ET
 import tempfile
-import os
+# import os
 import subprocess
 import json
 import logging
 _logger = logging.getLogger(__name__)
 
-VOUCHER_TYPE_MAP = {
+L10N_CR_VOUCHER_TYPE_MAP = {
     'FacturaElectronica': '01',
     'NotaDebitoElectronica': '02',
     'NotaCreditoElectronica': '03',
@@ -125,7 +125,7 @@ class AccountJournal(models.Model):
         if tipo_xml == 'FacturaElectronica':
             docu = FE.parseString(attachment.raw, silence=True)
             # tipo = 'fe'
-            tipo = VOUCHER_TYPE_MAP[tipo_xml]
+            tipo = L10N_CR_VOUCHER_TYPE_MAP[tipo_xml]
             # path_fe = w_path_dir_cert + "FacturaElectronica_V4.3.xsd"
             # result = self.parse_xsd(filename, path_fe)
             # if not result['valid']:
@@ -134,7 +134,7 @@ class AccountJournal(models.Model):
         elif tipo_xml == 'NotaCreditoElectronica':
             docu = NC.parseString(attachment.raw, silence=True)
             # tipo = 'nc'
-            tipo = VOUCHER_TYPE_MAP[tipo_xml]
+            tipo = L10N_CR_VOUCHER_TYPE_MAP[tipo_xml]
             # path_nc = w_path_dir_cert + "NotaCreditoElectronica_V4.3.xsd"
             # result = self.parse_xsd(filename, path_nc)
             # if not result['valid']:
@@ -143,7 +143,7 @@ class AccountJournal(models.Model):
         elif tipo_xml == 'NotaDebitoElectronica':
             docu = ND.parseString(attachment.raw, silence=True)
             # tipo = 'nd'
-            tipo = VOUCHER_TYPE_MAP[tipo_xml]
+            tipo = L10N_CR_VOUCHER_TYPE_MAP[tipo_xml]
             # path_nc = w_path_dir_cert + "NotaDebitoElectronica_V4.3.xsd"
             # result = self.parse_xsd(filename, path_nc)
             # if not result['valid']:
@@ -308,7 +308,6 @@ class AccountJournal(models.Model):
             vals = {
                 'name': product_name,
                 'type': 'consu',
-                # 'cabys_code': codigo_cabys,
                 'product_cabys_id': product_cabys_id.id,
                 'company_id': company_id.id,
                 'sale_ok': False,
@@ -428,7 +427,7 @@ class AccountJournal(models.Model):
                 medio_pago = 'Otros'
 
         fpos = None  # TODO complete fiscal position
-        voucher_type_code = VOUCHER_TYPE_MAP[voucher_type_txt]
+        voucher_type_code = L10N_CR_VOUCHER_TYPE_MAP[voucher_type_txt]
         if not voucher_type_code:
             raise ValidationError(_("Voucher Type not found: " + voucher_type_code))
 

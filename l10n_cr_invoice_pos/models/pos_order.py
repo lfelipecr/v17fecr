@@ -9,7 +9,7 @@ import phonenumbers
 import logging
 
 _logger = logging.getLogger(__name__)
-VOUCHER_TYPE_MAP = {
+L10N_CR_VOUCHER_TYPE_MAP = {
     "FE": "01",
     "NC": "03",
     "TE": "04",
@@ -119,13 +119,13 @@ class PosOrder(models.Model):
                         order.document_id = order.account_move.document_id.id
                     else:
                         order.l10n_cr_create_document(terminal_id,
-                                                      code=VOUCHER_TYPE_MAP['NC'],
+                                                      code=L10N_CR_VOUCHER_TYPE_MAP['NC'],
                                                       reference_nc=reference_nc)
                 else:
                     if order.account_move and order.account_move.document_id:
                         order.document_id = order.account_move.document_id.id
                     else:
-                        order.l10n_cr_create_document(terminal_id, code=VOUCHER_TYPE_MAP['TE'])
+                        order.l10n_cr_create_document(terminal_id, code=L10N_CR_VOUCHER_TYPE_MAP['TE'])
 
                 if order.document_id:
                     record['number'] = order.number
@@ -274,7 +274,7 @@ class PosOrder(models.Model):
         if not voucher_type_id:
             return False
 
-        if voucher_type_id.code not in [VOUCHER_TYPE_MAP['FE'], VOUCHER_TYPE_MAP['TE'], VOUCHER_TYPE_MAP['NC']]:
+        if voucher_type_id.code not in [L10N_CR_VOUCHER_TYPE_MAP['FE'], L10N_CR_VOUCHER_TYPE_MAP['TE'], L10N_CR_VOUCHER_TYPE_MAP['NC']]:
             raise UserError("Solo aplica a: FE,TE,NC.")
 
         if self.document_id and self.document_id.ind_state == 'rechazado':
@@ -301,7 +301,7 @@ class PosOrder(models.Model):
 
             if self.reference_nc:
                 write_status = self.l10n_cr_create_document(terminal_id=terminal_id,
-                                                            code=VOUCHER_TYPE_MAP['NC'],
+                                                            code=L10N_CR_VOUCHER_TYPE_MAP['NC'],
                                                             reference_nc=self.reference_nc,
                                                             recreate=True,
                                                             )
