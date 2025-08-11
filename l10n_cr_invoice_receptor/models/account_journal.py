@@ -124,7 +124,6 @@ class AccountJournal(models.Model):
 
         if tipo_xml == 'FacturaElectronica':
             docu = FE.parseString(attachment.raw, silence=True)
-            # tipo = 'fe'
             tipo = L10N_CR_VOUCHER_TYPE_MAP[tipo_xml]
             # path_fe = w_path_dir_cert + "FacturaElectronica_V4.3.xsd"
             # result = self.parse_xsd(filename, path_fe)
@@ -133,7 +132,6 @@ class AccountJournal(models.Model):
 
         elif tipo_xml == 'NotaCreditoElectronica':
             docu = NC.parseString(attachment.raw, silence=True)
-            # tipo = 'nc'
             tipo = L10N_CR_VOUCHER_TYPE_MAP[tipo_xml]
             # path_nc = w_path_dir_cert + "NotaCreditoElectronica_V4.3.xsd"
             # result = self.parse_xsd(filename, path_nc)
@@ -142,7 +140,6 @@ class AccountJournal(models.Model):
 
         elif tipo_xml == 'NotaDebitoElectronica':
             docu = ND.parseString(attachment.raw, silence=True)
-            # tipo = 'nd'
             tipo = L10N_CR_VOUCHER_TYPE_MAP[tipo_xml]
             # path_nc = w_path_dir_cert + "NotaDebitoElectronica_V4.3.xsd"
             # result = self.parse_xsd(filename, path_nc)
@@ -249,10 +246,9 @@ class AccountJournal(models.Model):
 
     @api.model
     def l10n_cr_create_get_product(self, lineadetalle, partner_id, company_id, currency_id):
-        products = []
         ProductProduct = self.env['product.product']
         ProductCabys = self.env['ce.product.cabys']
-        codigo_cabys = lineadetalle.get_CodigoCABYS()
+        cabys_code = lineadetalle.get_CodigoCABYS()
         product_name = lineadetalle.get_Detalle().strip()
         product_code = ""
         barcode = ""
@@ -263,24 +259,25 @@ class AccountJournal(models.Model):
                 ('product_name', '=', product_name)]
 
         for codigo_comercial in lineadetalle.get_CodigoComercial():
-            codigo_tipo = codigo_comercial.get_Tipo()
-            codigo_value = codigo_comercial.get_Codigo().strip()
+            code_type = codigo_comercial.get_Tipo()
+            code_value = codigo_comercial.get_Codigo().strip()
 
-            if codigo_tipo == '01':
-                product_code = codigo_value
+            if code_type == '01':
+                product_code = code_value
                 args.append(('product_code', '=', product_code))
-            elif codigo_tipo == '02':  # codigo del comprador
-                default_code = codigo_value
-            elif codigo_tipo == '03':  # Barcode
-                barcode = codigo_value
-            elif codigo_tipo == '04' and not default_code:  # codigo de uso interno
-                default_code = codigo_value
-            elif codigo_tipo == '99' and not default_code:
-                default_code = codigo_value
+            elif code_type == '02':  # codigo del comprador
+                default_code = code_value
+            elif code_type == '03':  # Barcode
+                barcode = code_value
+            elif code_type == '04' and not default_code:  # codigo de uso interno
+                default_code = code_value
+            elif code_type == '99' and not default_code:
+                default_code = code_value
 
         if not product_code:
             del (args[1])
 
+        products = []
         # first try to get the product by searching using supplier_id
         # product_name or product_code
         if not products and partner_id:
@@ -303,7 +300,7 @@ class AccountJournal(models.Model):
         if not products:
             price_unit = lineadetalle.get_PrecioUnitario()
             journal_type = self.type
-            product_cabys_id = ProductCabys.search([('code', '=', codigo_cabys)], limit=1)
+            product_cabys_id = ProductCabys.search([('code', '=', cabys_code)], limit=1)
 
             vals = {
                 'name': product_name,
@@ -325,8 +322,8 @@ class AccountJournal(models.Model):
             if not uom_code_id:
                 uom_code_id = self.env['uom.uom'].search([('code', '=', 'Unid')])  # should always exist in DB
 
-            # if uom_code_id.ce_service:
-            #     vals['detailed_type'] = 'service'
+            if uom_code_id.l10n_cr_uom_type == 'service':
+                vals['type'] = 'service'
             vals['uom_id'] = uom_code_id.id
             vals['uom_po_id'] = uom_code_id.id
 
@@ -578,6 +575,7 @@ class AccountJournal(models.Model):
                     search_params = [('code_cr', '=', codigo_cr),
                                      ('type_tax_use', '=', 'sale' if move_type == 'out_invoice' else 'purchase'),
                                      ('company_id', '=', company_id.id),
+                                     ('country_id', '=', self.env.ref("base.cr").id)
                                      ]
                     if tarifa_cr:
                         search_params.append(('iva_tax_rate', '=', tarifa_cr))
