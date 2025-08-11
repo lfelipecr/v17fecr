@@ -53,14 +53,11 @@ class AccountJournal(models.Model):
         attachments = self.env['ir.attachment'].sudo().browse(attachment_ids)
         if not attachments:
             raise UserError(_("No attachment was provided"))
-
         if not self:
             raise UserError(_("No journal found. Please must be create a jornal %s not fiscal.") % journal_type)
-
         if move_type not in ["in_invoice", "in_refund"]:
             raise UserError(
                 "Esta accion solo es permitida para diarios de compra-reembolso.")
-
         if not self.default_account_id:
             raise UserError(
                 "No esta definida una cuenta predeterminada para el diario %s." % self.name)
@@ -87,7 +84,6 @@ class AccountJournal(models.Model):
                     raise ValidationError(f"Version no soportada")
             except Exception as e:
                 raise ValidationError(e)
-
             if tipo_xml is None:
                 raise ValidationError(_("Could not find document type."))
 
@@ -105,7 +101,6 @@ class AccountJournal(models.Model):
                 account_predictive_bills_disable_prediction=True,
                 no_new_invoice=True,
             ).message_post(attachment_ids=attachment.ids)
-
             attachment.sudo().write({'res_model': 'account.move', 'res_id': invoice.id})
 
         return all_invoices
@@ -121,7 +116,6 @@ class AccountJournal(models.Model):
         file.write(attachment.raw)
         file.close()
         filename = file.name
-
         if tipo_xml == 'FacturaElectronica':
             docu = FE.parseString(attachment.raw, silence=True)
             tipo = L10N_CR_VOUCHER_TYPE_MAP[tipo_xml]
@@ -129,7 +123,6 @@ class AccountJournal(models.Model):
             # result = self.parse_xsd(filename, path_fe)
             # if not result['valid']:
             #     raise ValidationError(result['message'])
-
         elif tipo_xml == 'NotaCreditoElectronica':
             docu = NC.parseString(attachment.raw, silence=True)
             tipo = L10N_CR_VOUCHER_TYPE_MAP[tipo_xml]
@@ -137,7 +130,6 @@ class AccountJournal(models.Model):
             # result = self.parse_xsd(filename, path_nc)
             # if not result['valid']:
             #     raise ValidationError(result['message'])
-
         elif tipo_xml == 'NotaDebitoElectronica':
             docu = ND.parseString(attachment.raw, silence=True)
             tipo = L10N_CR_VOUCHER_TYPE_MAP[tipo_xml]
@@ -145,7 +137,6 @@ class AccountJournal(models.Model):
             # result = self.parse_xsd(filename, path_nc)
             # if not result['valid']:
             #     raise ValidationError(result['message'])
-
         else:
             _logger.info("Tipo de comprobante desconocido: " + tipo_xml)
             # continue
@@ -165,13 +156,10 @@ class AccountJournal(models.Model):
             identification_type = sender.get_Identificacion().get_Tipo()
             ident_number = sender.get_Identificacion().get_Numero()
             tin_type = self.env['ce.identification.type'].search([('code', '=', identification_type)])
-
             if not tin_type:
                 raise ValidationError(_("Identification Type: " + identification_type + " not recognized"))
-
             domain = [('vat', '=', ident_number), ('identification_id', '=', tin_type.id)]
             partner_id = self.env['res.partner'].search(domain, limit=1)
-
             if not partner_id:
                 partner_id = self.l10n_cr_create_partner_from_doc(sender)
         if move_type == "in_refund":
@@ -179,13 +167,10 @@ class AccountJournal(models.Model):
             identification_type = sender.get_Identificacion().get_Tipo()
             ident_number = sender.get_Identificacion().get_Numero()
             tin_type = self.env['ce.identification.type'].search([('code', '=', identification_type)])
-
             if not tin_type:
                 raise ValidationError(_("Identification Type: " + identification_type + " not recognized"))
-
             domain = [('vat', '=', ident_number), ('identification_id', '=', tin_type.id)]
             partner_id = self.env['res.partner'].search(domain, limit=1)
-
             if not partner_id:
                 partner_id = self.l10n_cr_create_partner_from_doc(sender)
 
@@ -211,19 +196,15 @@ class AccountJournal(models.Model):
         if country_id:
             domain = [('code', '=', provincia_txt), ('country_id', '=', country_id.id)]
             state_id = self.env['res.country.state'].search(domain)
-
         if state_id and canton_txt:
             domain = [('code', '=', canton_txt), ('state_id', '=', state_id.id)]
             canton_id = self.env['res.country.county'].search(domain)
-
         if canton_id and distrito_txt:
             domain = [('code', '=', distrito_txt), ('county_id', '=', canton_id.id)]
             distrito_id = self.env['res.country.district'].search(domain)
-
         if distrito_id and barrio_txt:
             domain = [('code', '=', barrio_txt), ('district_id', '=', distrito_id.id)]
             barrio_id = self.env['res.country.neighborhood'].search(domain)
-
         partner_vals = {
             'name': partner.Nombre.encode('utf-8'),
             'commercial_name': partner.get_NombreComercial().encode(
@@ -253,15 +234,12 @@ class AccountJournal(models.Model):
         product_code = ""
         barcode = ""
         default_code = ""
-
         args = [('partner_id', '=', partner_id.id),
                 '|',
                 ('product_name', '=', product_name)]
-
         for codigo_comercial in lineadetalle.get_CodigoComercial():
             code_type = codigo_comercial.get_Tipo()
             code_value = codigo_comercial.get_Codigo().strip()
-
             if code_type == '01':
                 product_code = code_value
                 args.append(('product_code', '=', product_code))
@@ -273,7 +251,6 @@ class AccountJournal(models.Model):
                 default_code = code_value
             elif code_type == '99' and not default_code:
                 default_code = code_value
-
         if not product_code:
             del (args[1])
 
@@ -284,24 +261,19 @@ class AccountJournal(models.Model):
             suppliers = self.env['product.supplierinfo'].search(args)
             if suppliers:
                 products = ProductProduct.search([('seller_ids', 'in', suppliers.ids)], limit=1)
-
         # Product not found by supplier
         if not products and barcode:
             products = ProductProduct.search([('barcode', '=', barcode)], limit=1)
-
         if not products and default_code:
             products = ProductProduct.search([('default_code', '=', default_code)], limit=1)
-
         if not products and product_name:
             products = ProductProduct.search([('name', '=', product_name)], limit=1)
             if not products:
                 products = ProductProduct.search([('name', 'ilike', product_name)], limit=1)
-
         if not products:
             price_unit = lineadetalle.get_PrecioUnitario()
             journal_type = self.type
             product_cabys_id = ProductCabys.search([('code', '=', cabys_code)], limit=1)
-
             vals = {
                 'name': product_name,
                 'type': 'consu',
@@ -313,24 +285,19 @@ class AccountJournal(models.Model):
                 vals['list_price'] = price_unit
             if journal_type == "purchase":
                 vals['standard_price'] = price_unit
-            
             # if codigo_cabys and len(codigo_cabys) == 13:
             #     cabys = self.env['ce.product.cabys'].search([('code', '=', codigo_cabys)])
             #     vals['product_cabys_id'] = cabys.id
-
             uom_code_id = self.env['uom.uom'].search([('code', '=', lineadetalle.get_UnidadMedida())])
             if not uom_code_id:
                 uom_code_id = self.env['uom.uom'].search([('code', '=', 'Unid')])  # should always exist in DB
-
             if uom_code_id.l10n_cr_uom_type == 'service':
                 vals['type'] = 'service'
             vals['uom_id'] = uom_code_id.id
             vals['uom_po_id'] = uom_code_id.id
-
             if barcode:
                 vals['barcode'] = barcode
                 vals['default_code'] = barcode
-
             taxes = lineadetalle.get_Impuesto()
             supplier_taxes_id = []
             for impl in taxes:
@@ -349,7 +316,6 @@ class AccountJournal(models.Model):
 
             if len(supplier_taxes_id) > 0:
                 vals['supplier_taxes_id'] = [Command.set(supplier_taxes_id)]
-
             supplierinfo = {
                 'partner_id': partner_id.id,
                 'product_name': product_name,
@@ -357,10 +323,8 @@ class AccountJournal(models.Model):
                 'currency_id': currency_id.id,
                 'min_qty': 1,
             }
-
             if product_code:
                 supplierinfo['product_code'] = product_code
-
             vals['seller_ids'] = [Command.create(supplierinfo)]
             products = ProductProduct.create(vals)
 
@@ -407,7 +371,6 @@ class AccountJournal(models.Model):
 
         if medios_pago:
             list_medio_pago = [mp.get_TipoMedioPago() for mp in medios_pago]
-
             if '01' in list_medio_pago:
                 medio_pago = 'Contado'
             elif '02' in list_medio_pago:
@@ -427,7 +390,6 @@ class AccountJournal(models.Model):
         voucher_type_code = L10N_CR_VOUCHER_TYPE_MAP[voucher_type_txt]
         if not voucher_type_code:
             raise ValidationError(_("Voucher Type not found: " + voucher_type_code))
-
         issue_date = docu.get_FechaEmision()
         condition_sale = docu.get_CondicionVenta()
 
@@ -445,7 +407,6 @@ class AccountJournal(models.Model):
 
         EconomicActivity = self.env['ce.economic.activity']
         economic_activity_id = EconomicActivity.search([('code', '=', docu.get_CodigoActividadEmisor())], limit=1)
-
         if not economic_activity_id:
             response, vals = get_economic_activities(partner_id.vat)
             if response.status_code in (200, 202) and len(response._content) > 0:
@@ -494,7 +455,6 @@ class AccountJournal(models.Model):
                 credit_term = int(plazo_credito or 0)
             except ValueError as e:
                 credit_term = 0
-
             # invoice_date_due = issue_date + relativedelta(days=int(plazo_credito or 0))
             invoice_date_due = issue_date + relativedelta(days=credit_term)
             invoice_vals.update({"invoice_date_due": invoice_date_due})
@@ -503,23 +463,17 @@ class AccountJournal(models.Model):
                                                                       limit=1)
             invoice_vals.update({"invoice_payment_term_id": payment_term_id.id})
 
-        # if journal_pay_ids:
-        #     invoice_vals['journal_pay_ids'] = [(6, 0, journal_pay_ids)]
-
         if l10n_cr_payment_method_ids:
             invoice_vals['l10n_cr_payment_method_ids'] = [(6, 0, l10n_cr_payment_method_ids)]
-
         if (docu.get_ResumenFactura().get_CodigoTipoMoneda()
                 and docu.get_ResumenFactura().get_CodigoTipoMoneda().get_CodigoMoneda() != 'CRC'):
             self._l10n_cr_gen_other_currency(docu, invoice_vals)
-
         fiscal_position = False
         invoice_line = self._l10n_cr_gen_model_invoice_line(docu, partner_id)
 
         # FiscalPosition
         if fiscal_position:
             invoice_vals['fiscal_position_id'] = fiscal_position[0].id
-
         invoice_vals['invoice_line_ids'] = [(0, 0, line.PrepareInvoiceLine()) for line in invoice_line]
         other_charges = docu.get_OtrosCargos()
         if other_charges:
@@ -539,7 +493,6 @@ class AccountJournal(models.Model):
         invoice_type = move_type
         invoice = Invoice()
         service_details = docu.get_DetalleServicio()
-
         for l in service_details.get_LineaDetalle():
             product_name = l.get_Detalle()
             default_product_from_xml = self.env['ir.config_parameter'].sudo().get_param(
@@ -623,18 +576,15 @@ class AccountJournal(models.Model):
                 price=float(l.get_PrecioUnitario()),
                 tax_ids=line_taxes,
             )
-
             if default_product_from_xml:
                 product_id = self.l10n_cr_create_get_product(l, partner_id, company_id, company_id.currency_id)
                 product_account = self.get_invoice_line_account(invoice_type, product_id, None, company_id)
                 invoice_line.product_id = product_id.id
                 invoice_line.product_uom_id = product_id.uom_id.id
                 invoice_line.account_id = product_account.id if product_account else None
-
             total_amount_discount = 0
             for discount in l.get_Descuento():
                 total_amount_discount += float(discount.get_MontoDescuento())
-
             if total_amount_discount > 0:
                 price_subtotal = float(l.get_MontoTotal())
                 discount_percent = round((total_amount_discount / price_subtotal) * 100, 2)
