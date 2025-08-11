@@ -7,6 +7,7 @@ class UoM(models.Model):
     _inherit = "uom.uom"
 
     code = fields.Char()
+    l10n_cr_uom_type = fields.Selection([('product', 'Product'), ('service', 'Service')])
 
 
 class UoMCategory(models.Model):
@@ -20,5 +21,5 @@ class UoMCategory(models.Model):
         ('volume', 'Default Volume'),
         ('area', 'Area'),
         ('services', 'Services'),
-        ('rent', 'Rent')
+        ('rent', 'Rent'),
     ], string="Type of Measure")

@@ -10,7 +10,6 @@ class ResPartner(models.Model):
     distrito_id = fields.Many2one("res.country.district", string="Distrito")
     canton_id = fields.Many2one("res.country.county", string="Cantón")
     neighborhood_id = fields.Many2one("res.country.neighborhood", string="Barrios")
-    # fax = fields.Char(string="Fax")
     country_id = fields.Many2one(
         default=lambda self: self.env.ref("base.cr")
         if self.env.user.company_id.country_id == self.env.ref("base.cr")

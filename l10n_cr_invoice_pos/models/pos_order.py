@@ -9,7 +9,7 @@ import phonenumbers
 import logging
 
 _logger = logging.getLogger(__name__)
-VOUCHER_TYPE_MAP = {
+L10N_CR_VOUCHER_TYPE_MAP = {
     "FE": "01",
     "NC": "03",
     "TE": "04",
@@ -119,13 +119,13 @@ class PosOrder(models.Model):
                         order.document_id = order.account_move.document_id.id
                     else:
                         order.l10n_cr_create_document(terminal_id,
-                                                      code=VOUCHER_TYPE_MAP['NC'],
+                                                      code=L10N_CR_VOUCHER_TYPE_MAP['NC'],
                                                       reference_nc=reference_nc)
                 else:
                     if order.account_move and order.account_move.document_id:
                         order.document_id = order.account_move.document_id.id
                     else:
-                        order.l10n_cr_create_document(terminal_id, code=VOUCHER_TYPE_MAP['TE'])
+                        order.l10n_cr_create_document(terminal_id, code=L10N_CR_VOUCHER_TYPE_MAP['TE'])
 
                 if order.document_id:
                     record['number'] = order.number
@@ -169,12 +169,10 @@ class PosOrder(models.Model):
             Document = self.env['ce.document']
             default_data = Document.default_get(
                 ['state', 'company_id', 'situation', 'ind_state', 'economic_activity_id'])
-
             if terminal_id.economic_activity_id:
                 default_data.update(
                     economic_activity_id=terminal_id.economic_activity_id.id,
                 )
-
             voucher_id = self.env['ce.voucher.type'].search([('code', '=', code)])
             l10n_cr_document_number = terminal_id.gen_numeracion_consecutiva(voucher_id)
             l10n_cr_document_name = self._l10n_cr_gen_key_numeric(l10n_cr_document_number)
@@ -189,18 +187,15 @@ class PosOrder(models.Model):
                 name=l10n_cr_document_name,
                 number=l10n_cr_document_number,
             )
-
             if code == "03":
                 origin_document = self.env["ce.document"].search([('name', '=', reference_nc)])
                 if origin_document.voucher_type_code == "04":
                     default_data.update(partner_id=False)
-
             doc_id = Document.create(default_data)
             doc_id.action_gen_xml(reference_nc=reference_nc)
             self.document_id = doc_id.id
             if self.account_move:
                 self.account_move.document_id = doc_id
-
             return doc_id
 
     def _l10n_cr_gen_key_numeric(self, number):
@@ -208,10 +203,8 @@ class PosOrder(models.Model):
         tel = partner_id.phone if partner_id.phone else partner_id.mobile
         if not tel:
             raise ValidationError(_('Company does not have a phone defined'))
-
         if not partner_id.vat:
             raise ValidationError(_('Company does not have a VAT defined'))
-
         phone = phonenumbers.parse(tel, 'CR')
         country_code = phone.country_code or 506
         now_utc = datetime.now(pytz.timezone('UTC'))
@@ -273,10 +266,8 @@ class PosOrder(models.Model):
         voucher_type_id = self.voucher_type_id
         if not voucher_type_id:
             return False
-
-        if voucher_type_id.code not in [VOUCHER_TYPE_MAP['FE'], VOUCHER_TYPE_MAP['TE'], VOUCHER_TYPE_MAP['NC']]:
+        if voucher_type_id.code not in [L10N_CR_VOUCHER_TYPE_MAP['FE'], L10N_CR_VOUCHER_TYPE_MAP['TE'], L10N_CR_VOUCHER_TYPE_MAP['NC']]:
             raise UserError("Solo aplica a: FE,TE,NC.")
-
         if self.document_id and self.document_id.ind_state == 'rechazado':
             """Sustituye factura rechazada por el Ministerio de Hacienda
                y hace referencia al documento actual rechazado"""
@@ -285,10 +276,8 @@ class PosOrder(models.Model):
             terminal_id = self.session_id.config_id.terminal_id
             if not terminal_id:
                 raise UserError(_("Not found terminal for this TPV."))
-
             ref_type = self.env['ce.reference.document'].search([('code', '=', '10')], limit=1)
             ref_code = self.env['ce.reference.code'].search([('code', '=', '01')], limit=1)
-
             ref_doc_vals = {
                 'name': 'Sustituye factura rechazada por MH',
                 'ref_doctype': ref_type.id,
@@ -298,10 +287,9 @@ class PosOrder(models.Model):
                 'ref_reason': 'Sustituye factura rechazada por MH',
                 'company_id': company_id,
             }
-
             if self.reference_nc:
                 write_status = self.l10n_cr_create_document(terminal_id=terminal_id,
-                                                            code=VOUCHER_TYPE_MAP['NC'],
+                                                            code=L10N_CR_VOUCHER_TYPE_MAP['NC'],
                                                             reference_nc=self.reference_nc,
                                                             recreate=True,
                                                             )
@@ -312,7 +300,6 @@ class PosOrder(models.Model):
                                                             )
             if write_status:
                 self.document_id.write({'ref_ids': [Command.create(ref_doc_vals)], "is_ref": True})
-
             return write_status
 
     def _l10n_cr_check_documents_for_send(self):

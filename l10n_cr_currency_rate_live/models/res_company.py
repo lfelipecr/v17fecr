@@ -24,7 +24,6 @@ class ResCompany(models.Model):
         default="daily",
         string="Currency Interval",
     )
-
     l10n_cr_currency_base = fields.Selection(
         [("buyrate", "Buy rate"), ("sellrate", "Sell rate")],
         string="Base",
@@ -37,7 +36,6 @@ class ResCompany(models.Model):
     l10n_cr_last_currency_sync_date = fields.Date(
         string="Last Sync Date", readonly=True
     )
-
 
     def l10n_cr_update_currency_rates(self):
 
