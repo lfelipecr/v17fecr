@@ -21,24 +21,20 @@ class AccountChartTemplate(models.AbstractModel):
                 'type': 'bank',
                 'name': 'Tarjeta',
                 'code': 'TC',
-                # 'code_cr': '02',
             },
             "cheque_journal": {
                 'type': 'bank',
                 'name': 'Cheque',
                 'code': 'CH',
-                # 'code_cr': '03',
             },
             "transferencia_journal": {
                 'type': 'bank',
                 'name': 'Transferencia - depósito bancario',
                 'code': 'T-DB',
-                # 'code_cr': '04',
             },
             "terceros_journal": {
                 'type': 'cash',
                 'name': 'Recaudado por terceros',
                 'code': 'RT',
-                # 'code_cr': '05',
             },
         }
