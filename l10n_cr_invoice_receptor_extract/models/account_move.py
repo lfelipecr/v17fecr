@@ -6,7 +6,7 @@ from odoo.exceptions import UserError, ValidationError
 from odoo.addons.l10n_cr_invoice.models import FE
 from odoo.addons.l10n_cr_invoice.models import NC
 from odoo.addons.l10n_cr_invoice.models import ND
-from odoo.addons.l10n_cr_invoice_receptor.models.account_journal import VOUCHER_TYPE_MAP
+from odoo.addons.l10n_cr_invoice_receptor.models.account_journal import L10N_CR_VOUCHER_TYPE_MAP
 from ..FE43 import extractor_43
 from odoo.addons.l10n_cr_invoice.hacienda_api import HACIENDA_VERSION
 from . import api_import_mail
@@ -129,7 +129,7 @@ class AccountMove(models.Model):
         # filename = file.name
         if tipo_xml == 'FacturaElectronica':
             docu = FE.parseString(xml_bytes, silence=True)
-            tipo = VOUCHER_TYPE_MAP[tipo_xml]
+            tipo = L10N_CR_VOUCHER_TYPE_MAP[tipo_xml]
             # path_fe = w_path_dir_cert + "FacturaElectronica_V4.4.xsd"
             # result = self.env["account.journal"].parse_xsd(filename, path_fe)
             # if not result['valid']:
@@ -138,7 +138,7 @@ class AccountMove(models.Model):
 
         elif tipo_xml == 'NotaCreditoElectronica':
             docu = NC.parseString(xml_bytes, silence=True)
-            tipo = VOUCHER_TYPE_MAP[tipo_xml]
+            tipo = L10N_CR_VOUCHER_TYPE_MAP[tipo_xml]
             # path_nc = w_path_dir_cert + "NotaCreditoElectronica_V4.4.xsd"
             # result = self.env["account.journal"].parse_xsd(filename, path_nc)
             # if not result['valid']:
@@ -147,7 +147,7 @@ class AccountMove(models.Model):
 
         elif tipo_xml == 'NotaDebitoElectronica':
             docu = ND.parseString(xml_bytes, silence=True)
-            tipo = VOUCHER_TYPE_MAP[tipo_xml]
+            tipo = L10N_CR_VOUCHER_TYPE_MAP[tipo_xml]
             # path_nc = w_path_dir_cert + "NotaDebitoElectronica_V4.4.xsd"
             # result = self.env["account.journal"].parse_xsd(filename, path_nc)
             # if not result['valid']:
