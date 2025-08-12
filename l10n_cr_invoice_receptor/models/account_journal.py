@@ -362,8 +362,8 @@ class AccountJournal(models.Model):
         move_type = self._context.get("default_move_type", "in_invoice")
         company_id = self.company_id
         invoice_type = move_type
-        if tipo == '03':
-            invoice_type = 'in_refund'
+        # if tipo == '03':
+        #     invoice_type = 'in_refund'
 
         plazo_credito = docu.get_PlazoCredito()
         medios_pago = docu.get_ResumenFactura().get_MedioPago()
@@ -431,6 +431,7 @@ class AccountJournal(models.Model):
             voucher_type_id = self.env.ref('l10n_cr_invoice.voucher_01')
         elif tipo == '03':
             voucher_type_id = self.env.ref('l10n_cr_invoice.voucher_03')
+            invoice_type = 'in_refund'
         else:
             voucher_type_id = self.env.ref('l10n_cr_invoice.voucher_02')
 
