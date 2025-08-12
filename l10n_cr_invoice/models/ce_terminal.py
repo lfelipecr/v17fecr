@@ -59,29 +59,30 @@ class CRTerminal(models.Model):
             rec._validate_vat()
             location = self.env['ce.location'].browse(rec.location_id.id)
             vals = {'code': rec.code}
-            rec.sequence_fe = self._create_sequence(name="Factura electrónica", code="01", pref="fe",
-                                                    vals=vals, location=location).id
-            rec.sequence_nd = self._create_sequence(name="Nota de débito electrónica", code="02",
-                                                    pref="nd", vals=vals, location=location).id
-            rec.sequence_nc = self._create_sequence(name="Nota de crédito electrónica", code="03",
-                                                    pref="nc", vals=vals, location=location).id
-            rec.sequence_te = self._create_sequence(name="Tiquete Electrónico", code="04",
-                                                    pref="te", vals=vals, location=location).id
-            rec.sequence_cace = self._create_sequence(
-                name="Confirmación de aceptación del comprobante electrónico", code="05",
-                pref="cace", vals=vals, location=location).id
-            rec.sequence_capce = self._create_sequence(
-                name="Confirmación de aceptación parcial del comprobante electrónico", code="06",
-                pref="capce", vals=vals, location=location).id
-            rec.sequence_crce = self._create_sequence(name="Confirmación de rechazo del comprobante electrónico",
-                                                      code="07", pref="crce", vals=vals, location=location).id
-            rec.sequence_fec = self._create_sequence(name="Factura electrónica de compra", code="08",
-                                                     pref="fec", vals=vals, location=location).id
-            rec.sequence_fee = self._create_sequence(name="Factura electrónica de exportación", code="09",
-                                                     pref="fee", vals=vals, location=location).id
-            rec.sequence_rep = self._create_sequence(name="Recibo Electronico de Pago", code="10",
-                                                     pref="rep", vals=vals, location=location).id
-            rec.state = 'active'
+            terminal_vals = {
+                "sequence_fe": self._create_sequence(name="Factura electrónica", code="01", pref="fe",
+                                                     vals=vals, location=location).id,
+                "sequence_nd": self._create_sequence(name="Nota de débito electrónica", code="02",
+                                                     pref="nd", vals=vals, location=location).id,
+                "sequence_nc": self._create_sequence(name="Nota de crédito electrónica", code="03",
+                                                     pref="nc", vals=vals, location=location).id,
+                "sequence_te": self._create_sequence(name="Tiquete Electrónico", code="04",
+                                                     pref="te", vals=vals, location=location).id,
+                "sequence_cace": self._create_sequence(name="Confirmación de aceptación del comprobante electrónico",
+                                                       code="05", pref="cace", vals=vals, location=location).id,
+                "sequence_capce": self._create_sequence(name="Confirmación de aceptación parcial del comprobante electrónico",
+                                                        code="06", pref="capce", vals=vals, location=location).id,
+                "sequence_crce": self._create_sequence(name="Confirmación de rechazo del comprobante electrónico",
+                                                       code="07", pref="crce", vals=vals, location=location).id,
+                "sequence_fec": self._create_sequence(name="Factura electrónica de compra", code="08",
+                                                      pref="fec", vals=vals, location=location).id,
+                "sequence_fee": self._create_sequence(name="Factura electrónica de exportación", code="09",
+                                                      pref="fee", vals=vals, location=location).id,
+                "sequence_rep": self._create_sequence(name="Recibo Electronico de Pago", code="10",
+                                                      pref="rep", vals=vals, location=location).id,
+                "state": 'active',
+            }
+            rec.write(terminal_vals)
 
     def action_cancel(self):
         self.ensure_one()
