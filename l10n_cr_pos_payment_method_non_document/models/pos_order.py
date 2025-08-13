@@ -10,12 +10,6 @@ class PosOrder(models.Model):
         string="Non Document"
     )
 
-    # @api.model
-    # def _order_fields(self, ui_order):
-    #     res = super()._order_fields(ui_order)
-    #     res['non_document'] = ui_order.get('non_document', False)
-    #     return res
-
     def create_from_non_document(self):
         if not self.document_id:
             terminal_id = self.session_id.config_id.terminal_id
