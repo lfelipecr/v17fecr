@@ -32,7 +32,6 @@ class AccountMove(models.Model):
             raise ValidationError(_("There is not active Terminal"))
 
         state_inv_supplier_dict = dict(self._fields['state_inv_supplier'].selection)
-
         mr_doc = MR_DOC(state_inv_supplier=self.state_inv_supplier,
                         xml_amount_total=self.xml_amount_total,
                         xml_amount_tax=self.xml_amount_tax,
@@ -110,7 +109,6 @@ class AccountMove(models.Model):
             xml_signed, consecutivo = move._l10n_cr_action_gen_xml_MR()
             data_sent['consecutivo'] = consecutivo
             hacienda_api = HaciendaApi(company_id=company_id)
-
             try:
                 post_json = hacienda_api.postMR(data_sent, xml_signed)
                 response_status = post_json.get('status')
@@ -119,7 +117,6 @@ class AccountMove(models.Model):
                     move_vals = {'l10n_cr_mh_send_state': MR_STATE_MAP.get(response_text)}
                     if move.state_inv_supplier == '1':
                         move_vals.update({"l10n_cr_acknowledgement_date": fields.Datetime.now()})
-
                     move.write(move_vals)
                     email_template = move.env.ref("l10n_cr_invoice_receptor.email_template_response_receiver")
                     if email_template:

@@ -8,5 +8,5 @@ class ResConfigSettings(models.TransientModel):
 
     l10n_cr_create_product_from_xml = fields.Boolean(default=False,
                                                      config_parameter='l10n_cr_invoice_receptor.l10n_cr_create_product_from_xml')
-    l10n_cr_create_activity_from_xml = fields.Boolean(default=False,
-                                                      config_parameter='l10n_cr_invoice_receptor.l10n_cr_create_activity_from_xml')
+    # l10n_cr_create_activity_from_xml = fields.Boolean(default=False,
+    #                                                   config_parameter='l10n_cr_invoice_receptor.l10n_cr_create_activity_from_xml')

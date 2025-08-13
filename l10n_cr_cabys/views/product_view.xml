@@ -23,7 +23,6 @@
         <field name="inherit_id" ref="product.product_template_tree_view"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='default_code']" position="after">
-<!--                <field name="cabys_code"/>-->
                 <field name="product_cabys_id"/>
             </xpath>
         </field>
@@ -34,7 +33,6 @@
         <field name="inherit_id" ref="account.product_template_view_tree"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='default_code']" position="after">
-<!--                <field name="cabys_code"/>-->
                 <field name="product_cabys_id"/>
             </xpath>
         </field>

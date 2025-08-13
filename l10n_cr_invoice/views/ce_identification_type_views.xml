@@ -23,6 +23,7 @@
 				<field name="code"/>
 				<field name="name"/>
 				<field name="notes"/>
+				<field name="active" widget="boolean_toggle"/>
 			</tree>
 		</field>
 	</record>

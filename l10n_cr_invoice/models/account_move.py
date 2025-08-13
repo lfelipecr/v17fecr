@@ -42,15 +42,15 @@ class AccountMove(models.Model):
                                                   'payment_method_id', compute="_compute_l10n_cr_payment_method_ids",
                                                   string="Medio de pago", store=True, readonly=False, precompute=True)
     payment_term_type_id = fields.Many2one("ce.payment.term.type", "Condition Sale",
-                                           compute="_compute_payment_term_type_id", store=True)
+                                           compute="_compute_l10n_cr_payment_term_type_id", store=True)
     amount_discount = fields.Monetary(store=True, readonly=True, compute='_compute_amount',
                                       tracking=True)
     QR_code = fields.Binary(string="QR", related="document_id.QR_code")
     xml_amount_total = fields.Monetary(string="Monto total de documento")
     xml_amount_tax = fields.Monetary(string="Monto total de impuestos")
-    is_exportation = fields.Boolean(string="Exportation Invoice", compute="_compute_is_exportation", store=True)
+    is_exportation = fields.Boolean(string="Exportation Invoice", compute="_compute_l10n_cr_is_exportation", store=True)
     l10n_cr_is_rep = fields.Boolean(string="Electronic Payment Receipt", compute="_compute_l10n_cr_is_rep", store=True)
-    currency_rate = fields.Float(string="Tipo de cambio", compute='_compute_currency_rate', readonly=False, store=True)
+    currency_rate = fields.Float(string="Tipo de cambio", compute='_compute_l10n_cr_currency_rate', readonly=False, store=True)
     voucher_type_id = fields.Many2one("ce.voucher.type", string="Voucher Type", compute='_compute_l10n_cr_voucher_type',
                                       store=True, readonly=False, auto_join=True, index=True)
     l10n_cr_available_voucher_type_ids = fields.Many2many('ce.voucher.type',
@@ -100,7 +100,7 @@ class AccountMove(models.Model):
             move.l10n_cr_has_exoneration = True if move.partner_id.l10n_cr_exoneration_authorization else False
 
     @api.depends("journal_id", "voucher_type_id")
-    def _compute_is_exportation(self):
+    def _compute_l10n_cr_is_exportation(self):
         for rec in self.filtered(lambda x: x.journal_id and x.journal_id.l10n_cr_fiscal_journal):
             rec.is_exportation = rec.voucher_type_id and rec.voucher_type_id.code == '09' or False
 
@@ -122,19 +122,15 @@ class AccountMove(models.Model):
         for rec in self.filtered(lambda x: x.journal_id and x.company_id.country_id == self.env.ref("base.cr")
                                            and x.journal_id.l10n_cr_fiscal_journal):
             domain = []
-
             if rec.move_type in ['out_refund', 'in_refund']:
                 internal_types = ['credit_note']
             else:
                 internal_types = ['invoice', 'debit_note']
-
             domain.append(('internal_type', 'in', internal_types))
-
             if rec.move_type == 'out_invoice':
                 domain.append(('move_type', '=?', 'out_invoice'))
             elif rec.move_type == 'in_invoice':
                 domain.append(('move_type', '=?', 'in_invoice'))
-
             voucher_types = self.env["ce.voucher.type"].search(domain)
             rec.l10n_cr_available_voucher_type_ids = voucher_types
 
@@ -191,7 +187,7 @@ class AccountMove(models.Model):
                 inv.amount_tax = amount_tax
 
     @api.depends("invoice_payment_term_id")
-    def _compute_payment_term_type_id(self):
+    def _compute_l10n_cr_payment_term_type_id(self):
         for record in self:
             if record.invoice_payment_term_id:
                 record.payment_term_type_id = record.invoice_payment_term_id.payment_type_id
@@ -207,7 +203,7 @@ class AccountMove(models.Model):
                 move.l10n_cr_payment_method_ids = [Command.set(default_payment_methods.ids)]
 
     @api.depends('currency_id', 'company_id')
-    def _compute_currency_rate(self):
+    def _compute_l10n_cr_currency_rate(self):
         for record in self:
             if record.is_invoice(include_receipts=False) and record.l10n_cr_fiscal_journal and record.currency_id:
                 date = record.invoice_date or record.date or fields.Date.context_today(record)
@@ -344,7 +340,6 @@ class AccountMove(models.Model):
         dmy = now_cr.strftime("%d%m%y")
         cedula = self.env["ce.document"].get_partner_vat(self.company_id.partner_id)
         security_code = str(random.randint(1, 99999999)).zfill(8)
-
         if self.l10n_cr_situation == 'normal':
             situation = '1'
         elif self.l10n_cr_situation == 'contingency':
@@ -359,12 +354,10 @@ class AccountMove(models.Model):
             if recreate:
                 self.l10n_cr_document_number = terminal_id.gen_numeracion_consecutiva(self.voucher_type_id)
                 self.l10n_cr_document_name = self.gen_key_numeric(self.l10n_cr_document_number)
-
             Document = self.env['ce.document']
             default_data = (Document.with_context(force_economic_activity=self.economic_activity_id.id).
                             default_get(
                 ['state', 'company_id', 'l10n_cr_situation', 'ind_state', 'economic_activity_id']))
-
             default_data.update(
                 invoice_id=self.id,
                 terminal_id=terminal_id.id,
@@ -381,16 +374,12 @@ class AccountMove(models.Model):
                 default_data.update({'invoice_type': self.env.context["invoice_type"]})
             else:
                 default_data.update({'invoice_type': self.move_type})
-
             if self.l10n_cr_buyer_activity_id:
                 default_data.update({'l10n_cr_buyer_activity_id': self.l10n_cr_buyer_activity_id.id})
-
             default_data.update(self._prepare_document_additional_values())
             doc_id = Document.create(default_data)
-
             if self.date_issue_ref:
                 doc_id.date_issue_ref = self.date_issue_ref or None
-
             self.document_id = doc_id.id
             doc_id.action_gen_xml(reference_nc)
             return doc_id
@@ -413,7 +402,6 @@ class AccountMove(models.Model):
             company_id = self.company_id.id
             ref_type = self.env['ce.reference.document'].search([('code', '=', '10')], limit=1)
             ref_code = self.env['ce.reference.code'].search([('code', '=', '01')], limit=1)
-
             ref_doc_vals = {
                 'name': 'Sustituye factura rechazada por MH',
                 'ref_doctype': ref_type.id,
@@ -429,7 +417,6 @@ class AccountMove(models.Model):
                                                             recreate=True)
             else:
                 write_status = self.l10n_cr_create_document(terminal_id=self.terminal_id, recreate=True)
-
             if write_status:
                 self.document_id.write({'ref_ids': [Command.create(ref_doc_vals)], "is_ref": True})
 
@@ -439,7 +426,7 @@ class AccountMove(models.Model):
         return self.env.ref('l10n_cr_invoice.account_invoices_rollo').report_action(self)
 
     @api.constrains("state", "voucher_type_id", "partner_id")
-    def validate_voucher_type(self):
+    def validate_l10n_cr_voucher_type(self):
         for inv in self.filtered(lambda i: i.move_type == "out_invoice" and i.state == "posted" and i.l10n_cr_fiscal_journal):
             if inv.voucher_type_id.code == '01':
                 if inv.partner_id.identification_id and inv.partner_id.identification_id.code == '05':
