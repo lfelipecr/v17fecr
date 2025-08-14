@@ -58,7 +58,6 @@ class AccountMove(models.Model):
             return False
 
         attachments = self.attachment_ids.filtered(lambda l: l.mimetype in ['application/xml', 'text/xml', 'text/plain'])
-
         if not attachments:
             attachments = []
             attachments_zip = self.attachment_ids.filtered(lambda l: l.mimetype in ['application/zip'])
@@ -107,10 +106,12 @@ class AccountMove(models.Model):
 
             if ce_version == '4.4':
                 docu, partner_id, tipo, tipo_xml = self.l10n_cr_prepare_document(tipo_xml, attachment, xml_bytes)
-                self._l10_cr_update_invoice_model(docu, partner_id, tipo, tipo_xml)
+                if docu:
+                    self._l10_cr_update_invoice_model(docu, partner_id, tipo, tipo_xml)
             elif ce_version == '4.3':
                 docu, partner_id, tipo, tipo_xml = extractor_43.l10n_cr_prepare_document(self, tipo_xml, attachment, self.move_type)
-                self._l10_cr_update_invoice_model43(docu, partner_id, tipo, tipo_xml)
+                if docu:
+                    self._l10_cr_update_invoice_model43(docu, partner_id, tipo, tipo_xml)
                 # invoice = extractor_43.l10n_cr_create_invoice(self, docu, partner_id, tipo, tipo_xml)
             else:
                 continue
@@ -217,7 +218,6 @@ class AccountMove(models.Model):
         return
 
     def _l10_cr_update_invoice_model43(self, docu, partner_id, tipo, voucher_type_txt):
-        # invoice_vals = self.journal_id._l10n_cr_prepare_invoice_model(docu, partner_id, tipo, voucher_type_txt)
         invoice_vals = extractor_43._l10n_cr_prepare_invoice_model(self, docu, partner_id, tipo, voucher_type_txt)
         invoice_vals['extract_status'] = "success"
         self.write(invoice_vals)
