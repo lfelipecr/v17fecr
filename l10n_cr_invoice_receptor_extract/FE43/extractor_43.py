@@ -346,12 +346,6 @@ def _l10n_cr_prepare_invoice_model(self, docu, partner_id, tipo, voucher_type_tx
     #     if len(journal_pay) == 1:
     #         journal_pay_ids.append(journal_pay.id)
 
-    l10n_cr_payment_method_ids = []
-    for mp in medios_pago:
-        journal_pay = self.env['l10n_cr.payment_method'].search([('code', '=', mp)], limit=1)
-        if len(journal_pay) == 1:
-            l10n_cr_payment_method_ids.append(journal_pay.id)
-
     EconomicActivity = self.env['ce.economic.activity']
     economic_activity_id = EconomicActivity.search([('code', '=', docu.get_CodigoActividad())], limit=1)
 
