@@ -211,11 +211,9 @@ class Document(models.Model):
                                           )
             if self.l10n_cr_buyer_activity_id:
                 cedoc.set_CodigoActividadReceptor(self.l10n_cr_buyer_activity_id.code)
-
             other_charges = self._get_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
-
             cedoc = self._gen_detail_and_summary(cedoc, classdoc)
         if voucher_type_code == '04':
             rootTag = 'TiqueteElectronico'
@@ -234,7 +232,6 @@ class Document(models.Model):
             other_charges = self._get_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
-
             cedoc = self._gen_detail_and_summary(cedoc, classdoc)
         if voucher_type_code == '02':
             rootTag = 'NotaDebitoElectronica'
@@ -253,7 +250,6 @@ class Document(models.Model):
             other_charges = self._get_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
-
             cedoc = self._gen_detail_and_summary(cedoc, classdoc)
             self._add_reference_information(cedoc, classdoc, reference_nc)
         if voucher_type_code == '03':
@@ -273,7 +269,6 @@ class Document(models.Model):
             other_charges = self._get_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
-
             cedoc = self._gen_detail_and_summary(cedoc, classdoc)
             self._add_reference_information(cedoc, classdoc, reference_nc)
         if voucher_type_code == '08':
@@ -294,7 +289,6 @@ class Document(models.Model):
             other_charges = self._get_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
-
             cedoc = self._gen_detail_and_summary(cedoc, classdoc)
             self._add_reference_information(cedoc, classdoc, None)
         if voucher_type_code == '09':
@@ -313,7 +307,6 @@ class Document(models.Model):
             other_charges = self._get_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
-
             receiver = self.gen_receptor(classdoc)
             cedoc = self._gen_detail_and_summary(cedoc, classdoc)
             cedoc.set_Receptor(receiver)
@@ -337,12 +330,9 @@ class Document(models.Model):
             other_charges = self._get_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
-
             cedoc = self._gen_detail_and_summary_rep(cedoc, classdoc)
             self._add_reference_information(cedoc, classdoc, None)
-
         self.set_additional_vals(cedoc, classdoc)
-
         xmlType = VOUCHER_TYPE_XMLNS[voucher_type_code]
         ns = HACIENDA_NAMESPACE_URL + xmlType + '"'
         file = tempfile.NamedTemporaryFile(delete=False)

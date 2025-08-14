@@ -128,7 +128,6 @@ class HaciendaApi:
             # enviando solicitud post y guardando la respuesta como un objeto json
             response = requests.request("POST", endpoint, data=data, headers=headers)
             response_json = response.json()
-
             if 200 <= response.status_code <= 299:
                 token_hacienda = response_json.get('access_token')
             else:
@@ -157,7 +156,6 @@ class HaciendaApi:
 
         em_ident = doc.company_id.partner_id.identification_id.code
         em_vat = doc.company_id.partner_id.vat
-
         if doc.partner_id:
             rec_ident = doc.partner_id.identification_id.code
             rec_vat = doc.partner_id.vat
