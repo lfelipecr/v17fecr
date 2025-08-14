@@ -7,6 +7,7 @@ from odoo.addons.l10n_cr_invoice.models import FE
 from odoo.addons.l10n_cr_invoice.models import NC
 from odoo.addons.l10n_cr_invoice.models import ND
 from odoo.addons.l10n_cr_invoice_receptor.models.account_journal import L10N_CR_VOUCHER_TYPE_MAP
+from ..FE43 import extractor_43
 from odoo.addons.l10n_cr_invoice.hacienda_api import HACIENDA_VERSION, get_economic_activities
 from . import api_import_mail
 from odoo import SUPERUSER_ID
@@ -15,7 +16,6 @@ import xml.etree.ElementTree as ET
 from lxml import etree
 import base64
 import tempfile
-import os
 import pathlib
 import logging
 _logger = logging.getLogger(__name__)
@@ -111,7 +111,6 @@ class AccountMove(models.Model):
             elif ce_version == '4.3':
                 docu, partner_id, tipo, tipo_xml = extractor_43.l10n_cr_prepare_document(self, tipo_xml, attachment, self.move_type)
                 self._l10_cr_update_invoice_model43(docu, partner_id, tipo, tipo_xml)
-                a = 12
                 # invoice = extractor_43.l10n_cr_create_invoice(self, docu, partner_id, tipo, tipo_xml)
             else:
                 continue

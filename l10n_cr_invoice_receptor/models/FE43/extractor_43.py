@@ -311,8 +311,8 @@ def _l10n_cr_prepare_invoice_model(self, docu, partner_id, tipo, voucher_type_tx
     move_type = self._context.get("default_move_type", "in_invoice")
     company_id = self.company_id
     invoice_type = move_type
-    if tipo == '03':
-        invoice_type = 'in_refund'
+    # if tipo == '03':
+    #     invoice_type = 'in_refund'
 
     plazo_credito = docu.get_PlazoCredito()
     medios_pago = docu.get_MedioPago()
@@ -340,11 +340,17 @@ def _l10n_cr_prepare_invoice_model(self, docu, partner_id, tipo, voucher_type_tx
     issue_date = docu.get_FechaEmision()
     condicion_venta = docu.get_CondicionVenta()
 
-    journal_pay_ids = []
+    # journal_pay_ids = []
+    # for mp in medios_pago:
+    #     journal_pay = self.env['account.journal'].search([('code_cr', '=', mp)], limit=1)
+    #     if len(journal_pay) == 1:
+    #         journal_pay_ids.append(journal_pay.id)
+
+    l10n_cr_payment_method_ids = []
     for mp in medios_pago:
-        journal_pay = self.env['account.journal'].search([('code_cr', '=', mp)], limit=1)
+        journal_pay = self.env['l10n_cr.payment_method'].search([('code', '=', mp)], limit=1)
         if len(journal_pay) == 1:
-            journal_pay_ids.append(journal_pay.id)
+            l10n_cr_payment_method_ids.append(journal_pay.id)
 
     EconomicActivity = self.env['ce.economic.activity']
     economic_activity_id = EconomicActivity.search([('code', '=', docu.get_CodigoActividad())], limit=1)
@@ -373,6 +379,7 @@ def _l10n_cr_prepare_invoice_model(self, docu, partner_id, tipo, voucher_type_tx
         voucher_type_id = self.env.ref('l10n_cr_invoice.voucher_01')
     elif tipo == '03':
         voucher_type_id = self.env.ref('l10n_cr_invoice.voucher_03')
+        invoice_type = 'in_refund'
     else:
         voucher_type_id = self.env.ref('l10n_cr_invoice.voucher_02')
 
@@ -406,9 +413,8 @@ def _l10n_cr_prepare_invoice_model(self, docu, partner_id, tipo, voucher_type_tx
                                                                   limit=1)
         invoice_vals.update({"invoice_payment_term_id": payment_term_id.id})
 
-    if journal_pay_ids:
-        invoice_vals['journal_pay_ids'] = [(6, 0, journal_pay_ids)]
-
+    # if journal_pay_ids:
+    #     invoice_vals['journal_pay_ids'] = [(6, 0, journal_pay_ids)]
     if (docu.get_ResumenFactura().get_CodigoTipoMoneda()
             and docu.get_ResumenFactura().get_CodigoTipoMoneda().get_CodigoMoneda() != 'CRC'):
         _l10n_cr_gen_otra_mondeda(docu, invoice_vals)
