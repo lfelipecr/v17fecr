@@ -26,9 +26,10 @@ class AccountMoveLine(models.Model):
     def _compute_l10n_cr_has_exoneration(self):
         for line in self:
             line.l10n_cr_has_exoneration = False
-            if line.move_id.partner_id.l10n_cr_exoneration_authorization and line.product_id and line.product_id.product_cabys_id:
+            product_id = line.product_id
+            if line.move_id.partner_id.l10n_cr_exoneration_authorization and line.product_id and product_id.product_cabys_id:
                 allowed_cabys = line.partner_id.l10n_cr_allowed_cabys_ids
-                if allowed_cabys.filtered(lambda x: x.exoneration_code and x.exoneration_code in line.product_id.product_cabys_id.code):
+                if allowed_cabys.filtered(lambda x: x.exoneration_code and x.exoneration_code in product_id.product_cabys_id.code):
                     line.l10n_cr_has_exoneration = True
 
     # extends
