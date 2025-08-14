@@ -269,7 +269,6 @@ class AccountMove(models.Model):
                     # Si no hay terminal en la factura, se establece la primera terminal activa de la compañia.
                     terminal_id = self.env["ce.terminal"].search([('company_id', '=', inv.company_id.id),
                                                                   ('state', '=', 'active')], limit=1)
-
                     if not terminal_id:
                         raise ValidationError(_("There is not active Terminal"))
 
