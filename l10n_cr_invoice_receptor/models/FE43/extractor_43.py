@@ -340,11 +340,11 @@ def _l10n_cr_prepare_invoice_model(self, docu, partner_id, tipo, voucher_type_tx
     issue_date = docu.get_FechaEmision()
     condicion_venta = docu.get_CondicionVenta()
 
-    journal_pay_ids = []
-    for mp in medios_pago:
-        journal_pay = self.env['account.journal'].search([('code_cr', '=', mp)], limit=1)
-        if len(journal_pay) == 1:
-            journal_pay_ids.append(journal_pay.id)
+    # journal_pay_ids = []
+    # for mp in medios_pago:
+    #     journal_pay = self.env['account.journal'].search([('code_cr', '=', mp)], limit=1)
+    #     if len(journal_pay) == 1:
+    #         journal_pay_ids.append(journal_pay.id)
 
     EconomicActivity = self.env['ce.economic.activity']
     economic_activity_id = EconomicActivity.search([('code', '=', docu.get_CodigoActividad())], limit=1)
@@ -406,8 +406,8 @@ def _l10n_cr_prepare_invoice_model(self, docu, partner_id, tipo, voucher_type_tx
                                                                   limit=1)
         invoice_vals.update({"invoice_payment_term_id": payment_term_id.id})
 
-    if journal_pay_ids:
-        invoice_vals['journal_pay_ids'] = [(6, 0, journal_pay_ids)]
+    # if journal_pay_ids:
+    #     invoice_vals['journal_pay_ids'] = [(6, 0, journal_pay_ids)]
 
     if (docu.get_ResumenFactura().get_CodigoTipoMoneda()
             and docu.get_ResumenFactura().get_CodigoTipoMoneda().get_CodigoMoneda() != 'CRC'):
