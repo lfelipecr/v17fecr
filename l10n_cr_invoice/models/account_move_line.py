@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-from odoo import models, fields, api, _, Command
+from odoo import models, fields, api, _
 L10N_CR_DESCRIPTION_DISCOUNT_TYPE_CODE = [
     ('01', 'Descuento por Regalía'),
     ('02', 'Descuento por Regalía IVA Cobrado al Cliente'),
@@ -19,7 +19,7 @@ class AccountMoveLine(models.Model):
     _inherit = "account.move.line"
 
     l10n_cr_discount_type_code = fields.Selection(selection=L10N_CR_DESCRIPTION_DISCOUNT_TYPE_CODE,
-                                                  string="Discount Type Code", help="NOTA 20: ANEXOS y ESTRCUTURAS",)
+                                                  string="Discount Type Code", help="NOTA 20: ANEXOS y ESTRCUTURAS")
     l10n_cr_has_exoneration = fields.Boolean(compute="_compute_l10n_cr_has_exoneration", string="Has Exoneration")
 
     @api.depends('move_id.partner_id', 'product_id')

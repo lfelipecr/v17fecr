@@ -118,11 +118,9 @@
                 </page>
             </xpath>
             <xpath expr="//form/sheet/notebook/page/field[@name='invoice_line_ids']/list/field[@name='discount']" position="after">
-                <field name="l10n_cr_has_exoneration" optional="hide"/>
-            </xpath>
-            <xpath expr="//form/sheet/notebook/page/field[@name='invoice_line_ids']/list/field[@name='discount']" position="after">
                 <field name="l10n_cr_discount_type_code" optional="hide"
                     required="discount != 0"/>
+                <field name="l10n_cr_has_exoneration" optional="hide"/>
             </xpath>
         </field>
     </record>
