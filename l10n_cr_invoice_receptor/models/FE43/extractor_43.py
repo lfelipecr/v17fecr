@@ -11,7 +11,6 @@ from odoo.addons.l10n_cr_invoice.hacienda_api import get_economic_activities
 import tempfile
 import subprocess
 import logging
-import os
 import json
 
 _logger = logging.getLogger(__name__)
