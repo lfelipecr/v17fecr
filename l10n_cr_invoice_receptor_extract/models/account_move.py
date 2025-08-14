@@ -111,7 +111,6 @@ class AccountMove(models.Model):
             elif ce_version == '4.3':
                 docu, partner_id, tipo, tipo_xml = extractor_43.l10n_cr_prepare_document(self, tipo_xml, attachment, self.move_type)
                 self._l10_cr_update_invoice_model43(docu, partner_id, tipo, tipo_xml)
-                a = 12
                 # invoice = extractor_43.l10n_cr_create_invoice(self, docu, partner_id, tipo, tipo_xml)
             else:
                 continue
