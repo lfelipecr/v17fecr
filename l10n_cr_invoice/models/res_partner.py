@@ -170,6 +170,6 @@ class ResPartnerCabysLine(models.Model):
 
     @api.onchange("product_id")
     def onchange_product_id(self):
-        if self.product_id and self.product_id.cabys_code:
-            self.cabys_code = self.product_id.cabys_code
-            self.exoneration_code = self.product_id.cabys_code
+        if self.product_id and self.product_id.product_cabys_id:
+            self.cabys_code = self.product_id.product_cabys_id.code
+            self.exoneration_code = self.product_id.product_cabys_id.code
