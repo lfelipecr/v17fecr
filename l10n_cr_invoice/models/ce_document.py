@@ -846,10 +846,10 @@ class Document(models.Model):
                 )
                 if self.voucher_type_code in ["01", "04"]:
                     item.set_ImpuestoAsumidoEmisorFabrica(0.00)
-                if self.voucher_type_code not in ["10"]  and product_id.product_cabys_id.code != '0000000000000':
+                if self.voucher_type_code not in ["10"] and product_id.product_cabys_id.code != '0000000000000':
                     item.set_CodigoCABYS(product_id.product_cabys_id.code)
                 self.set_item_additional_vals(line, item, cedoc, classdoc)
-                if product_id.type == 'combo' and product_id.combo_ids:
+                if self.voucher_type_code not in ["08", "10"] and product_id.type == 'combo' and product_id.combo_ids:
                     surtido_detail = self._gen_surtido_detail(line, item, cedoc, classdoc)
                     item.set_DetalleSurtido(surtido_detail)
                 if self.voucher_type_code == "09":
