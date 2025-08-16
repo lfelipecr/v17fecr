@@ -769,7 +769,6 @@ class Document(models.Model):
         detail = classdoc.DetalleServicioType()
         currency = self.currency_id
         total_discount = 0.0
-
         if self.invoice_id:
             lines = self.invoice_id.invoice_line_ids
             _date = self.invoice_id.invoice_date
@@ -833,6 +832,7 @@ class Document(models.Model):
                             f"El producto {product_id.name} carece de Codigo CABYS, no se puede generar XML. Origen: {self.get_origin_name()}")
                     raise ValidationError(
                         f"El producto {product_id.name} carece de Codigo CABYS, no se puede generar XML. Origen: {self.get_origin_name()}")
+
                 # if product_id.product_cabys_id and len(product_id.product_cabys_id.code) < 13:
                 #     raise UserError(
                 #         f"El codigo CABYS {product_id.product_cabys_id.code} del producto {product_id.name} debe tener minimo 13 digitos para poder ser aceptado por Hacienda, "
@@ -849,6 +849,9 @@ class Document(models.Model):
                 if self.voucher_type_code not in ["10"] and product_id.product_cabys_id.code != '0000000000000':
                     item.set_CodigoCABYS(product_id.product_cabys_id.code)
                 self.set_item_additional_vals(line, item, cedoc, classdoc)
+                if self.voucher_type_code not in ["08", "10"] and product_id.type == 'combo' and product_id.combo_ids:
+                    surtido_detail = self._gen_surtido_detail(line, item, cedoc, classdoc)
+                    item.set_DetalleSurtido(surtido_detail)
                 if self.voucher_type_code == "09":
                     if product_id.l10n_sv_tariff_item and len(product_id.l10n_sv_tariff_item) < 12:
                         raise UserError(
@@ -1034,6 +1037,83 @@ class Document(models.Model):
         cedoc.set_ResumenFactura(summary)
         return cedoc
 
+    def _gen_surtido_detail(self, line, item, cedoc, classdoc):
+        detail_surtido = classdoc.DetalleSurtido()
+        for combo in line.product_id.combo_ids:
+            for combo_item in combo.combo_item_ids:
+                item = classdoc.LineaDetalleSurtido(
+                    CodigoCABYSSurtido=combo_item.product_id.product_cabys_id.code,
+                    CantidadSurtido=1,
+                    UnidadMedidaSurtido=combo_item.product_id.product_tmpl_id.uom_id.code,
+                    DetalleSurtido=combo_item.product_id.name,
+                    PrecioUnitarioSurtido=combo_item.lst_price,
+                    # PrecioUnitarioSurtido=combo_item.product_id.list_price,
+                )
+                item.set_MontoTotalSurtido(item.get_CantidadSurtido() * item.get_PrecioUnitarioSurtido())
+                item.set_SubTotalSurtido(item.get_MontoTotalSurtido())
+                item.set_BaseImponibleSurtido(item.get_MontoTotalSurtido())
+                impuesto_surtido = classdoc.ImpuestoSurtido(CodigoImpuestoSurtido="01",
+                                                            CodigoTarifaIVASurtido="08",
+                                                            TarifaSurtido=13.0,
+                                                            MontoImpuestoSurtido=item.get_BaseImponibleSurtido() * 0.13,
+                                                            )
+                item.add_ImpuestoSurtido(impuesto_surtido)
+                detail_surtido.add_LineaDetalleSurtido(item)
+
+        return detail_surtido
+
+    def get_desglose_impuesto_data(self, cedoc=None, classdoc=None):
+        """Obtiene el resumen impuestos por lineas de detalle.
+
+        :return: {
+            'tax_code': '01',    # Codigo
+            'iva_tax_rate_code': '08',    # CodigoTarifaIVA
+            'amount_total'    : 130.0,    # TotalMontoImpuesto
+        }
+        """
+
+        tax_total_values = {}
+        detail_lines = cedoc.get_DetalleServicio().get_LineaDetalle()
+        for line in detail_lines:
+            for tax in line.get_Impuesto():
+                tax_code = tax.get_Codigo()
+                iva_tax_rate_code = tax.get_CodigoTarifaIVA()
+                amount_total = tax.get_Monto()
+                tax_iva_id = self.env["account.tax"].search([('code_cr', '=', tax_code),
+                                                             ('iva_tax_rate', '=', iva_tax_rate_code),
+                                                             ('company_id', 'parent_of', self.company_id.ids),
+                                                             ('country_id', '=', self.env.ref("base.cr").id)
+                                                             ], limit=1)
+                if self.voucher_type_code in ["09", "10"]:
+                    if tax_iva_id.id not in tax_total_values:
+                        tax_total_values[tax_iva_id.id] = {
+                            'tax_code': tax_code,
+                            'iva_tax_rate_code': iva_tax_rate_code,
+                            'amount_total': amount_total,
+                        }
+                    else:
+                        tax_total_values[tax_iva_id.id]['amount_total'] += amount_total
+                elif not tax.get_Exoneracion():
+                    if tax_iva_id.id not in tax_total_values:
+                        tax_total_values[tax_iva_id.id] = {
+                            'tax_code': tax_code,
+                            'iva_tax_rate_code': iva_tax_rate_code,
+                            'amount_total': amount_total,
+                        }
+                    else:
+                        tax_total_values[tax_iva_id.id]['amount_total'] += amount_total
+                else:
+                    if tax_iva_id.id not in tax_total_values:
+                        tax_total_values[tax_iva_id.id] = {
+                            'tax_code': tax_code,
+                            'iva_tax_rate_code': iva_tax_rate_code,
+                            'amount_total': line.get_ImpuestoNeto(),
+                        }
+                    else:
+                        tax_total_values[tax_iva_id.id]['amount_total'] += line.get_ImpuestoNeto()
+
+        return tax_total_values
+
     def _gen_detail_and_summary_rep(self, cedoc, classdoc):
         """Detalle y Resumen
 
@@ -1100,14 +1180,6 @@ class Document(models.Model):
                 price_unit = round(price_unit_untaxed, 5)
                 base_line = abs(round(price_unit * quantity, 5))
                 item.set_MontoTotal(base_line)
-                # if line.discount > 0:
-                #     discount_amount = price_unit * quantity * line.discount / 100
-                #     total_discount += discount_amount
-                #     discount = classdoc.DescuentoType(MontoDescuento=discount_amount,
-                #                                       CodigoDescuento=line.l10n_cr_discount_type_code or "07",
-                #                                       NaturalezaDescuento=L10N_CR_DESCRIPTION_DISCOUNT_TYPE_CODE_MAP[line.l10n_cr_discount_type_code])
-                #     item.add_Descuento(discount)
-
                 subtotal_line = base_line - discount_amount
                 base_subtotal += subtotal_line
                 item.set_SubTotal(abs(subtotal_line))
@@ -1128,7 +1200,6 @@ class Document(models.Model):
                     impuesto.set_Monto(abs(monto_impuesto))
                     if self.voucher_type_id.code not in ['09', '10']:
                         impuesto_neto += (0
-                                          # if line.l10n_cr_has_exoneration and self.invoice_id.exoneration_id.purchase_amount == 100.00
                                           if self.invoice_id
                                              and line.l10n_cr_has_exoneration
                                              and self.partner_id.l10n_cr_percentage_exoneration == 100.00
@@ -1182,58 +1253,6 @@ class Document(models.Model):
             abs(summary.get_TotalVentaNeta() + summary.get_TotalImpuesto()))
         cedoc.set_ResumenFactura(summary)
         return cedoc
-
-    def get_desglose_impuesto_data(self, cedoc=None, classdoc=None):
-        """Obtiene el resumen impuestos por lineas de detalle.
-
-        :return: {
-            'tax_code': '01',    # Codigo
-            'iva_tax_rate_code': '08',    # CodigoTarifaIVA
-            'amount_total'    : 130.0,    # TotalMontoImpuesto
-        }
-        """
-
-        tax_total_values = {}
-        detail_lines = cedoc.get_DetalleServicio().get_LineaDetalle()
-        for line in detail_lines:
-            for tax in line.get_Impuesto():
-                tax_code = tax.get_Codigo()
-                iva_tax_rate_code = tax.get_CodigoTarifaIVA()
-                amount_total = tax.get_Monto()
-                tax_iva_id = self.env["account.tax"].search([('code_cr', '=', tax_code),
-                                                             ('iva_tax_rate', '=', iva_tax_rate_code),
-                                                             ('company_id', 'parent_of', self.company_id.ids),
-                                                             ('country_id', '=', self.env.ref("base.cr").id)
-                                                             ], limit=1)
-                if self.voucher_type_code in ["09", "10"]:
-                    if tax_iva_id.id not in tax_total_values:
-                        tax_total_values[tax_iva_id.id] = {
-                            'tax_code': tax_code,
-                            'iva_tax_rate_code': iva_tax_rate_code,
-                            'amount_total': amount_total,
-                        }
-                    else:
-                        tax_total_values[tax_iva_id.id]['amount_total'] += amount_total
-                elif not tax.get_Exoneracion():
-                    if tax_iva_id.id not in tax_total_values:
-                        tax_total_values[tax_iva_id.id] = {
-                            'tax_code': tax_code,
-                            'iva_tax_rate_code': iva_tax_rate_code,
-                            'amount_total': amount_total,
-                        }
-                    else:
-                        tax_total_values[tax_iva_id.id]['amount_total'] += amount_total
-                else:
-                    if tax_iva_id.id not in tax_total_values:
-                        tax_total_values[tax_iva_id.id] = {
-                            'tax_code': tax_code,
-                            'iva_tax_rate_code': iva_tax_rate_code,
-                            'amount_total': line.get_ImpuestoNeto(),
-                        }
-                    else:
-                        tax_total_values[tax_iva_id.id]['amount_total'] += line.get_ImpuestoNeto()
-
-        return tax_total_values
 
     def get_payment_way(self, cedoc=None, classdoc=None):
         """ Medios de pagos usados.
@@ -1301,11 +1320,9 @@ class Document(models.Model):
             if self.invoice_id and self.invoice_id.cod_doc_ref != '13':
                 info_reference.set_Codigo(self.invoice_id.cod_referencia_id.code or "01")
                 info_reference.set_Razon(self.invoice_id.reason_ref or "Anulacion")
-
             if info_reference.get_TipoDoc() == "99":
                 info_reference.set_TipoDocRefOTRO("DOCUMENTO INTERNO")
                 info_reference.set_CodigoReferenciaOTRO("DOCUMENTO INTERNO REFERENCIA")
-
         elif self.invoice_id and self.voucher_type_code == '08':
             info_reference.set_TipoDoc("16")
             info_reference.set_Numero(self.invoice_id.ref or 'SN')
@@ -1456,7 +1473,7 @@ class Document(models.Model):
         xml_f = open(signed_filename, 'rb')
         xml_file = xml_f.read()
         xml_encoded = bytes(xml_file)
-        subprocess.call(['rm', '-f', signed_filename])
+        # subprocess.call(['rm', '-f', signed_filename])
         hacienda_api = HaciendaApi(company_id=self.company_id)
         try:
             xml_signed = hacienda_api.generate_signature(xml_encoded, HACIENDA_RESOLUTION_URL)
@@ -1685,7 +1702,6 @@ class Document(models.Model):
                     continue
 
                 _set_attachment_data(doc, email_template, voucher_type_name)
-            # else:
             if not doc.partner_id.email:
                 doc.state_mail = 'not_mail'
                 doc.message_post(subject='Email', body=f'{voucher_type_name} no enviado, la empresa no tiene email')
