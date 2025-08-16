@@ -2015,11 +2015,9 @@ class LineaDetalleType(GeneratedsSuper):
     superclass = None
 
     def __init__(self, NumeroLinea, Cantidad, CodigoCABYS=None, BaseImponible=None, ImpuestoAsumidoEmisorFabrica=None,
-                 CodigoComercial=None, UnidadMedida=None,
-                 UnidadMedidaComercial=None, Detalle=None, RegistroMedicamento=None, FormaFarmaceutica=None,
-                 DetalleSurtido=None,
-                 PrecioUnitario=None, MontoTotal=0.00, Descuento=None, SubTotal=None,
-                 Impuesto=None, ImpuestoNeto=None, MontoTotalLinea=None):
+                 CodigoComercial=None, UnidadMedida=None, UnidadMedidaComercial=None, Detalle=None,
+                 RegistroMedicamento=None, FormaFarmaceutica=None, DetalleSurtido=None, PrecioUnitario=None,
+                 MontoTotal=0.00, Descuento=None, SubTotal=None, Impuesto=None, ImpuestoNeto=None, MontoTotalLinea=None):
         self.original_tagname_ = None
         self.NumeroLinea = NumeroLinea
         self.CodigoCABYS = CodigoCABYS
@@ -2511,7 +2509,10 @@ class LineaDetalleSurtido(GeneratedsSuper):
         self.DescuentoSurtido = DescuentoSurtido
         self.SubTotalSurtido = SubTotalSurtido
         self.BaseImponibleSurtido = BaseImponibleSurtido
-        self.ImpuestoSurtido = ImpuestoSurtido
+        if ImpuestoSurtido is None:
+            self.ImpuestoSurtido = []
+        else:
+            self.ImpuestoSurtido = ImpuestoSurtido
 
     # def factory(*args_, **kwargs_):
     #     if CurrentSubclassModule_ is not None:
@@ -2585,6 +2586,15 @@ class LineaDetalleSurtido(GeneratedsSuper):
 
     def set_ImpuestoSurtido(self, ImpuestoSurtido):
         self.ImpuestoSurtido = ImpuestoSurtido
+
+    def add_ImpuestoSurtido(self, value):
+        self.ImpuestoSurtido.append(value)
+
+    def insert_ImpuestoSurtido_at(self, index, value):
+        self.ImpuestoSurtido.insert(index, value)
+
+    def replace_ImpuestoSurtido_at(self, index, value):
+        self.ImpuestoSurtido[index] = value
 
     def hasContent_(self):
         if (
@@ -2672,9 +2682,8 @@ class LineaDetalleSurtido(GeneratedsSuper):
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<BaseImponibleSurtido>%s</BaseImponibleSurtido>%s' % (
                 self.gds_format_float(self.BaseImponibleSurtido, input_name='SubTotalSurtido'), eol_)).encode()))
-        if self.ImpuestoSurtido is not None:
-            self.ImpuestoSurtido.export(outfile, level, namespace_, name_='ImpuestoSurtido',
-                                        pretty_print=pretty_print)
+        for ImpuestoSurtido_ in self.ImpuestoSurtido:
+            ImpuestoSurtido_.export(outfile, level, namespace_, name_='ImpuestoSurtido', pretty_print=pretty_print)
 
     # def build(self, node):
     #     already_processed = set()
@@ -2727,6 +2736,144 @@ class LineaDetalleSurtido(GeneratedsSuper):
     #         self.ImpuestoNeto = child_.text
     #     elif nodeName_ == 'MontoTotalLinea':
     #         self.MontoTotalLinea = child_.text
+
+
+class ImpuestoSurtido(GeneratedsSuper):
+    subclass = None
+    superclass = None
+
+    def __init__(self, CodigoImpuestoSurtido=None, CodigoTarifaIVASurtido=None, TarifaSurtido=None,
+                 MontoImpuestoSurtido=None):
+        self.original_tagname_ = None
+        self.CodigoImpuestoSurtido = CodigoImpuestoSurtido
+        self.CodigoTarifaIVASurtido = CodigoTarifaIVASurtido
+        self.TarifaSurtido = TarifaSurtido
+        self.MontoImpuestoSurtido = MontoImpuestoSurtido
+
+    def factory(*args_, **kwargs_):
+        if CurrentSubclassModule_ is not None:
+            subclass = getSubclassFromModule_(
+                CurrentSubclassModule_, ImpuestoType)
+            if subclass is not None:
+                return subclass(*args_, **kwargs_)
+        if ImpuestoType.subclass:
+            return ImpuestoType.subclass(*args_, **kwargs_)
+        else:
+            return ImpuestoType(*args_, **kwargs_)
+
+    factory = staticmethod(factory)
+
+    def get_CodigoImpuestoSurtido(self):
+        return self.CodigoImpuestoSurtido
+
+    def set_CodigoImpuestoSurtido(self, CodigoImpuestoSurtido):
+        self.CodigoImpuestoSurtido = CodigoImpuestoSurtido
+
+    def get_CodigoTarifaIVASurtido(self):
+        return self.CodigoTarifaIVASurtido
+
+    def set_CodigoTarifaIVASurtido(self, CodigoTarifaIVASurtido):
+        self.CodigoTarifaIVASurtido = CodigoTarifaIVASurtido
+
+    def get_TarifaSurtido(self):
+        return self.TarifaSurtido
+
+    def set_TarifaSurtido(self, TarifaSurtido):
+        self.TarifaSurtido = TarifaSurtido
+
+    def get_MontoImpuestoSurtido(self):
+        return self.MontoImpuestoSurtido
+
+    def set_MontoImpuestoSurtido(self, MontoImpuestoSurtido):
+        self.MontoImpuestoSurtido = MontoImpuestoSurtido
+
+    def hasContent_(self):
+        if (
+                self.CodigoImpuestoSurtido is not None or
+                self.CodigoTarifaIVASurtido is not None or
+                self.TarifaSurtido is not None or
+                self.MontoImpuestoSurtido is not None
+        ):
+            return True
+        else:
+            return False
+
+    def export(self, outfile, level, namespace_='', name_='ImpuestoType', namespacedef_='', pretty_print=True):
+        imported_ns_def_ = GenerateDSNamespaceDefs_.get('ImpuestoType')
+        if imported_ns_def_ is not None:
+            namespacedef_ = imported_ns_def_
+        if pretty_print:
+            eol_ = '\n'
+        else:
+            eol_ = ''
+        if self.original_tagname_ is not None:
+            name_ = self.original_tagname_
+        showIndent(outfile, level, pretty_print)
+        outfile.write(bytes(('<%s%s%s' % (namespace_, name_, namespacedef_ and ' ' + namespacedef_ or '',)).encode()))
+        already_processed = set()
+        self.exportAttributes(outfile, level, already_processed, namespace_, name_='ImpuestoType')
+        if self.hasContent_():
+            outfile.write(bytes(('>%s' % (eol_,)).encode()))
+            self.exportChildren(outfile, level + 1, namespace_='', name_='ImpuestoType', pretty_print=pretty_print)
+            showIndent(outfile, level, pretty_print)
+            outfile.write(bytes(('</%s%s>%s' % (namespace_, name_, eol_)).encode()))
+        else:
+            outfile.write(bytes(('/>%s' % (eol_,)).encode()))
+
+    def exportAttributes(self, outfile, level, already_processed, namespace_='', name_='ImpuestoType'):
+        pass
+
+    def exportChildren(self, outfile, level, namespace_='', name_='ImpuestoType', fromsubclass_=False,
+                       pretty_print=True):
+        if pretty_print:
+            eol_ = '\n'
+        else:
+            eol_ = ''
+        if self.CodigoImpuestoSurtido is not None:
+            showIndent(outfile, level, pretty_print)
+            outfile.write(bytes(('<CodigoImpuestoSurtido>%s</CodigoImpuestoSurtido>%s' % (
+                self.gds_encode(self.gds_format_string(quote_xml(self.CodigoImpuestoSurtido), input_name='CodigoImpuestoSurtido')), eol_)).encode()))
+        if self.CodigoTarifaIVASurtido is not None:
+            showIndent(outfile, level, pretty_print)
+            outfile.write(bytes(('<CodigoTarifaIVASurtido>%s</CodigoTarifaIVASurtido>%s' % (
+                self.gds_encode(self.gds_format_string(quote_xml(self.CodigoTarifaIVASurtido), input_name='CodigoTarifaIVASurtido')),
+                eol_)).encode()))
+        if self.TarifaSurtido is not None:
+            showIndent(outfile, level, pretty_print)
+            outfile.write(bytes(('<TarifaSurtido>%s</TarifaSurtido>%s' % (
+                self.gds_format_float(self.TarifaSurtido, input_name='TarifaSurtido', digits=2), eol_)).encode()))
+        if self.MontoImpuestoSurtido is not None:
+            showIndent(outfile, level, pretty_print)
+            outfile.write(bytes(('<MontoImpuestoSurtido>%s</MontoImpuestoSurtido>%s' % (
+                self.gds_format_float(self.MontoImpuestoSurtido, input_name='MontoImpuestoSurtido'), eol_)).encode()))
+
+    # def build(self, node):
+    #     already_processed = set()
+    #     self.buildAttributes(node, node.attrib, already_processed)
+    #     for child in node:
+    #         nodeName_ = Tag_pattern_.match(child.tag).groups()[-1]
+    #         self.buildChildren(child, node, nodeName_)
+    #     return self
+    #
+    # def buildAttributes(self, node, attrs, already_processed):
+    #     pass
+    #
+    # def buildChildren(self, child_, node, nodeName_, fromsubclass_=False):
+    #     if nodeName_ == 'Codigo':
+    #         self.Codigo = child_.text
+    #     elif nodeName_ == 'CodigoTarifaIVA':
+    #         self.CodigoTarifaIVA = child_.text
+    #     elif nodeName_ == 'Tarifa':
+    #         self.Tarifa = child_.text
+    #     elif nodeName_ == 'FactorIVA':
+    #         self.FactorIVA = child_.text
+    #     elif nodeName_ == 'Monto':
+    #         self.Monto = child_.text
+    #     elif nodeName_ == 'Exoneracion':
+    #         obj_ = ExoneracionType.factory()
+    #         obj_.build(child_)
+    #         self.Exoneracion = obj_
+    #         obj_.original_tagname_ = 'Exoneracion'
 
 
 class ResumenFacturaType(GeneratedsSuper):

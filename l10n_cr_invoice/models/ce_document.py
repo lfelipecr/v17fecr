@@ -849,11 +849,9 @@ class Document(models.Model):
                 if self.voucher_type_code not in ["10"]  and product_id.product_cabys_id.code != '0000000000000':
                     item.set_CodigoCABYS(product_id.product_cabys_id.code)
                 self.set_item_additional_vals(line, item, cedoc, classdoc)
-
                 if product_id.type == 'combo' and product_id.combo_ids:
                     surtido_detail = self._gen_surtido_detail(line, item, cedoc, classdoc)
                     item.set_DetalleSurtido(surtido_detail)
-
                 if self.voucher_type_code == "09":
                     if product_id.l10n_sv_tariff_item and len(product_id.l10n_sv_tariff_item) < 12:
                         raise UserError(
@@ -1047,9 +1045,19 @@ class Document(models.Model):
                     CodigoCABYSSurtido=combo_item.product_id.product_cabys_id.code,
                     CantidadSurtido=1,
                     UnidadMedidaSurtido=combo_item.product_id.product_tmpl_id.uom_id.code,
-                    # UnidadMedidaComercialSurtido=combo_item.product_id.product_tmpl_id.uom_id.code,
                     DetalleSurtido=combo_item.product_id.name,
+                    PrecioUnitarioSurtido=combo_item.lst_price,
+                    # PrecioUnitarioSurtido=combo_item.product_id.list_price,
                 )
+                item.set_MontoTotalSurtido(item.get_CantidadSurtido() * item.get_PrecioUnitarioSurtido())
+                item.set_SubTotalSurtido(item.get_MontoTotalSurtido())
+                item.set_BaseImponibleSurtido(item.get_MontoTotalSurtido())
+                impuesto_surtido = classdoc.ImpuestoSurtido(CodigoImpuestoSurtido="01",
+                                                            CodigoTarifaIVASurtido="08",
+                                                            TarifaSurtido=13.0,
+                                                            MontoImpuestoSurtido=item.get_BaseImponibleSurtido() * 0.13,
+                                                            )
+                item.add_ImpuestoSurtido(impuesto_surtido)
                 detail_surtido.add_LineaDetalleSurtido(item)
 
         return detail_surtido
