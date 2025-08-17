@@ -409,11 +409,11 @@ class AccountJournal(models.Model):
         issue_date = docu.get_FechaEmision()
         condicion_venta = docu.get_CondicionVenta()
 
-        journal_pay_ids = []
-        for mp in medios_pago:
-            journal_pay = self.search([('code_cr', '=', mp)], limit=1)
-            if len(journal_pay) == 1:
-                journal_pay_ids.append(journal_pay.id)
+        # journal_pay_ids = []
+        # for mp in medios_pago:
+        #     journal_pay = self.search([('code_cr', '=', mp)], limit=1)
+        #     if len(journal_pay) == 1:
+        #         journal_pay_ids.append(journal_pay.id)
 
         EconomicActivity = self.env['ce.economic.activity']
         economic_activity_id = EconomicActivity.search([('code', '=', docu.get_CodigoActividad())], limit=1)
@@ -472,8 +472,8 @@ class AccountJournal(models.Model):
                                                                       limit=1)
             invoice_vals.update({"invoice_payment_term_id": payment_term_id.id})
 
-        if journal_pay_ids:
-            invoice_vals['journal_pay_ids'] = [Command.set(journal_pay_ids)]
+        # if journal_pay_ids:
+        #     invoice_vals['journal_pay_ids'] = [Command.set(journal_pay_ids)]
 
         if (docu.get_ResumenFactura().get_CodigoTipoMoneda()
                 and docu.get_ResumenFactura().get_CodigoTipoMoneda().get_CodigoMoneda() != 'CRC'):

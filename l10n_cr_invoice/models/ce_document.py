@@ -1263,7 +1263,13 @@ class Document(models.Model):
 
         payment_methods = []
         if self.invoice_id:
-            payment_methods.append(classdoc.MedioPago(TipoMedioPago="01", TotalMedioPago=abs(self.xml_amount_total)))
+            payment_method_ids = self.invoice_id.l10n_cr_payment_method_ids
+            if payment_method_ids:
+                first_payment = payment_method_ids[0]
+                payment_methods.append(classdoc.MedioPago(TipoMedioPago=first_payment.code,
+                                                          TotalMedioPago=abs(self.xml_amount_total)))
+            else:
+                payment_methods.append(classdoc.MedioPago(TipoMedioPago="01", TotalMedioPago=abs(self.xml_amount_total)))
 
         return payment_methods
 
