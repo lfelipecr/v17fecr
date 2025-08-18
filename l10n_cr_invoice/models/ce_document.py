@@ -1031,7 +1031,9 @@ class Document(models.Model):
         if cedoc.get_OtrosCargos():
             total_other_charges = sum([other.get_MontoCargo() for other in cedoc.get_OtrosCargos()])
             summary.set_TotalOtrosCargos(total_other_charges)
-        summary.set_MedioPago(self.get_payment_way(cedoc, classdoc))
+        if self.payment_term_type_id.code not in ['02', '08', '10']:
+            # Para condición de la venta correspondientes a créditos no aplican medios de pagos.
+            summary.set_MedioPago(self.get_payment_way(cedoc, classdoc))
         summary.set_TotalComprobante(
             abs(summary.get_TotalVentaNeta() + summary.get_TotalImpuesto() + summary.get_TotalOtrosCargos()))
         cedoc.set_ResumenFactura(summary)
@@ -1047,7 +1049,6 @@ class Document(models.Model):
                     UnidadMedidaSurtido=combo_item.product_id.product_tmpl_id.uom_id.code,
                     DetalleSurtido=combo_item.product_id.name,
                     PrecioUnitarioSurtido=combo_item.lst_price,
-                    # PrecioUnitarioSurtido=combo_item.product_id.list_price,
                 )
                 item.set_MontoTotalSurtido(item.get_CantidadSurtido() * item.get_PrecioUnitarioSurtido())
                 item.set_SubTotalSurtido(item.get_MontoTotalSurtido())

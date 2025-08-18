@@ -41,7 +41,7 @@
                 <field name="ind_state" invisible="country_code != 'CR'"/>
             </xpath>
             <xpath expr="//notebook" position="inside">
-                <page string="Información de referencia FE" invisible="country_code != 'CR'">
+                <page string="Información de referencia FE" invisible="country_code != 'CR' or not refunded_order_id">
                     <group>
                         <group>
                             <field name="reference_code_id" readonly="1"/>
