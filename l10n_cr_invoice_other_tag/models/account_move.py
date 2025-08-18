@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-from odoo import models, fields, api, _, Command
+from odoo import models, fields
 
 
 class AccountMove(models.Model):

@@ -211,11 +211,9 @@ class Document(models.Model):
                                           )
             if self.l10n_cr_buyer_activity_id:
                 cedoc.set_CodigoActividadReceptor(self.l10n_cr_buyer_activity_id.code)
-
             other_charges = self._get_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
-
             cedoc = self._gen_detail_and_summary(cedoc, classdoc)
         if voucher_type_code == '04':
             rootTag = 'TiqueteElectronico'
@@ -234,7 +232,6 @@ class Document(models.Model):
             other_charges = self._get_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
-
             cedoc = self._gen_detail_and_summary(cedoc, classdoc)
         if voucher_type_code == '02':
             rootTag = 'NotaDebitoElectronica'
@@ -253,7 +250,6 @@ class Document(models.Model):
             other_charges = self._get_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
-
             cedoc = self._gen_detail_and_summary(cedoc, classdoc)
             self._add_reference_information(cedoc, classdoc, reference_nc)
         if voucher_type_code == '03':
@@ -273,7 +269,6 @@ class Document(models.Model):
             other_charges = self._get_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
-
             cedoc = self._gen_detail_and_summary(cedoc, classdoc)
             self._add_reference_information(cedoc, classdoc, reference_nc)
         if voucher_type_code == '08':
@@ -294,7 +289,6 @@ class Document(models.Model):
             other_charges = self._get_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
-
             cedoc = self._gen_detail_and_summary(cedoc, classdoc)
             self._add_reference_information(cedoc, classdoc, None)
         if voucher_type_code == '09':
@@ -313,7 +307,6 @@ class Document(models.Model):
             other_charges = self._get_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
-
             receiver = self.gen_receptor(classdoc)
             cedoc = self._gen_detail_and_summary(cedoc, classdoc)
             cedoc.set_Receptor(receiver)
@@ -337,12 +330,9 @@ class Document(models.Model):
             other_charges = self._get_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
-
             cedoc = self._gen_detail_and_summary_rep(cedoc, classdoc)
             self._add_reference_information(cedoc, classdoc, None)
-
         self.set_additional_vals(cedoc, classdoc)
-
         xmlType = VOUCHER_TYPE_XMLNS[voucher_type_code]
         ns = HACIENDA_NAMESPACE_URL + xmlType + '"'
         file = tempfile.NamedTemporaryFile(delete=False)
@@ -779,7 +769,6 @@ class Document(models.Model):
         detail = classdoc.DetalleServicioType()
         currency = self.currency_id
         total_discount = 0.0
-
         if self.invoice_id:
             lines = self.invoice_id.invoice_line_ids
             _date = self.invoice_id.invoice_date
@@ -843,6 +832,7 @@ class Document(models.Model):
                             f"El producto {product_id.name} carece de Codigo CABYS, no se puede generar XML. Origen: {self.get_origin_name()}")
                     raise ValidationError(
                         f"El producto {product_id.name} carece de Codigo CABYS, no se puede generar XML. Origen: {self.get_origin_name()}")
+
                 # if product_id.product_cabys_id and len(product_id.product_cabys_id.code) < 13:
                 #     raise UserError(
                 #         f"El codigo CABYS {product_id.product_cabys_id.code} del producto {product_id.name} debe tener minimo 13 digitos para poder ser aceptado por Hacienda, "
@@ -1138,7 +1128,6 @@ class Document(models.Model):
                     impuesto.set_Monto(abs(monto_impuesto))
                     if self.voucher_type_id.code not in ['09', '10']:
                         impuesto_neto += (0
-                                          # if line.l10n_cr_has_exoneration and self.invoice_id.exoneration_id.purchase_amount == 100.00
                                           if self.invoice_id
                                              and line.l10n_cr_has_exoneration
                                              and self.partner_id.l10n_cr_percentage_exoneration == 100.00
@@ -1254,7 +1243,13 @@ class Document(models.Model):
 
         payment_methods = []
         if self.invoice_id:
-            payment_methods.append(classdoc.MedioPago(TipoMedioPago="01", TotalMedioPago=abs(self.xml_amount_total)))
+            payment_method_ids = self.invoice_id.l10n_cr_payment_method_ids
+            if payment_method_ids:
+                first_payment = payment_method_ids[0]
+                payment_methods.append(classdoc.MedioPago(TipoMedioPago=first_payment.code,
+                                                          TotalMedioPago=abs(self.xml_amount_total)))
+            else:
+                payment_methods.append(classdoc.MedioPago(TipoMedioPago="01", TotalMedioPago=abs(self.xml_amount_total)))
 
         return payment_methods
 
@@ -1311,11 +1306,9 @@ class Document(models.Model):
             if self.invoice_id and self.invoice_id.cod_doc_ref != '13':
                 info_reference.set_Codigo(self.invoice_id.cod_referencia_id.code or "01")
                 info_reference.set_Razon(self.invoice_id.reason_ref or "Anulacion")
-
             if info_reference.get_TipoDoc() == "99":
                 info_reference.set_TipoDocRefOTRO("DOCUMENTO INTERNO")
                 info_reference.set_CodigoReferenciaOTRO("DOCUMENTO INTERNO REFERENCIA")
-
         elif self.invoice_id and self.voucher_type_code == '08':
             info_reference.set_TipoDoc("16")
             info_reference.set_Numero(self.invoice_id.ref or 'SN')
@@ -1695,7 +1688,6 @@ class Document(models.Model):
                     continue
 
                 _set_attachment_data(doc, email_template, voucher_type_name)
-            # else:
             if not doc.partner_id.email:
                 doc.state_mail = 'not_mail'
                 doc.message_post(subject='Email', body=f'{voucher_type_name} no enviado, la empresa no tiene email')

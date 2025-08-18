@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-from odoo import models, fields, api, _
+from odoo import models, fields, api
 
 
 class Document(models.Model):
@@ -17,11 +17,6 @@ class Document(models.Model):
         super().set_additional_vals(cedoc, classdoc, *args)
 
         if self.invoice_id:
-            # invoice_user_id = (
-            #         self.invoice_id.invoice_user_id
-            #         or self.invoice_id.partner_id.user_id
-            #         or self.env.user
-            # )
             salesman_number = self.invoice_id.l10n_cr_salesman_number
             order_number = self.invoice_id.l10n_cr_order_number or ""
             delivery_date = self.invoice_id.l10n_cr_delivery_date and self.invoice_id.l10n_cr_delivery_date.strftime('%Y-%m-%d')

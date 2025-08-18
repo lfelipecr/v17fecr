@@ -11,3 +11,8 @@ class PaymentTermType(models.Model):
     active = fields.Boolean(default=True)
     code = fields.Char()
     name = fields.Char()
+
+    @api.depends('code', 'name')
+    def _compute_display_name(self):
+        for record in self:
+            record.display_name = f"({record.code}) {record.name}"

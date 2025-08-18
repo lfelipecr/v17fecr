@@ -64,7 +64,7 @@ class ResPartner(models.Model):
     @api.depends("l10n_cr_date_expiration")
     def _compute_l10n_cr_exoneration_state(self):
         for partner in self:
-            if partner.l10n_cr_date_expiration and (partner.l10n_cr_date_expiration) <= (
+            if partner.l10n_cr_date_expiration and partner.l10n_cr_date_expiration <= (
                     date.today() - timedelta(days=8)):
                 partner.l10n_cr_exoneration_state = 'close_to_expiring'
             elif partner.l10n_cr_date_expiration and partner.l10n_cr_date_expiration <= date.today():
@@ -89,7 +89,6 @@ class ResPartner(models.Model):
                 EconomicActivity = self.env['ce.economic.activity']
                 activity = activities[0]
                 search_ae = EconomicActivity.search([('code', '=', activity['codigo'])], limit=1)
-
                 if activity:
                     self.l10n_cr_activity_id = search_ae.id
                 else:
@@ -123,7 +122,6 @@ class ResPartner(models.Model):
         response, vals = get_exoneration_info(l10n_cr_document_number)
         if response.status_code in (200, 202) and len(response._content) > 0:
             content = json.loads(str(response._content, 'utf-8'))
-
             if 'identificacion' in content:
                 if self.vat != content.get('identificacion'):
                     _logger.error('El código de exoneración no concuerda con la cédula del socio de negocio.')

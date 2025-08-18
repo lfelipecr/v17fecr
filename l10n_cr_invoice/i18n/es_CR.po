@@ -416,6 +416,7 @@ msgstr ""
 
 #. module: l10n_cr_invoice
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_economic_activity__code
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_exoneration_type__ce_code
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_voucher_type__code
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_uom_uom__code
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_bank_statement_line__cod_doc_ref
@@ -458,6 +459,7 @@ msgstr "Compañías"
 
 #. module: l10n_cr_invoice
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_economic_activity__company_id
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_location__company_id
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_reference__company_id
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_cr_ce_setting__company_id
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_ce_document__company_id
@@ -965,6 +967,13 @@ msgstr "Estado Hacienda"
 msgid ""
 "Este servicio de facturación electrónica procesara la factura asincronicamente"
 msgstr ""
+
+#. module: l10n_cr_invoice
+#: model:ir.actions.act_window,name:l10n_cr_invoice.action_exoneration_type
+#: model:ir.ui.menu,name:l10n_cr_invoice.menu_exoneration_type
+#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.cr_exoauthdoc_type_tree
+msgid "Exoneration Types"
+msgstr "Tipo de exoneración"
 
 #. module: l10n_cr_invoice
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_bank_statement_line__amount_total_exonerado

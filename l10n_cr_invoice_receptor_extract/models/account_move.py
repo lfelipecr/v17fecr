@@ -8,7 +8,7 @@ from odoo.addons.l10n_cr_invoice.models import NC
 from odoo.addons.l10n_cr_invoice.models import ND
 from odoo.addons.l10n_cr_invoice_receptor.models.account_journal import L10N_CR_VOUCHER_TYPE_MAP
 from ..FE43 import extractor_43
-from odoo.addons.l10n_cr_invoice.hacienda_api import HACIENDA_VERSION, get_economic_activities
+from odoo.addons.l10n_cr_invoice.hacienda_api import HACIENDA_VERSION
 from . import api_import_mail
 from odoo import SUPERUSER_ID
 from datetime import datetime, timedelta
@@ -58,7 +58,6 @@ class AccountMove(models.Model):
             return False
 
         attachments = self.attachment_ids.filtered(lambda l: l.mimetype in ['application/xml', 'text/xml', 'text/plain'])
-
         if not attachments:
             attachments = []
             attachments_zip = self.attachment_ids.filtered(lambda l: l.mimetype in ['application/zip'])
@@ -219,7 +218,6 @@ class AccountMove(models.Model):
         return
 
     def _l10_cr_update_invoice_model43(self, docu, partner_id, tipo, voucher_type_txt):
-        # invoice_vals = self.journal_id._l10n_cr_prepare_invoice_model(docu, partner_id, tipo, voucher_type_txt)
         invoice_vals = extractor_43._l10n_cr_prepare_invoice_model(self, docu, partner_id, tipo, voucher_type_txt)
         invoice_vals['extract_status'] = "success"
         self.write(invoice_vals)

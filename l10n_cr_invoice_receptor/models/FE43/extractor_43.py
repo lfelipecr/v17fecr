@@ -11,7 +11,6 @@ from odoo.addons.l10n_cr_invoice.hacienda_api import get_economic_activities
 import tempfile
 import subprocess
 import logging
-import os
 import json
 
 _logger = logging.getLogger(__name__)
@@ -409,6 +408,7 @@ def _l10n_cr_prepare_invoice_model(self, docu, partner_id, tipo, voucher_type_tx
 
     # if journal_pay_ids:
     #     invoice_vals['journal_pay_ids'] = [(6, 0, journal_pay_ids)]
+
     if (docu.get_ResumenFactura().get_CodigoTipoMoneda()
             and docu.get_ResumenFactura().get_CodigoTipoMoneda().get_CodigoMoneda() != 'CRC'):
         _l10n_cr_gen_otra_mondeda(docu, invoice_vals)

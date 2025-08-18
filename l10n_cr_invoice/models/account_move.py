@@ -35,9 +35,9 @@ class AccountMove(models.Model):
     l10n_cr_message_detail = fields.Text(string="Detalle del Mensaje", related="document_id.message_detail")
     l10n_cr_document_number = fields.Char(string='Document Number', copy=False)
     l10n_cr_document_name = fields.Char(string='Key numeric', copy=False)
-    journal_pay_ids = fields.Many2many('account.journal',
-                                       'invoice_journal_rel', 'invoice_id', 'journal_id',
-                                       string="Medio de pago")
+    # journal_pay_ids = fields.Many2many('account.journal',
+    #                                    'invoice_journal_rel', 'invoice_id', 'journal_id',
+    #                                    string="Medio de pago")
     l10n_cr_payment_method_ids = fields.Many2many('l10n_cr.payment_method', 'payment_method_rel', 'invoice_id',
                                                   'payment_method_id', compute="_compute_l10n_cr_payment_method_ids",
                                                   string="Medio de pago", store=True, readonly=False, precompute=True)
@@ -281,7 +281,6 @@ class AccountMove(models.Model):
                     # Si no hay terminal en la factura, se establece la primera terminal activa de la compañia.
                     terminal_id = self.env["ce.terminal"].search([('company_id', '=', inv.company_id.id),
                                                                   ('state', '=', 'active')], limit=1)
-
                     if not terminal_id:
                         raise ValidationError(_("There is not active Terminal"))
 

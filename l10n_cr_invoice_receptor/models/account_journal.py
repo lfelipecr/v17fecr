@@ -14,7 +14,6 @@ from lxml import etree
 from odoo import SUPERUSER_ID
 import xml.etree.ElementTree as ET
 import tempfile
-# import os
 import subprocess
 import json
 import logging
