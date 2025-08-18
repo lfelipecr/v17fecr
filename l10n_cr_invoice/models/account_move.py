@@ -45,7 +45,7 @@ class AccountMove(models.Model):
                                            compute="_compute_l10n_cr_payment_term_type_id", store=True)
     amount_discount = fields.Monetary(store=True, readonly=True, compute='_compute_amount',
                                       tracking=True)
-    amount_exonerated = fields.Monetary(string="Monto Exonerado", readonly=True)
+    # amount_exonerated = fields.Monetary(string="Monto Exonerado", readonly=True)
     QR_code = fields.Binary(string="QR", related="document_id.QR_code")
     xml_amount_total = fields.Monetary(string="Monto total de documento")
     xml_amount_tax = fields.Monetary(string="Monto total de impuestos")
