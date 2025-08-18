@@ -35,9 +35,9 @@ class AccountMove(models.Model):
     l10n_cr_message_detail = fields.Text(string="Detalle del Mensaje", related="document_id.message_detail")
     l10n_cr_document_number = fields.Char(string='Document Number', copy=False)
     l10n_cr_document_name = fields.Char(string='Key numeric', copy=False)
-    journal_pay_ids = fields.Many2many('account.journal',
-                                       'invoice_journal_rel', 'invoice_id', 'journal_id',
-                                       string="Medio de pago")
+    # journal_pay_ids = fields.Many2many('account.journal',
+    #                                    'invoice_journal_rel', 'invoice_id', 'journal_id',
+    #                                    string="Medio de pago")
     l10n_cr_payment_method_ids = fields.Many2many('l10n_cr.payment_method', 'payment_method_rel', 'invoice_id',
                                                   'payment_method_id', compute="_compute_l10n_cr_payment_method_ids",
                                                   string="Medio de pago", store=True, readonly=False, precompute=True)
@@ -45,7 +45,7 @@ class AccountMove(models.Model):
                                            compute="_compute_l10n_cr_payment_term_type_id", store=True)
     amount_discount = fields.Monetary(store=True, readonly=True, compute='_compute_amount',
                                       tracking=True)
-    amount_exonerated = fields.Monetary(string="Monto Exonerado", readonly=True)
+    # amount_exonerated = fields.Monetary(string="Monto Exonerado", readonly=True)
     QR_code = fields.Binary(string="QR", related="document_id.QR_code")
     xml_amount_total = fields.Monetary(string="Monto total de documento")
     xml_amount_tax = fields.Monetary(string="Monto total de impuestos")
