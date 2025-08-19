@@ -247,6 +247,8 @@ class Document(models.Model):
                                              )
             receiver = self.gen_receptor(classdoc)
             cedoc.set_Receptor(receiver)
+            if self.l10n_cr_buyer_activity_id:
+                cedoc.set_CodigoActividadReceptor(self.l10n_cr_buyer_activity_id.code)
             other_charges = self._get_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)
@@ -266,6 +268,8 @@ class Document(models.Model):
                                               )
             receiver = self.gen_receptor(classdoc)
             cedoc.set_Receptor(receiver)
+            if self.l10n_cr_buyer_activity_id:
+                cedoc.set_CodigoActividadReceptor(self.l10n_cr_buyer_activity_id.code)
             other_charges = self._get_other_charges(classdoc)
             if other_charges:
                 cedoc.set_OtrosCargos(other_charges)

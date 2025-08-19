@@ -37,7 +37,7 @@
             <field name="interval_type">minutes</field>
             <field name="active">True</field>
         </record>
-	<record id="ir_cron_check_certificate" forcecreate="True" model="ir.cron">
+	    <record id="ir_cron_check_certificate" forcecreate="True" model="ir.cron">
             <field name="name">CR: Electronic Certificate Expiry Notification(Costa Rica)</field>
             <field name="interval_number">1</field>
             <field name="interval_type">days</field>            
