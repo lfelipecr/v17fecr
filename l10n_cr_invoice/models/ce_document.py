@@ -197,6 +197,9 @@ class Document(models.Model):
 
         if voucher_type_code == '01':
             rootTag = 'FacturaElectronica'
+            if not self.l10n_cr_buyer_activity_id:
+                raise UserError(_("The buyer has not define economic activity."))
+
             classdoc = FE
             sender = self.gen_emisor(classdoc)
             receiver = self.gen_receptor(classdoc)
