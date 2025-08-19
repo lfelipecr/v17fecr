@@ -159,7 +159,7 @@ class AccountMove(models.Model):
             voucher_type_id = self.env['ce.voucher.type'].search([('code', '=', code)])
             rec.voucher_type_id = voucher_type_id and voucher_type_id[0].id or False
 
-    @api.depends('partner_id')
+    @api.depends('partner_id.l10n_cr_activity_id')
     def _compute_l10n_cr_buyer_activity_id(self):
         for rec in self.filtered(lambda x: x.company_id.country_id == self.env.ref("base.cr")):
             rec.l10n_cr_buyer_activity_id = rec.partner_id.l10n_cr_activity_id and rec.partner_id.l10n_cr_activity_id.id or False

@@ -1403,6 +1403,11 @@ msgid "Unverified"
 msgstr "Sin Verificar"
 
 #. module: l10n_cr_invoice
+#: model:ir.actions.server,name:l10n_cr_invoice.action_update_economic_activity
+msgid "Update Economic Activity"
+msgstr "Actualizar actividad económica"
+
+#. module: l10n_cr_invoice
 #: model:ir.model.fields.selection,name:l10n_cr_invoice.selection__cr_ce_setting__state__expired
 msgid "Signature Expired"
 msgstr "Firma caducada"
