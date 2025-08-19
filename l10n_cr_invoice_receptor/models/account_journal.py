@@ -590,7 +590,7 @@ class AccountJournal(models.Model):
                 discount_percent = round((total_amount_discount / price_subtotal) * 100, 2)
                 if discount_percent > 0:
                     invoice_line.discount = discount_percent
-                    # invoice_line.discount_type_code = "07"
+                    invoice_line.discount_type_code = discount.get_CodigoDescuento()
 
             _logger.info(invoice_line)
             invoice.addLine(invoice_line)
