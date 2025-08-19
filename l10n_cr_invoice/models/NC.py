@@ -1640,7 +1640,7 @@ class DescuentoType(GeneratedsSuper):
         if nodeName_ == 'MontoDescuento':
             self.MontoDescuento = float(child_.text)
         if nodeName_ == 'CodigoDescuento':
-            self.CodigoDescuento = float(child_.text)
+            self.CodigoDescuento = child_.text
         elif nodeName_ == 'NaturalezaDescuento':
             self.NaturalezaDescuento = child_.text
 
@@ -2378,7 +2378,7 @@ class LineaDetalleType(GeneratedsSuper):
         elif nodeName_ == 'MontoTotal':
             self.MontoTotal = child_.text
         elif nodeName_ == 'Descuento':
-            obj_ = DescuentoType.factory()
+            obj_ = DescuentoType.factory(CodigoDescuento=None)
             obj_.build(child_)
             self.Descuento.append(obj_)
             obj_.original_tagname_ = 'Descuento'
