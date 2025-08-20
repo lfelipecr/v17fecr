@@ -40,6 +40,7 @@
         "data/email_template_document_data.xml",
         "views/account_move_views.xml",
         "views/account_payment_register_views.xml",
+        "views/account_payment_views.xml",
         "views/ce_document_views.xml",
         "views/ce_setting_views.xml",
         "views/ce_location_views.xml",

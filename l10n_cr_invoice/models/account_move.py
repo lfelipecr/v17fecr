@@ -358,10 +358,7 @@ class AccountMove(models.Model):
             name=l10n_cr_key_numeric,
             payment_term_type_id=payment_term_type_id.id,
         )
-        # if self.env.context.get("invoice_type"):
-        #     default_data.update({'invoice_type': self.env.context["invoice_type"]})
-        # else:
-        #     default_data.update({'invoice_type': self.move_type})
+        default_data.update({'invoice_type': 'out_receipt'})
         if self.l10n_cr_buyer_activity_id:
             default_data.update({'l10n_cr_buyer_activity_id': self.l10n_cr_buyer_activity_id.id})
         default_data.update(self._prepare_document_additional_values())
