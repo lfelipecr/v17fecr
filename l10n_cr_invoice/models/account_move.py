@@ -302,7 +302,7 @@ class AccountMove(models.Model):
             if inv.l10n_cr_fiscal_journal and inv.country_code == 'CR':
                 if inv.move_type in ['out_invoice', 'in_invoice', 'out_refund', 'in_refund', 'out_receipt']:
                     if not inv.l10n_cr_document_number:
-                        inv.l10n_cr_document_number = inv.terminal_id.gen_numeracion_consecutiva(inv.voucher_type_id)
+                        inv.l10n_cr_document_number = inv.terminal_id.gen_consecutive_number(inv.voucher_type_id)
                     if not inv.l10n_cr_document_name:
                         inv.l10n_cr_document_name = self.gen_key_numeric(inv.l10n_cr_document_number)
                     if not inv.document_id:
@@ -340,7 +340,7 @@ class AccountMove(models.Model):
     def l10n_cr_create_document_rep(self, terminal_id, payment_date=False, memo=False):
         voucher_type_id = self.env.ref("l10n_cr_invoice.voucher_10")
         payment_term_type_id = self.env.ref("l10n_cr_invoice.payment_type_11")
-        l10n_cr_document_number = terminal_id.gen_numeracion_consecutiva(voucher_type_id)
+        l10n_cr_document_number = terminal_id.gen_consecutive_number(voucher_type_id)
         l10n_cr_key_numeric = self.gen_key_numeric(l10n_cr_document_number)
         Document = self.env['ce.document']
         default_data = (Document.with_context(force_economic_activity=self.economic_activity_id.id).
@@ -409,7 +409,7 @@ class AccountMove(models.Model):
     def l10n_cr_create_document(self, terminal_id, reference_nc=None, recreate=False):
         if not self.document_id or recreate:
             if recreate:
-                self.l10n_cr_document_number = terminal_id.gen_numeracion_consecutiva(self.voucher_type_id)
+                self.l10n_cr_document_number = terminal_id.gen_consecutive_number(self.voucher_type_id)
                 self.l10n_cr_document_name = self.gen_key_numeric(self.l10n_cr_document_number)
             Document = self.env['ce.document']
             default_data = (Document.with_context(force_economic_activity=self.economic_activity_id.id).

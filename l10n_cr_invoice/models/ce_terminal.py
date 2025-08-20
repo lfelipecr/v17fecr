@@ -170,7 +170,8 @@ class CRTerminal(models.Model):
 
         return action
 
-    def gen_numeracion_consecutiva(self, voucher_type_id):
+    # def gen_numeracion_consecutiva(self, voucher_type_id):
+    def gen_consecutive_number(self, voucher_type_id):
         sequence = {
             '01': self.sequence_fe,
             '02': self.sequence_nd,
