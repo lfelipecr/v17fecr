@@ -78,6 +78,7 @@ class Document(models.Model):
         ('in_refund', 'Reembolso Proveedor'),
         ('out_ticket', 'Ticket Cliente'),
         ('in_ticket', 'Ticket Proveedor'),
+        ('out_receipt', 'Out Receipt'),
     ]
 
     @api.model
@@ -190,9 +191,10 @@ class Document(models.Model):
         voucher_type_code = self.voucher_type_code
 
         def get_condition_sale():
-            condition_sale = (self.invoice_id
-                              and self.invoice_id.payment_term_type_id.code
-                              or "01")
+            # condition_sale = (self.invoice_id
+            #                   and self.invoice_id.payment_term_type_id.code
+            #                   or "01")
+            condition_sale = self.payment_term_type_id.code or "01"
             return condition_sale
 
         if voucher_type_code == '01':
@@ -1217,9 +1219,6 @@ class Document(models.Model):
                     else:
                         impuesto_neto = impuesto.get_Monto()
 
-                    # if imp.amount:
-                    #     item.add_Impuesto(impuesto)
-
                     item.add_Impuesto(impuesto)
 
                 # Taxes exempt by omission.
@@ -1268,10 +1267,9 @@ class Document(models.Model):
 
         payment_methods = []
         if self.invoice_id:
-            payment_method_ids = self.invoice_id.l10n_cr_payment_method_ids
-            if payment_method_ids:
-                first_payment = payment_method_ids[0]
-                payment_methods.append(classdoc.MedioPago(TipoMedioPago=first_payment.code,
+            payment_method_id = self.invoice_id.l10n_cr_payment_method_id
+            if payment_method_id:
+                payment_methods.append(classdoc.MedioPago(TipoMedioPago=payment_method_id.code,
                                                           TotalMedioPago=abs(self.xml_amount_total)))
             else:
                 payment_methods.append(classdoc.MedioPago(TipoMedioPago="01", TotalMedioPago=abs(self.xml_amount_total)))
@@ -1345,8 +1343,8 @@ class Document(models.Model):
 
             info_reference.set_Razon('Documento original aportado por el contribuyente.')
         elif self.invoice_id and self.voucher_type_code == '10':
-            info_reference.set_TipoDoc(self.invoice_id.cod_doc_ref or "01")
-            info_reference.set_Numero(self.invoice_id.numero_ref)
+            info_reference.set_TipoDoc("01")
+            info_reference.set_Numero(self.invoice_id.l10n_cr_document_name)
             info_reference.set_FechaEmision(self.date_issue_ref or self.get_time_now_cr())
             if cedoc.get_Emisor().get_Identificacion().get_Tipo() == '05':
                 info_reference.set_Codigo('11')
@@ -1727,7 +1725,7 @@ class DocumentReference(models.Model):
     ref_number = fields.Char(string='Reference Number', required=True)
     ref_date = fields.Datetime(string='Reference Creation Date', required=True)
     ref_code = fields.Many2one('ce.reference.code', string='Reference Code', required=True)
-    ref_reason = fields.Char(string='Reference Reason', required=True)
+    ref_reason = fields.Char(string='Reference Reason', required=False)
     company_id = fields.Many2one('res.company', string='Company', required=True)
 
     def action_view_document_reference(self):

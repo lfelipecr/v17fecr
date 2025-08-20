@@ -38,6 +38,8 @@ class AccountMove(models.Model):
     # journal_pay_ids = fields.Many2many('account.journal',
     #                                    'invoice_journal_rel', 'invoice_id', 'journal_id',
     #                                    string="Medio de pago")
+    l10n_cr_payment_method_id = fields.Many2one('l10n_cr.payment_method', compute="_compute_l10n_cr_payment_method_id",
+                                                string="Payment Way", store=True, readonly=False, precompute=True)
     l10n_cr_payment_method_ids = fields.Many2many('l10n_cr.payment_method', 'payment_method_rel', 'invoice_id',
                                                   'payment_method_id', compute="_compute_l10n_cr_payment_method_ids",
                                                   string="Medio de pago", store=True, readonly=False, precompute=True)
@@ -50,7 +52,7 @@ class AccountMove(models.Model):
     xml_amount_total = fields.Monetary(string="Monto total de documento")
     xml_amount_tax = fields.Monetary(string="Monto total de impuestos")
     is_exportation = fields.Boolean(string="Exportation Invoice", compute="_compute_l10n_cr_is_exportation", store=True)
-    l10n_cr_is_rep = fields.Boolean(string="Electronic Payment Receipt", compute="_compute_l10n_cr_is_rep", store=True)
+    # l10n_cr_is_rep = fields.Boolean(string="Electronic Payment Receipt", compute="_compute_l10n_cr_is_rep", store=True)
     currency_rate = fields.Float(string="Tipo de cambio", compute='_compute_l10n_cr_currency_rate', readonly=False, store=True)
     voucher_type_id = fields.Many2one("ce.voucher.type", string="Voucher Type", compute='_compute_l10n_cr_voucher_type',
                                       store=True, readonly=False, auto_join=True, index=True)
@@ -93,6 +95,8 @@ class AccountMove(models.Model):
     l10n_cr_mh_send_state = fields.Selection([('accepted', 'Accepted'),
                                               ('reject', 'Reject')], string="Estado Hacienda")
 
+    l10n_cr_reference_rep_ids = fields.Many2many('ce.reference', string='Reference Documents')
+
     # === COMPUTE METHODS ===#
 
     @api.depends('partner_id')
@@ -105,10 +109,10 @@ class AccountMove(models.Model):
         for rec in self.filtered(lambda x: x.journal_id and x.journal_id.l10n_cr_fiscal_journal):
             rec.is_exportation = rec.voucher_type_id and rec.voucher_type_id.code == '09' or False
 
-    @api.depends("journal_id", "voucher_type_id")
-    def _compute_l10n_cr_is_rep(self):
-        for rec in self.filtered(lambda x: x.journal_id and x.journal_id.l10n_cr_fiscal_journal):
-            rec.l10n_cr_is_rep = rec.voucher_type_id and rec.voucher_type_id.code == '10' or False
+    # @api.depends("journal_id", "voucher_type_id")
+    # def _compute_l10n_cr_is_rep(self):
+    #     for rec in self.filtered(lambda x: x.journal_id and x.journal_id.l10n_cr_fiscal_journal):
+    #         rec.l10n_cr_is_rep = rec.voucher_type_id and rec.voucher_type_id.code == '10' or False
 
     @api.depends('journal_id', 'company_id')
     def _compute_l10n_cr_available_economic_activities(self):
@@ -132,24 +136,27 @@ class AccountMove(models.Model):
                 domain.append(('move_type', '=?', 'out_invoice'))
             elif rec.move_type == 'in_invoice':
                 domain.append(('move_type', '=?', 'in_invoice'))
+            # elif rec.move_type == 'out_receipt':
+            #     domain.append(('move_type', '=?', 'out_receipt'))
             voucher_types = self.env["ce.voucher.type"].search(domain)
             rec.l10n_cr_available_voucher_type_ids = voucher_types
 
     @api.depends('move_type', 'debit_origin_id', 'partner_id')
     def _compute_l10n_cr_voucher_type(self):
-        for rec in self.filtered(lambda x: x.move_type in ['out_invoice', 'out_refund', 'in_refund', 'in_invoice']
+        for rec in self.filtered(lambda x: x.move_type in ['out_invoice', 'in_invoice', 'out_refund', 'in_refund', 'out_receipt']
                                            and x.company_id.country_id == self.env.ref("base.cr")):
             sequence = {
                 'out_invoice': '01',
                 'out_refund': '03',
                 'in_refund': '03',
                 'in_invoice': '08',
+                # 'out_receipt': '10',
             }
 
             if rec.is_exportation:
                 code = '09'
-            elif rec.l10n_cr_is_rep:
-                code = '10'
+            # elif rec.l10n_cr_is_rep:
+            #     code = '10'
             elif rec.debit_origin_id:
                 code = "02"
             elif rec.partner_id and not rec.partner_id.vat and rec.move_type in ['out_invoice', 'in_invoice']:
@@ -184,6 +191,13 @@ class AccountMove(models.Model):
                 record.payment_term_type_id = cash and cash.id
 
     @api.depends("move_type")
+    def _compute_l10n_cr_payment_method_id(self):
+        for move in self.filtered(lambda r: r.l10n_cr_fiscal_journal and r.country_code == 'CR'):
+            if not move.l10n_cr_payment_method_id:
+                default_payment_method = self.env['l10n_cr.payment_method'].search([('code', '=', '01')], limit=1)
+                move.l10n_cr_payment_method_id = default_payment_method.id
+
+    @api.depends("move_type")
     def _compute_l10n_cr_payment_method_ids(self):
         for move in self.filtered(lambda r: r.l10n_cr_fiscal_journal and r.country_code == 'CR'):
             if not move.l10n_cr_payment_method_ids:
@@ -202,6 +216,14 @@ class AccountMove(models.Model):
                 record.currency_rate = 1
 
     # === BUSINESS METHODS ===#
+
+    @api.constrains("state", "voucher_type_id", "partner_id")
+    def validate_l10n_cr_voucher_type(self):
+        for inv in self.filtered(
+                lambda i: i.move_type == "out_invoice" and i.state == "posted" and i.l10n_cr_fiscal_journal):
+            if inv.voucher_type_id.code == '01':
+                if inv.partner_id.identification_id and inv.partner_id.identification_id.code == '05':
+                    raise UserError("FE no aplica para clientes con tipo de identificación extranjero.")
 
     @api.constrains("move_type", "voucher_type_id")
     def _l10n_cr_check_invoice_type_voucher_type(self):
@@ -278,7 +300,7 @@ class AccountMove(models.Model):
         invoices = self._l10n_cr_check_moves_for_send()
         for inv in invoices.filtered(lambda x: x.move_type not in ('entry',)):
             if inv.l10n_cr_fiscal_journal and inv.country_code == 'CR':
-                if inv.move_type in ['out_invoice', 'out_refund', 'in_invoice', 'in_refund']:
+                if inv.move_type in ['out_invoice', 'in_invoice', 'out_refund', 'in_refund', 'out_receipt']:
                     if not inv.l10n_cr_document_number:
                         inv.l10n_cr_document_number = inv.terminal_id.gen_numeracion_consecutiva(inv.voucher_type_id)
                     if not inv.l10n_cr_document_name:
@@ -310,6 +332,54 @@ class AccountMove(models.Model):
 
         invoices = self
         return invoices
+
+    def l10n_cr_receipt_payment_send(self, payment_date, memo):
+        self.ensure_one()
+        self.l10n_cr_create_document_rep(terminal_id=self.terminal_id, payment_date=payment_date, memo=memo)
+
+    def l10n_cr_create_document_rep(self, terminal_id, payment_date=False, memo=False):
+        voucher_type_id = self.env.ref("l10n_cr_invoice.voucher_10")
+        payment_term_type_id = self.env.ref("l10n_cr_invoice.payment_type_11")
+        l10n_cr_document_number = terminal_id.gen_numeracion_consecutiva(voucher_type_id)
+        l10n_cr_key_numeric = self.gen_key_numeric(l10n_cr_document_number)
+        Document = self.env['ce.document']
+        default_data = (Document.with_context(force_economic_activity=self.economic_activity_id.id).
+                        default_get(
+            ['state', 'company_id', 'l10n_cr_situation', 'ind_state', 'economic_activity_id']))
+        default_data.update(
+            invoice_id=self.id,
+            terminal_id=terminal_id.id,
+            voucher_type_id=voucher_type_id.id,
+            partner_id=self.partner_id.id,
+            company_id=self.company_id.id,
+            currency_id=self.currency_id.id,
+            situation=self.l10n_cr_situation,
+            number=l10n_cr_document_number,
+            name=l10n_cr_key_numeric,
+            payment_term_type_id=payment_term_type_id.id,
+        )
+        # if self.env.context.get("invoice_type"):
+        #     default_data.update({'invoice_type': self.env.context["invoice_type"]})
+        # else:
+        #     default_data.update({'invoice_type': self.move_type})
+        if self.l10n_cr_buyer_activity_id:
+            default_data.update({'l10n_cr_buyer_activity_id': self.l10n_cr_buyer_activity_id.id})
+        default_data.update(self._prepare_document_additional_values())
+        doc_id = Document.create(default_data)
+        doc_id.action_gen_xml()
+
+        ref_type = self.env['ce.reference.document'].search([('code', '=', '01')], limit=1)
+        ref_code = self.env['ce.reference.code'].search([('code', '=', '04')], limit=1)
+        ref_doc_vals = {
+            'name': memo,
+            'ref_doctype': ref_type.id,
+            'ref_number': doc_id.name,
+            'ref_date': payment_date,
+            'ref_code': ref_code.id,
+            'company_id': self.company_id.id,
+        }
+        self.write({'l10n_cr_reference_rep_ids': [Command.create(ref_doc_vals)]})
+        return doc_id
 
     def gen_key_numeric(self, number):
         partner_id = self.company_id.partner_id
@@ -411,13 +481,6 @@ class AccountMove(models.Model):
 
     def ticket_print(self):
         return self.env.ref('l10n_cr_invoice.account_invoices_rollo').report_action(self)
-
-    @api.constrains("state", "voucher_type_id", "partner_id")
-    def validate_l10n_cr_voucher_type(self):
-        for inv in self.filtered(lambda i: i.move_type == "out_invoice" and i.state == "posted" and i.l10n_cr_fiscal_journal):
-            if inv.voucher_type_id.code == '01':
-                if inv.partner_id.identification_id and inv.partner_id.identification_id.code == '05':
-                    raise UserError("FE no aplica para clientes con tipo de identificación extranjero.")
 
     # ===== BUTTONS =====
 
