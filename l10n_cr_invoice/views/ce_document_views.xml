@@ -9,7 +9,7 @@
                     <button name="action_gen_xml" type="object" string="Gen XML" class="oe_highlight"
                             invisible="xml_file != False"/>
                     <button name="action_send_to_hacienda" type="object" string="Enviar a Hacienda"
-                            invisible="ind_state != 'not_sent'"
+                            invisible="ind_state not in ['not_sent', 'error']"
                             class="oe_highlight"/>
                     <button name="action_request_state_to_hacienda" type="object" string="Consultar a Hacienda"
                             invisible="ind_state not in ('recibido', 'procesando')"

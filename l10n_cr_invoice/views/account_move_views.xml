@@ -18,7 +18,7 @@
             </form>
             <xpath expr="//header" position="after">
                 <div class="alert alert-info mb-0" role="alert"
-                     invisible="ind_state != 'not_sent' or state != 'posted'">
+                     invisible="ind_state not in ['not_sent', 'error'] or state != 'posted'">
                     Este servicio de facturación electrónica procesará la factura asincronicamente
                     <button class="btn btn-link p-0" type="object" name="action_send_to_hacienda"
                             style="padding: 0; vertical-align: baseline;">Enviar a Hacienda ahora</button>.
