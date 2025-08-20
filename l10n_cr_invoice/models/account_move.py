@@ -143,7 +143,8 @@ class AccountMove(models.Model):
 
     @api.depends('move_type', 'debit_origin_id', 'partner_id')
     def _compute_l10n_cr_voucher_type(self):
-        for rec in self.filtered(lambda x: x.move_type in ['out_invoice', 'in_invoice', 'out_refund', 'in_refund', 'out_receipt']
+        # for rec in self.filtered(lambda x: x.move_type in ['out_invoice', 'in_invoice', 'out_refund', 'in_refund', 'out_receipt']
+        for rec in self.filtered(lambda x: x.move_type in ['out_invoice', 'in_invoice', 'out_refund', 'in_refund']
                                            and x.company_id.country_id == self.env.ref("base.cr")):
             sequence = {
                 'out_invoice': '01',
@@ -300,7 +301,8 @@ class AccountMove(models.Model):
         invoices = self._l10n_cr_check_moves_for_send()
         for inv in invoices.filtered(lambda x: x.move_type not in ('entry',)):
             if inv.l10n_cr_fiscal_journal and inv.country_code == 'CR':
-                if inv.move_type in ['out_invoice', 'in_invoice', 'out_refund', 'in_refund', 'out_receipt']:
+                # if inv.move_type in ['out_invoice', 'in_invoice', 'out_refund', 'in_refund', 'out_receipt']:
+                if inv.move_type in ['out_invoice', 'in_invoice', 'out_refund', 'in_refund']:
                     if not inv.l10n_cr_document_number:
                         inv.l10n_cr_document_number = inv.terminal_id.gen_consecutive_number(inv.voucher_type_id)
                     if not inv.l10n_cr_document_name:
