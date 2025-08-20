@@ -195,5 +195,5 @@ class CRTerminal(models.Model):
                 voucher_type_id.code,
                 sequence[voucher_type_id.code].next_by_id())
         except Exception as e:
-            raise UserError("Error al obtener Numeración Consecutiva: \n %s" % e)
+            raise UserError(_("Error getting consecutive numbering: \n %s") % e)
         return consecutive
