@@ -18,6 +18,7 @@ class VoucherType(models.Model):
         selection=[
             ('out_invoice', 'Customer Invoice'),
             ('in_invoice', 'Vendor Bill'),
+            ('out_receipt', 'Out Receipt'),
             ('mh', 'Ministerio Hacienda'),
         ],
         string='Type',

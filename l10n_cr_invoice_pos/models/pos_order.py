@@ -174,7 +174,7 @@ class PosOrder(models.Model):
                     economic_activity_id=terminal_id.economic_activity_id.id,
                 )
             voucher_id = self.env['ce.voucher.type'].search([('code', '=', code)])
-            l10n_cr_document_number = terminal_id.gen_numeracion_consecutiva(voucher_id)
+            l10n_cr_document_number = terminal_id.gen_consecutive_number(voucher_id)
             l10n_cr_document_name = self._l10n_cr_gen_key_numeric(l10n_cr_document_number)
             default_data.update(
                 order_id=self.id,
