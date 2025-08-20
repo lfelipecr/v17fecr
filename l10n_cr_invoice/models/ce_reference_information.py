@@ -17,6 +17,17 @@ class ReferenceDocument(models.Model):
         for record in self:
             record.display_name = f"({record.code}) {record.name}"
 
+    @api.model
+    def name_search(self, name='', args=None, operator='ilike', limit=100):
+        """ search in name, code and category"""
+        args = args or []
+        # search in name and code
+        domain = args + ['|', ('name', operator, name), ('code', operator, name)]
+        reference_documents = self.search_fetch(
+            domain, ['display_name'], limit=limit,
+        )
+        return [(reference.id, reference.display_name) for reference in reference_documents]
+
 
 class ReferenceCode(models.Model):
     _name = "ce.reference.code"
@@ -31,3 +42,14 @@ class ReferenceCode(models.Model):
     def _compute_display_name(self):
         for record in self:
             record.display_name = f"({record.code}) {record.name}"
+
+    @api.model
+    def name_search(self, name='', args=None, operator='ilike', limit=100):
+        """ search in name, code and category"""
+        args = args or []
+        # search in name and code
+        domain = args + ['|', ('name', operator, name), ('code', operator, name)]
+        reference_codes = self.search_fetch(
+            domain, ['display_name'], limit=limit,
+        )
+        return [(reference.id, reference.display_name) for reference in reference_codes]
