@@ -1563,15 +1563,20 @@ class Document(models.Model):
                 post_json = hacienda_api.postMH(doc, doc.get_time_now_cr().strftime("%Y-%m-%dT%H:%M:%S-06:00"))
                 response_status = post_json.get('status')
                 response_text = post_json.get('text')
+                document_vals = {}
                 if 200 <= response_status <= 299:
-                    doc.state = 'sent'
-                    doc.ind_state = 'procesando'
+                    document_vals.update({"state": "sent", "ind_state": "procesando"})
+                    doc.write(document_vals)
+                    # doc.state = 'sent'
+                    # doc.ind_state = 'procesando'
                 elif response_status == 429:
                     raise UserError(str(response_text))
                 else:
                     if response_text.find('ya fue recibido anteriormente') != -1:
-                        doc.state = 'sent'
-                        doc.ind_state = 'procesando'
+                        document_vals.update({"state": "sent", "ind_state": "procesando"})
+                        doc.write(document_vals)
+                        # doc.state = 'sent'
+                        # doc.ind_state = 'procesando'
                         doc.message_post(
                             subject='Informacion:',
                             body='Ya recibido anteriormente, se pasa a consultar')
