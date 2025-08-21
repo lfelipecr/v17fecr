@@ -12,14 +12,13 @@
                 <field name="l10n_cr_available_voucher_type_ids" invisible="1"/>
                 <field name="l10n_cr_available_economic_activities_ids" invisible="1"/>
                 <field name="is_exportation" invisible="1"/>
-                <field name="l10n_cr_is_rep" invisible="1"/>
                 <field name="l10n_cr_buyer_activity_id" invisible="1"/>
                 <field name="l10n_cr_has_exoneration" invisible="1"/>
                 <field name="l10n_cr_message_detail" invisible="1"/>
             </form>
             <xpath expr="//header" position="after">
                 <div class="alert alert-info mb-0" role="alert"
-                     invisible="ind_state != 'not_sent' or state != 'posted'">
+                     invisible="ind_state not in ['not_sent', 'error'] or state != 'posted'">
                     Este servicio de facturación electrónica procesará la factura asincronicamente
                     <button class="btn btn-link p-0" type="object" name="action_send_to_hacienda"
                             style="padding: 0; vertical-align: baseline;">Enviar a Hacienda ahora</button>.
@@ -56,7 +55,8 @@
                 </span>
             </xpath>
             <xpath expr="//field[@name='tax_totals']" position="replace">
-                <field name="amount_discount" widget='monetary' options="{'currency_field': 'currency_id'}" invisible="not amount_discount"/>
+                <field name="amount_discount" widget='monetary' options="{'currency_field': 'currency_id'}"
+                       invisible="not amount_discount"/>
                 <field name="tax_totals" string="Subtotal" widget="account-tax-totals-field" nolabel="1" colspan="2"/>
             </xpath>
             <xpath expr="//group[@id='header_right_group']" position="inside">
@@ -81,18 +81,22 @@
                       invisible="move_type == 'entry' or not l10n_cr_fiscal_journal">
                     <group invisible="not l10n_cr_fiscal_journal">
                         <group invisible="not document_id">
-                            <field name="QR_code" nolabel="1" widget="image" style="width: 120px; height: 120px;" invisible="not document_id"/>
+                            <field name="QR_code" nolabel="1" widget="image" style="width: 120px; height: 120px;"
+                                   invisible="not document_id"/>
                         </group>
                         <group>
 <!--                            <field name="journal_pay_ids" widget="many2many_tags" options="{'no_create':1}"-->
 <!--                                   domain="[('type', 'in', ['cash','bank'])]" readonly="state != 'draft'"/>-->
-                            <field name="l10n_cr_payment_method_ids" widget="many2many_tags" options="{'no_create':1}"
+                            <field name="l10n_cr_payment_method_id" options="{'no_create':1}"
                                    readonly="state != 'draft'"/>
+<!--                            <field name="l10n_cr_payment_method_ids" widget="many2many_tags" options="{'no_create':1}"-->
+<!--                                   readonly="state != 'draft'"/>-->
                             <field name="payment_term_type_id" readonly="state != 'draft'"/>
                         </group>
                     </group>
                 </page>
-                <page string="Información de referencia FE" invisible="not (move_type in ['out_refund', 'out_refund'] or debit_origin_id or l10n_cr_is_rep) or not l10n_cr_fiscal_journal">
+<!--                <page string="Información de referencia FE" invisible="not (move_type in ['out_refund', 'out_refund'] or debit_origin_id or l10n_cr_is_rep) or not l10n_cr_fiscal_journal">-->
+                <page string="Información de referencia FE" invisible="not (move_type in ['out_refund', 'out_refund'] or debit_origin_id) or not l10n_cr_fiscal_journal">
                     <group>
                         <field name="cod_doc_ref" invisible="1"/>
                         <group>
@@ -117,10 +121,24 @@
                         </group>
                     </group>
                 </page>
+                <page string="Receipt Payment" invisible="not l10n_cr_reference_rep_ids">
+                    <field name="l10n_cr_reference_rep_ids" readonly="True">
+                        <tree>
+                            <field name="name"/>
+                            <field name="ref_code"/>
+                            <field name="ref_doctype"/>
+                            <field name="ref_number"/>
+                            <field name="ref_date"/>
+                            <button type="object" name="action_view_document_reference" string="Show"/>
+                            <button type="object" name="action_download_file" string="Download"/>
+                        </tree>
+                    </field>
+                </page>
             </xpath>
             <xpath expr="//form/sheet/notebook/page/field[@name='invoice_line_ids']/tree/field[@name='discount']" position="after">
                 <field name="l10n_cr_discount_type_code" optional="hide"
                     required="discount != 0"/>
+                <field name="l10n_cr_has_exoneration" optional="hide"/>
             </xpath>
         </field>
     </record>
@@ -174,22 +192,22 @@
             </p>
         </field>
     </record>
-    <record id="action_electronic_payment_receipt" model="ir.actions.act_window">
-        <field name="name">Electronic Payment Receipt</field>
-        <field name="res_model">account.move</field>
-        <field name="view_mode">tree,form</field>
-        <field name="view_id" ref="account.view_invoice_tree"/>
-        <field name="domain">[('l10n_cr_is_rep', '=', True)]</field>
-        <field name="context">{'default_move_type': 'out_invoice','default_l10n_cr_is_rep': True}</field>
-        <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">
-                Crear un Recibo Electrónico de Pago
-            </p>
-        </field>
-    </record>
+<!--    <record id="action_electronic_payment_receipt" model="ir.actions.act_window">-->
+<!--        <field name="name">Electronic Payment Receipt</field>-->
+<!--        <field name="res_model">account.move</field>-->
+<!--        <field name="view_mode">tree,form</field>-->
+<!--        <field name="view_id" ref="account.view_invoice_tree"/>-->
+<!--        <field name="domain">[('l10n_cr_is_rep', '=', True)]</field>-->
+<!--        <field name="context">{'default_move_type': 'out_invoice','default_l10n_cr_is_rep': True}</field>-->
+<!--        <field name="help" type="html">-->
+<!--            <p class="o_view_nocontent_smiling_face">-->
+<!--                Crear un Recibo Electrónico de Pago-->
+<!--            </p>-->
+<!--        </field>-->
+<!--    </record>-->
 
 	<menuitem id="menu_invoice_exportation" name="Exportation Invoice" action="action_invoice_exportation"
               parent="account.menu_finance_receivables" sequence="3"/>
-    <menuitem id="menu_electronic_payment_receipt" name="Electronic Payment Receipt" action="action_electronic_payment_receipt"
-              parent="account.menu_finance_receivables" sequence="4"/>
+<!--    <menuitem id="menu_electronic_payment_receipt" name="Electronic Payment Receipt" action="action_electronic_payment_receipt"-->
+<!--              parent="account.menu_finance_receivables" sequence="4"/>-->
 </odoo>

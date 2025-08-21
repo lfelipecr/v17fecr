@@ -2122,6 +2122,12 @@ msgid "The voucher type has no defined sequence."
 msgstr "El tipo de comprobante no tiene una secuencia definida."
 
 #. module: l10n_cr_invoice
+#. odoo-python
+#: code:addons/l10n_cr_invoice/models/ce_terminal.py:0
+msgid "Error getting consecutive numbering: \n %s"
+msgstr "Error al obtener numeración consecutiva: \n %s"
+
+#. module: l10n_cr_invoice
 #. odoo-javascript
 #: code:addons/l10n_cr_invoice/static/src/models/barcode_picking_model.js:0
 #, python-format
