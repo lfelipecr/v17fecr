@@ -501,7 +501,7 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_payment_term_type_form
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_payment_term_type_tree
 msgid "Condition Sale"
-msgstr "Condiciones de venta"
+msgstr "Condición de venta"
 
 #. module: l10n_cr_invoice
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_bank_statement_line__payment_term_type_id
@@ -1470,9 +1470,10 @@ msgstr "Gestionar Actividades Económicas"
 #. module: l10n_cr_invoice
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_bank_statement_line__journal_pay_ids
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_move__journal_pay_ids
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_move__l10n_cr_payment_method_id
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_payment__journal_pay_ids
-msgid "Medio de pago"
-msgstr ""
+msgid "Payment Way"
+msgstr "Medio de pago"
 
 #. module: l10n_cr_invoice
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_document_form
