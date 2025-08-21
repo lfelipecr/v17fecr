@@ -191,9 +191,6 @@ class Document(models.Model):
         voucher_type_code = self.voucher_type_code
 
         def get_condition_sale():
-            # condition_sale = (self.invoice_id
-            #                   and self.invoice_id.payment_term_type_id.code
-            #                   or "01")
             condition_sale = self.payment_term_type_id.code or "01"
             return condition_sale
 
@@ -442,9 +439,6 @@ class Document(models.Model):
                     raise UserError("Al utilizar el código 05 de Identificación del Emisor debe estar presente el campo direccion")
 
                 sender.set_OtrasSenasExtranjero(self.limit(partner_id.street or '', 250))
-
-            # if self.voucher_type_code == '08' and partner_id.identification_id.code == '05':
-            #     sender.set_Ubicacion(ubicacion)
 
         if voucher_type_code != '10' and partner_id.commercial_name:
             sender_commercial_name = partner_id.commercial_name.replace('&', ' ')
@@ -955,9 +949,6 @@ class Document(models.Model):
                     else:
                         impuesto_neto = impuesto.get_Monto()
 
-                    # if imp.amount:
-                    #     item.add_Impuesto(impuesto)
-
                     item.add_Impuesto(impuesto)
 
                 # Taxes exempt by omission.
@@ -1132,9 +1123,6 @@ class Document(models.Model):
             """
 
         detail = classdoc.DetalleServicioType()
-        # currency = self.currency_id
-        # total_discount = 0.0
-
         if self.invoice_id:
             lines = self.invoice_id.invoice_line_ids
             _date = self.invoice_id.invoice_date
@@ -1567,16 +1555,12 @@ class Document(models.Model):
                 if 200 <= response_status <= 299:
                     document_vals.update({"state": "sent", "ind_state": "procesando"})
                     doc.write(document_vals)
-                    # doc.state = 'sent'
-                    # doc.ind_state = 'procesando'
                 elif response_status == 429:
                     raise UserError(str(response_text))
                 else:
                     if response_text.find('ya fue recibido anteriormente') != -1:
                         document_vals.update({"state": "sent", "ind_state": "procesando"})
                         doc.write(document_vals)
-                        # doc.state = 'sent'
-                        # doc.ind_state = 'procesando'
                         doc.message_post(
                             subject='Informacion:',
                             body='Ya recibido anteriormente, se pasa a consultar')
