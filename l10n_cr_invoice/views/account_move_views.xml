@@ -66,6 +66,11 @@
                        required="l10n_cr_fiscal_journal"
                        options="{'no_open': True, 'no_create': True}"
                        domain="[('id', 'in', l10n_cr_available_voucher_type_ids)]"/>
+                <field name="l10n_cr_payment_method_id" options="{'no_create':1}"
+                        invisible="not l10n_cr_fiscal_journal or country_code != 'CR'"
+                        readonly="state != 'draft'"/>
+                <field name="payment_term_type_id" readonly="state != 'draft'"
+                        invisible="not l10n_cr_fiscal_journal or country_code != 'CR'"/>
                 <field name="document_id" invisible="not document_id or country_code != 'CR'"/>
                 <field name="ind_state" invisible="not document_id or country_code != 'CR'" widget="l10n_cr_document_state"/>
                 <field name="economic_activity_id" readonly="state != 'draft'"
@@ -77,24 +82,24 @@
                        readonly="state != 'draft'"/>
             </xpath>
             <xpath expr="//notebook" position="inside">
-                <page string="Facturación Electrónica" id="page_fe"
-                      invisible="move_type == 'entry' or not l10n_cr_fiscal_journal">
-                    <group invisible="not l10n_cr_fiscal_journal">
-                        <group invisible="not document_id">
-                            <field name="QR_code" nolabel="1" widget="image" style="width: 120px; height: 120px;"
-                                   invisible="not document_id"/>
-                        </group>
-                        <group>
-<!--                            <field name="journal_pay_ids" widget="many2many_tags" options="{'no_create':1}"-->
-<!--                                   domain="[('type', 'in', ['cash','bank'])]" readonly="state != 'draft'"/>-->
-                            <field name="l10n_cr_payment_method_id" options="{'no_create':1}"
-                                   readonly="state != 'draft'"/>
-<!--                            <field name="l10n_cr_payment_method_ids" widget="many2many_tags" options="{'no_create':1}"-->
+<!--                <page string="Facturación Electrónica" id="page_fe"-->
+<!--                      invisible="move_type == 'entry' or not l10n_cr_fiscal_journal">-->
+<!--                    <group invisible="not l10n_cr_fiscal_journal">-->
+<!--                        <group invisible="not document_id">-->
+<!--                            <field name="QR_code" nolabel="1" widget="image" style="width: 120px; height: 120px;"-->
+<!--                                   invisible="not document_id"/>-->
+<!--                        </group>-->
+<!--                        <group>-->
+<!--&lt;!&ndash;                            <field name="journal_pay_ids" widget="many2many_tags" options="{'no_create':1}"&ndash;&gt;-->
+<!--&lt;!&ndash;                                   domain="[('type', 'in', ['cash','bank'])]" readonly="state != 'draft'"/>&ndash;&gt;-->
+<!--                            <field name="l10n_cr_payment_method_id" options="{'no_create':1}"-->
 <!--                                   readonly="state != 'draft'"/>-->
-                            <field name="payment_term_type_id" readonly="state != 'draft'"/>
-                        </group>
-                    </group>
-                </page>
+<!--&lt;!&ndash;                            <field name="l10n_cr_payment_method_ids" widget="many2many_tags" options="{'no_create':1}"&ndash;&gt;-->
+<!--&lt;!&ndash;                                   readonly="state != 'draft'"/>&ndash;&gt;-->
+<!--                            <field name="payment_term_type_id" readonly="state != 'draft'"/>-->
+<!--                        </group>-->
+<!--                    </group>-->
+<!--                </page>-->
 <!--                <page string="Información de referencia FE" invisible="not (move_type in ['out_refund', 'out_refund'] or debit_origin_id or l10n_cr_is_rep) or not l10n_cr_fiscal_journal">-->
                 <page string="Información de referencia FE" invisible="not (move_type in ['out_refund', 'out_refund'] or debit_origin_id) or not l10n_cr_fiscal_journal">
                     <group>
