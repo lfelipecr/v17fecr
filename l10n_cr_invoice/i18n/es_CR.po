@@ -995,10 +995,19 @@ msgid "Exoneration or Authorization"
 msgstr "Exoneración o autorización"
 
 #. module: l10n_cr_invoice
-#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.cr_exoauth_doc_form
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.cr_exoauthdoc_type_form
 msgid "Exoneration / Authorization Document Type"
 msgstr ""
+
+#. module: l10n_cr_invoice
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_res_partner_cabys_line__exoneration_code
+msgid "Exoneration Code"
+msgstr "Código de exoneración"
+
+#. module: l10n_cr_invoice
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_res_partner_cabys_line__cabys_code
+msgid "CABYS Code"
+msgstr "Código CABYS"
 
 #. module: l10n_cr_invoice
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_fiscal_position__exoneration_authorization
@@ -1848,6 +1857,23 @@ msgstr "Razon de referencia"
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_move_form_inherit
 msgid "Razón de referencia"
 msgstr ""
+
+#. module: l10n_cr_invoice
+#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_move_form_inherit
+msgid "Receipt Payment"
+msgstr "Recibo de pago"
+
+#. module: l10n_cr_invoice
+#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_document_form
+#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_move_form_inherit
+msgid "Show"
+msgstr "Mostrar"
+
+#. module: l10n_cr_invoice
+#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_document_form
+#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_move_form_inherit
+msgid "Download"
+msgstr "Descargar"
 
 #. module: l10n_cr_invoice
 #: model:account.journal,name:l10n_cr_invoice.terceros_journal
