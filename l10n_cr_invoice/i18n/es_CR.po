@@ -1859,6 +1859,23 @@ msgid "Razón de referencia"
 msgstr ""
 
 #. module: l10n_cr_invoice
+#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_move_form_inherit
+msgid "Receipt Payment"
+msgstr "Recibo de pago"
+
+#. module: l10n_cr_invoice
+#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_document_form
+#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_move_form_inherit
+msgid "Show"
+msgstr "Mostrar"
+
+#. module: l10n_cr_invoice
+#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_document_form
+#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.view_move_form_inherit
+msgid "Download"
+msgstr "Descargar"
+
+#. module: l10n_cr_invoice
 #: model:account.journal,name:l10n_cr_invoice.terceros_journal
 msgid "Recaudado por terceros"
 msgstr ""
