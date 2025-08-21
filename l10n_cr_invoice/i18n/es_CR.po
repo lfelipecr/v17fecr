@@ -995,10 +995,19 @@ msgid "Exoneration or Authorization"
 msgstr "Exoneración o autorización"
 
 #. module: l10n_cr_invoice
-#: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.cr_exoauth_doc_form
 #: model_terms:ir.ui.view,arch_db:l10n_cr_invoice.cr_exoauthdoc_type_form
 msgid "Exoneration / Authorization Document Type"
 msgstr ""
+
+#. module: l10n_cr_invoice
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_res_partner_cabys_line__exoneration_code
+msgid "Exoneration Code"
+msgstr "Código de exoneración"
+
+#. module: l10n_cr_invoice
+#: model:ir.model.fields,field_description:l10n_cr_invoice.field_res_partner_cabys_line__cabys_code
+msgid "CABYS Code"
+msgstr "Código CABYS"
 
 #. module: l10n_cr_invoice
 #: model:ir.model.fields,field_description:l10n_cr_invoice.field_account_fiscal_position__exoneration_authorization
