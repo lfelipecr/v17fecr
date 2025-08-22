@@ -109,11 +109,6 @@ class AccountMove(models.Model):
         for rec in self.filtered(lambda x: x.journal_id and x.journal_id.l10n_cr_fiscal_journal):
             rec.is_exportation = rec.voucher_type_id and rec.voucher_type_id.code == '09' or False
 
-    # @api.depends("journal_id", "voucher_type_id")
-    # def _compute_l10n_cr_is_rep(self):
-    #     for rec in self.filtered(lambda x: x.journal_id and x.journal_id.l10n_cr_fiscal_journal):
-    #         rec.l10n_cr_is_rep = rec.voucher_type_id and rec.voucher_type_id.code == '10' or False
-
     @api.depends('journal_id', 'company_id')
     def _compute_l10n_cr_available_economic_activities(self):
         self.l10n_cr_available_economic_activities_ids = False
@@ -274,10 +269,10 @@ class AccountMove(models.Model):
         domain = [('id', 'in', company_id.l10n_cr_economic_activity_ids.ids)]
         return domain
 
-    @api.onchange('tipo_doc_reference_id')
-    def change_tipo_documento_referencia(self):
-        if self.tipo_doc_reference_id and self.tipo_doc_reference_id.code == '08':
-            self.cod_referencia_id = self.env.ref('l10n_cr_invoice.reference_code_05')
+    # @api.onchange('tipo_doc_reference_id')
+    # def change_tipo_documento_referencia(self):
+    #     if self.tipo_doc_reference_id and self.tipo_doc_reference_id.code == '08':
+    #         self.cod_referencia_id = self.env.ref('l10n_cr_invoice.reference_code_05')
 
     def _post(self, soft=True):
         for inv in self.filtered(lambda x: x.move_type not in ('entry',)):
@@ -340,8 +335,10 @@ class AccountMove(models.Model):
         self.l10n_cr_create_document_rep(terminal_id=self.terminal_id, payment_date=payment_date, memo=memo)
 
     def l10n_cr_create_document_rep(self, terminal_id, payment_date=False, memo=False):
-        voucher_type_id = self.env.ref("l10n_cr_invoice.voucher_10")
-        payment_term_type_id = self.env.ref("l10n_cr_invoice.payment_type_11")
+        # voucher_type_id = self.env.ref("l10n_cr_invoice.voucher_10")
+        # payment_term_type_id = self.env.ref("l10n_cr_invoice.payment_type_11")
+        voucher_type_id = self.env['ce.voucher.type'].search([('code', '=', '10')], limit=1)
+        payment_term_type_id = self.env['ce.payment.term.type'].search([('code', '=', '11')], limit=1)
         l10n_cr_document_number = terminal_id.gen_consecutive_number(voucher_type_id)
         l10n_cr_key_numeric = self.gen_key_numeric(l10n_cr_document_number)
         Document = self.env['ce.document']
@@ -366,7 +363,6 @@ class AccountMove(models.Model):
         default_data.update(self._prepare_document_additional_values())
         doc_id = Document.create(default_data)
         doc_id.action_gen_xml()
-
         ref_type = self.env['ce.reference.document'].search([('code', '=', '01')], limit=1)
         ref_code = self.env['ce.reference.code'].search([('code', '=', '04')], limit=1)
         ref_doc_vals = {
