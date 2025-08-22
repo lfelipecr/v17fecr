@@ -6,7 +6,6 @@
         <field name="inherit_id" ref="account.view_account_journal_form"/>
         <field name="arch" type="xml">
             <field name="type" position="after">
-<!--                <field name="code_cr" invisible="country_code != 'CR'"/>-->
                 <field name="l10n_cr_fiscal_journal"
                        widget="boolean_toggle"
                        invisible="type in ('cash','bank','general') or country_code != 'CR'"/>

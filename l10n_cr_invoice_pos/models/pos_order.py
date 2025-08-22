@@ -167,16 +167,16 @@ class PosOrder(models.Model):
                 return False
 
             Document = self.env['ce.document']
-            default_data = Document.default_get(
+            default_document_data = Document.default_get(
                 ['state', 'company_id', 'situation', 'ind_state', 'economic_activity_id'])
             if terminal_id.economic_activity_id:
-                default_data.update(
+                default_document_data.update(
                     economic_activity_id=terminal_id.economic_activity_id.id,
                 )
             voucher_id = self.env['ce.voucher.type'].search([('code', '=', code)])
             l10n_cr_document_number = terminal_id.gen_consecutive_number(voucher_id)
             l10n_cr_document_name = self._l10n_cr_gen_key_numeric(l10n_cr_document_number)
-            default_data.update(
+            default_document_data.update(
                 order_id=self.id,
                 terminal_id=terminal_id.id,
                 voucher_type_id=voucher_id.id,
@@ -190,8 +190,12 @@ class PosOrder(models.Model):
             if code == "03":
                 origin_document = self.env["ce.document"].search([('name', '=', reference_nc)])
                 if origin_document.voucher_type_code == "04":
-                    default_data.update(partner_id=False)
-            doc_id = Document.create(default_data)
+                    default_document_data.update(partner_id=False)
+
+            payment_term_type_id = self.env['ce.payment.term.type'].search([('code', '=', '01')], limit=1)
+            default_document_data.update({"payment_term_type_id": payment_term_type_id.id})
+
+            doc_id = Document.create(default_document_data)
             doc_id.action_gen_xml(reference_nc=reference_nc)
             self.document_id = doc_id.id
             if self.account_move:

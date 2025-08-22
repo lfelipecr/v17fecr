@@ -7,7 +7,7 @@ class UoM(models.Model):
     _inherit = "uom.uom"
 
     code = fields.Char()
-    l10n_cr_uom_type = fields.Selection([('product', 'Product'), ('service', 'Service')])
+    # l10n_cr_uom_type = fields.Selection([('product', 'Product'), ('service', 'Service')])
 
 
 class UoMCategory(models.Model):

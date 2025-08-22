@@ -936,7 +936,6 @@ class Document(models.Model):
                     impuesto.set_Monto(abs(monto_impuesto))
                     if self.voucher_type_id.code not in ['09', '10']:
                         impuesto_neto += (0
-                                          # if line.l10n_cr_has_exoneration and self.invoice_id.exoneration_id.purchase_amount == 100.00
                                           if self.invoice_id
                                              and line.l10n_cr_has_exoneration
                                              and self.partner_id.l10n_cr_percentage_exoneration == 100.00
@@ -1453,7 +1452,6 @@ class Document(models.Model):
             action = self.env.ref("base.action_res_company_form")
             msg = _("Certificate is expired.")
             raise RedirectWarning(msg, action.id, _("Go to Setting"))
-
         if ceconfig.state == 'valid' and (0 < ceconfig.days_to_expire() <= 0):
             "Si el certificado esta verificado y los dias restante de vencimiento es 0."
             ceconfig.write({'state': 'expired'})

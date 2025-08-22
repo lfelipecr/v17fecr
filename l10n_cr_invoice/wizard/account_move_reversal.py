@@ -12,7 +12,6 @@ class AccountMoveReversal(models.TransientModel):
     @api.model
     def default_get(self, fields_list):
         result = super(AccountMoveReversal, self).default_get(fields_list)
-
         move_reference = self.env["account.move"]
         if result.get('move_ids'):
             move_reference = self.env["account.move"].browse(result.get('move_ids')[0][2][0])
@@ -20,7 +19,6 @@ class AccountMoveReversal(models.TransientModel):
         doc_reference = "03" if (move_reference and move_reference.move_type in ['out_invoice']) else "17"
         default_doc_reference = self.env["ce.reference.document"].search([('code', '=', doc_reference)], limit=1)
         default_code_reference = self.env["ce.reference.code"].search([('code', '=', "01")], limit=1)
-
         if not default_doc_reference:
             error_msg = _(
                 f"Not found Reference Document ({default_doc_reference.code}) - {default_doc_reference.name}",
@@ -80,7 +78,6 @@ class AccountMoveReversal(models.TransientModel):
                 'date_issue_ref': now_utc.strftime("%Y-%m-%d %H:%M:%S"),
                 'numero_ref': move.document_id.name,
                 'terminal_id': move.terminal_id.id,
-                # 'journal_pay_ids': [Command.set(move.journal_pay_ids.ids)] if move.journal_pay_ids else [],
                 # 'l10n_cr_payment_method_ids': [Command.set(move.l10n_cr_payment_method_ids.ids)] if move.l10n_cr_payment_method_ids else [],
                 'invoice_payment_term_id': move.invoice_payment_term_id.id,
             })
