@@ -35,9 +35,6 @@ class AccountMove(models.Model):
     l10n_cr_message_detail = fields.Text(string="Detalle del Mensaje", related="document_id.message_detail")
     l10n_cr_document_number = fields.Char(string='Document Number', copy=False)
     l10n_cr_document_name = fields.Char(string='Key numeric', copy=False)
-    # journal_pay_ids = fields.Many2many('account.journal',
-    #                                    'invoice_journal_rel', 'invoice_id', 'journal_id',
-    #                                    string="Medio de pago")
     l10n_cr_payment_method_id = fields.Many2one('l10n_cr.payment_method', compute="_compute_l10n_cr_payment_method_id",
                                                 string="Payment Way", store=True, readonly=False, precompute=True)
     l10n_cr_payment_method_ids = fields.Many2many('l10n_cr.payment_method', 'payment_method_rel', 'invoice_id',
@@ -52,7 +49,6 @@ class AccountMove(models.Model):
     xml_amount_total = fields.Monetary(string="Monto total de documento")
     xml_amount_tax = fields.Monetary(string="Monto total de impuestos")
     is_exportation = fields.Boolean(string="Exportation Invoice", compute="_compute_l10n_cr_is_exportation", store=True)
-    # l10n_cr_is_rep = fields.Boolean(string="Electronic Payment Receipt", compute="_compute_l10n_cr_is_rep", store=True)
     currency_rate = fields.Float(string="Tipo de cambio", compute='_compute_l10n_cr_currency_rate', readonly=False, store=True)
     voucher_type_id = fields.Many2one("ce.voucher.type", string="Voucher Type", compute='_compute_l10n_cr_voucher_type',
                                       store=True, readonly=False, auto_join=True, index=True)
@@ -268,11 +264,6 @@ class AccountMove(models.Model):
         company_id = self.company_id
         domain = [('id', 'in', company_id.l10n_cr_economic_activity_ids.ids)]
         return domain
-
-    # @api.onchange('tipo_doc_reference_id')
-    # def change_tipo_documento_referencia(self):
-    #     if self.tipo_doc_reference_id and self.tipo_doc_reference_id.code == '08':
-    #         self.cod_referencia_id = self.env.ref('l10n_cr_invoice.reference_code_05')
 
     def _post(self, soft=True):
         for inv in self.filtered(lambda x: x.move_type not in ('entry',)):

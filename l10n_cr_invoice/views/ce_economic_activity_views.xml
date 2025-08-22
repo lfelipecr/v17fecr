@@ -10,7 +10,7 @@
             </search>
         </field>
     </record>
-     <record id="view_res_caecr_form" model="ir.ui.view">
+    <record id="view_res_caecr_form" model="ir.ui.view">
         <field name="name">view.res.caecr_form</field>
         <field name="model">ce.economic.activity</field>
         <field name="type">form</field>

@@ -14,7 +14,6 @@ class AccountDebitNote(models.TransientModel):
         result = super(AccountDebitNote, self).default_get(fields_list)
         default_doc_reference = self.env["ce.reference.document"].search([('code', '=', "02")], limit=1)
         default_code_reference = self.env["ce.reference.code"].search([('code', '=', "01")], limit=1)
-
         if not default_doc_reference:
             error_msg = _(
                 "Not found Reference Document (02) - Nota de Débito Electrónica",
@@ -29,7 +28,6 @@ class AccountDebitNote(models.TransientModel):
 
         result['l10n_cr_tipo_doc_reference_id'] = default_doc_reference.id
         result['l10n_cr_cod_reference_id'] = default_code_reference.id
-
         return result
 
     l10n_cr_fiscal_journal = fields.Boolean(related='journal_id.l10n_cr_fiscal_journal')
@@ -57,7 +55,6 @@ class AccountDebitNote(models.TransientModel):
                         reason_ref=self.reason,
                         numero_ref=move.document_id.name,
                         terminal_id=move.terminal_id.id,
-                        # journal_pay_ids=[Command.set(move.journal_pay_ids.ids)] if move.journal_pay_ids else [],
                         # l10n_cr_payment_method_ids=[Command.set(move.l10n_cr_payment_method_ids.ids)] if move.l10n_cr_payment_method_ids else [],
                         invoice_payment_term_id=move.invoice_payment_term_id.id,
                         date_issue_ref=now_utc.strftime("%Y-%m-%d %H:%M:%S"),

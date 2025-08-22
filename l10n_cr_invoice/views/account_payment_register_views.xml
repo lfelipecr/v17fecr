@@ -14,9 +14,6 @@
                                required="country_code == 'CR'"
                                options="{'no_open': True}"/>
                     </xpath>
-<!--                    <xpath expr="//field[@name='communication']" position="after">-->
-<!--                        <field name="l10n_mx_edi_cfdi_origin" invisible="country_code != 'MX'"/>-->
-<!--                    </xpath>-->
                 </data>
             </field>
         </record>
