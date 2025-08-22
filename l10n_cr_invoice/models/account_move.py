@@ -286,10 +286,10 @@ class AccountMove(models.Model):
         domain = [('id', 'in', company_id.l10n_cr_economic_activity_ids.ids)]
         return domain
 
-    @api.onchange('tipo_doc_reference_id')
-    def change_tipo_documento_referencia(self):
-        if self.tipo_doc_reference_id and self.tipo_doc_reference_id.code == '08':
-            self.cod_referencia_id = self.env.ref('l10n_cr_invoice.reference_code_05')
+    # @api.onchange('tipo_doc_reference_id')
+    # def change_tipo_documento_referencia(self):
+    #     if self.tipo_doc_reference_id and self.tipo_doc_reference_id.code == '08':
+    #         self.cod_referencia_id = self.env.ref('l10n_cr_invoice.reference_code_05')
 
     def _post(self, soft=True):
         for inv in self.filtered(lambda x: x.move_type not in ('entry',)):
