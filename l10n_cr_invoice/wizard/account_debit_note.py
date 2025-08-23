@@ -64,9 +64,13 @@ class AccountDebitNote(models.TransientModel):
                     res.update({
                         'l10n_cr_buyer_activity_id': move.l10n_cr_buyer_activity_id.id,
                     })
-                if move.l10n_cr_payment_method_ids:
+                # if move.l10n_cr_payment_method_ids:
+                #     res.update({
+                #         'l10n_cr_payment_method_ids': [Command.set(move.l10n_cr_payment_method_ids.ids)],
+                #     })
+                if move.l10n_cr_payment_method_id:
                     res.update({
-                        'l10n_cr_payment_method_ids': [Command.set(move.l10n_cr_payment_method_ids.ids)],
+                        'l10n_cr_payment_method_id': move.l10n_cr_payment_method_id.id,
                     })
 
         return res
