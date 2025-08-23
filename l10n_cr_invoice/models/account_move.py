@@ -35,9 +35,6 @@ class AccountMove(models.Model):
     l10n_cr_message_detail = fields.Text(string="Detalle del Mensaje", related="document_id.message_detail")
     l10n_cr_document_number = fields.Char(string='Document Number', copy=False)
     l10n_cr_document_name = fields.Char(string='Key numeric', copy=False)
-    # journal_pay_ids = fields.Many2many('account.journal',
-    #                                    'invoice_journal_rel', 'invoice_id', 'journal_id',
-    #                                    string="Medio de pago")
     l10n_cr_payment_method_id = fields.Many2one('l10n_cr.payment_method', compute="_compute_l10n_cr_payment_method_id",
                                                 string="Payment Way", store=True, readonly=False, precompute=True)
     l10n_cr_payment_method_ids = fields.Many2many('l10n_cr.payment_method', 'payment_method_rel', 'invoice_id',
@@ -51,7 +48,6 @@ class AccountMove(models.Model):
     xml_amount_total = fields.Monetary(string="Monto total de documento")
     xml_amount_tax = fields.Monetary(string="Monto total de impuestos")
     is_exportation = fields.Boolean(string="Exportation Invoice", compute="_compute_l10n_cr_is_exportation", store=True)
-    # l10n_cr_is_rep = fields.Boolean(string="Electronic Payment Receipt", compute="_compute_l10n_cr_is_rep", store=True)
     currency_rate = fields.Float(string="Tipo de cambio", compute='_compute_l10n_cr_currency_rate', readonly=False, store=True)
     voucher_type_id = fields.Many2one("ce.voucher.type", string="Voucher Type", compute='_compute_l10n_cr_voucher_type',
                                       store=True, readonly=False, auto_join=True, index=True)
@@ -107,11 +103,6 @@ class AccountMove(models.Model):
     def _compute_l10n_cr_is_exportation(self):
         for rec in self.filtered(lambda x: x.journal_id and x.journal_id.l10n_cr_fiscal_journal):
             rec.is_exportation = rec.voucher_type_id and rec.voucher_type_id.code == '09' or False
-
-    # @api.depends("journal_id", "voucher_type_id")
-    # def _compute_l10n_cr_is_rep(self):
-    #     for rec in self.filtered(lambda x: x.journal_id and x.journal_id.l10n_cr_fiscal_journal):
-    #         rec.l10n_cr_is_rep = rec.voucher_type_id and rec.voucher_type_id.code == '10' or False
 
     @api.depends('journal_id', 'company_id')
     def _compute_l10n_cr_available_economic_activities(self):
@@ -286,11 +277,6 @@ class AccountMove(models.Model):
         domain = [('id', 'in', company_id.l10n_cr_economic_activity_ids.ids)]
         return domain
 
-    # @api.onchange('tipo_doc_reference_id')
-    # def change_tipo_documento_referencia(self):
-    #     if self.tipo_doc_reference_id and self.tipo_doc_reference_id.code == '08':
-    #         self.cod_referencia_id = self.env.ref('l10n_cr_invoice.reference_code_05')
-
     def _post(self, soft=True):
         for inv in self.filtered(lambda x: x.move_type not in ('entry',)):
             if inv.l10n_cr_fiscal_journal and inv.country_code == 'CR':
@@ -347,51 +333,6 @@ class AccountMove(models.Model):
         invoices = self
         return invoices
 
-    def l10n_cr_receipt_payment_send(self, payment_date, memo):
-        self.ensure_one()
-        self.l10n_cr_create_document_rep(terminal_id=self.terminal_id, payment_date=payment_date, memo=memo)
-
-    def l10n_cr_create_document_rep(self, terminal_id, payment_date=False, memo=False):
-        voucher_type_id = self.env.ref("l10n_cr_invoice.voucher_10")
-        payment_term_type_id = self.env.ref("l10n_cr_invoice.payment_type_11")
-        l10n_cr_document_number = terminal_id.gen_consecutive_number(voucher_type_id)
-        l10n_cr_key_numeric = self.gen_key_numeric(l10n_cr_document_number)
-        Document = self.env['ce.document']
-        default_data = (Document.with_context(force_economic_activity=self.economic_activity_id.id).
-                        default_get(
-            ['state', 'company_id', 'l10n_cr_situation', 'ind_state', 'economic_activity_id']))
-        default_data.update(
-            invoice_id=self.id,
-            terminal_id=terminal_id.id,
-            voucher_type_id=voucher_type_id.id,
-            partner_id=self.partner_id.id,
-            company_id=self.company_id.id,
-            currency_id=self.currency_id.id,
-            situation=self.l10n_cr_situation,
-            number=l10n_cr_document_number,
-            name=l10n_cr_key_numeric,
-            payment_term_type_id=payment_term_type_id.id,
-        )
-        default_data.update({'invoice_type': 'out_receipt'})
-        if self.l10n_cr_buyer_activity_id:
-            default_data.update({'l10n_cr_buyer_activity_id': self.l10n_cr_buyer_activity_id.id})
-        default_data.update(self._prepare_document_additional_values())
-        doc_id = Document.create(default_data)
-        doc_id.action_gen_xml()
-
-        ref_type = self.env['ce.reference.document'].search([('code', '=', '01')], limit=1)
-        ref_code = self.env['ce.reference.code'].search([('code', '=', '04')], limit=1)
-        ref_doc_vals = {
-            'name': memo,
-            'ref_doctype': ref_type.id,
-            'ref_number': doc_id.name,
-            'ref_date': payment_date,
-            'ref_code': ref_code.id,
-            'company_id': self.company_id.id,
-        }
-        self.write({'l10n_cr_reference_rep_ids': [Command.create(ref_doc_vals)]})
-        return doc_id
-
     def gen_key_numeric(self, number):
         partner_id = self.company_id.partner_id
         tel = partner_id.phone if partner_id.phone else partner_id.mobile
@@ -423,10 +364,10 @@ class AccountMove(models.Model):
                 self.l10n_cr_document_number = terminal_id.gen_consecutive_number(self.voucher_type_id)
                 self.l10n_cr_document_name = self.gen_key_numeric(self.l10n_cr_document_number)
             Document = self.env['ce.document']
-            default_data = (Document.with_context(force_economic_activity=self.economic_activity_id.id).
+            default_document_data = (Document.with_context(force_economic_activity=self.economic_activity_id.id).
                             default_get(
                 ['state', 'company_id', 'l10n_cr_situation', 'ind_state', 'economic_activity_id']))
-            default_data.update(
+            default_document_data.update(
                 invoice_id=self.id,
                 terminal_id=terminal_id.id,
                 voucher_type_id=self.voucher_type_id.id,
@@ -439,18 +380,62 @@ class AccountMove(models.Model):
                 payment_term_type_id=self.payment_term_type_id.id,
             )
             if self.env.context.get("invoice_type"):
-                default_data.update({'invoice_type': self.env.context["invoice_type"]})
+                default_document_data.update({'invoice_type': self.env.context["invoice_type"]})
             else:
-                default_data.update({'invoice_type': self.move_type})
+                default_document_data.update({'invoice_type': self.move_type})
             if self.l10n_cr_buyer_activity_id:
-                default_data.update({'l10n_cr_buyer_activity_id': self.l10n_cr_buyer_activity_id.id})
-            default_data.update(self._prepare_document_additional_values())
-            doc_id = Document.create(default_data)
+                default_document_data.update({'l10n_cr_buyer_activity_id': self.l10n_cr_buyer_activity_id.id})
+            default_document_data.update(self._prepare_document_additional_values())
+            doc_id = Document.create(default_document_data)
             if self.date_issue_ref:
                 doc_id.date_issue_ref = self.date_issue_ref or None
             self.document_id = doc_id.id
             doc_id.action_gen_xml(reference_nc)
             return doc_id
+
+    def l10n_cr_receipt_payment_send(self, payment_date, memo):
+        self.ensure_one()
+        self.l10n_cr_create_document_rep(terminal_id=self.terminal_id, payment_date=payment_date, memo=memo)
+
+    def l10n_cr_create_document_rep(self, terminal_id, payment_date=False, memo=False):
+        voucher_type_id = self.env['ce.voucher.type'].search([('code', '=', '10')], limit=1)
+        payment_term_type_id = self.env['ce.payment.term.type'].search([('code', '=', '11')], limit=1)
+        l10n_cr_document_number = terminal_id.gen_consecutive_number(voucher_type_id)
+        l10n_cr_key_numeric = self.gen_key_numeric(l10n_cr_document_number)
+        Document = self.env['ce.document']
+        default_document_data = (Document.with_context(force_economic_activity=self.economic_activity_id.id).
+                        default_get(
+            ['state', 'company_id', 'l10n_cr_situation', 'ind_state', 'economic_activity_id']))
+        default_document_data.update(
+            invoice_id=self.id,
+            terminal_id=terminal_id.id,
+            voucher_type_id=voucher_type_id.id,
+            partner_id=self.partner_id.id,
+            company_id=self.company_id.id,
+            currency_id=self.currency_id.id,
+            situation=self.l10n_cr_situation,
+            number=l10n_cr_document_number,
+            name=l10n_cr_key_numeric,
+            payment_term_type_id=payment_term_type_id.id,
+        )
+        default_document_data.update({'invoice_type': 'out_receipt'})
+        if self.l10n_cr_buyer_activity_id:
+            default_document_data.update({'l10n_cr_buyer_activity_id': self.l10n_cr_buyer_activity_id.id})
+        default_document_data.update(self._prepare_document_additional_values())
+        doc_id = Document.create(default_document_data)
+        doc_id.action_gen_xml()
+        ref_type = self.env['ce.reference.document'].search([('code', '=', '01')], limit=1)
+        ref_code = self.env['ce.reference.code'].search([('code', '=', '04')], limit=1)
+        ref_doc_vals = {
+            'name': memo,
+            'ref_doctype': ref_type.id,
+            'ref_number': doc_id.name,
+            'ref_date': payment_date,
+            'ref_code': ref_code.id,
+            'company_id': self.company_id.id,
+        }
+        self.write({'l10n_cr_reference_rep_ids': [Command.create(ref_doc_vals)]})
+        return doc_id
 
     def _prepare_document_additional_values(self):
         """

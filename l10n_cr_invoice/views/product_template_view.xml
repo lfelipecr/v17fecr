@@ -7,7 +7,7 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='product_tooltip']" position="before">
                 <field name="l10n_cr_code_type_id" options="{'no_create': True}" invisible="fiscal_country_codes != 'CR'"/>
-                <field name="l10n_sv_tariff_item" invisible="'CR' not in fiscal_country_codes"/>
+                <field name="l10n_cr_tariff_item" invisible="'CR' not in fiscal_country_codes"/>
             </xpath>
         </field>
     </record>
