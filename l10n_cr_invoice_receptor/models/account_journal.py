@@ -398,11 +398,11 @@ class AccountJournal(models.Model):
         #     if len(journal_pay) == 1:
         #         journal_pay_ids.append(journal_pay.id)
 
-        l10n_cr_payment_method_ids = []
-        for mp in medios_pago:
-            journal_pay = self.env['l10n_cr.payment_method'].search([('code', '=', mp.get_TipoMedioPago())], limit=1)
-            if len(journal_pay) == 1:
-                l10n_cr_payment_method_ids.append(journal_pay.id)
+        # l10n_cr_payment_method_ids = []
+        # for mp in medios_pago:
+        #     journal_pay = self.env['l10n_cr.payment_method'].search([('code', '=', mp.get_TipoMedioPago())], limit=1)
+        #     if len(journal_pay) == 1:
+        #         l10n_cr_payment_method_ids.append(journal_pay.id)
 
         EconomicActivity = self.env['ce.economic.activity']
         economic_activity_id = EconomicActivity.search([('code', '=', docu.get_CodigoActividadEmisor())], limit=1)
@@ -463,8 +463,8 @@ class AccountJournal(models.Model):
                                                                       limit=1)
             invoice_vals.update({"invoice_payment_term_id": payment_term_id.id})
 
-        if l10n_cr_payment_method_ids:
-            invoice_vals['l10n_cr_payment_method_ids'] = [(6, 0, l10n_cr_payment_method_ids)]
+        # if l10n_cr_payment_method_ids:
+        #     invoice_vals['l10n_cr_payment_method_ids'] = [(6, 0, l10n_cr_payment_method_ids)]
         if (docu.get_ResumenFactura().get_CodigoTipoMoneda()
                 and docu.get_ResumenFactura().get_CodigoTipoMoneda().get_CodigoMoneda() != 'CRC'):
             self._l10n_cr_gen_other_currency(docu, invoice_vals)

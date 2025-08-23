@@ -55,7 +55,6 @@ class AccountDebitNote(models.TransientModel):
                         reason_ref=self.reason,
                         numero_ref=move.document_id.name,
                         terminal_id=move.terminal_id.id,
-                        # l10n_cr_payment_method_ids=[Command.set(move.l10n_cr_payment_method_ids.ids)] if move.l10n_cr_payment_method_ids else [],
                         invoice_payment_term_id=move.invoice_payment_term_id.id,
                         date_issue_ref=now_utc.strftime("%Y-%m-%d %H:%M:%S"),
                     )
@@ -64,10 +63,6 @@ class AccountDebitNote(models.TransientModel):
                     res.update({
                         'l10n_cr_buyer_activity_id': move.l10n_cr_buyer_activity_id.id,
                     })
-                # if move.l10n_cr_payment_method_ids:
-                #     res.update({
-                #         'l10n_cr_payment_method_ids': [Command.set(move.l10n_cr_payment_method_ids.ids)],
-                #     })
                 if move.l10n_cr_payment_method_id:
                     res.update({
                         'l10n_cr_payment_method_id': move.l10n_cr_payment_method_id.id,
