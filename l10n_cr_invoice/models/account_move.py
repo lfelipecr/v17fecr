@@ -381,13 +381,14 @@ class AccountMove(models.Model):
             doc_id.action_gen_xml(reference_nc)
             return doc_id
 
-    def l10n_cr_receipt_payment_send(self, payment_date, memo):
+    def l10n_cr_receipt_payment_send(self, condition_code, payment_date, memo):
         self.ensure_one()
-        self.l10n_cr_create_document_rep(terminal_id=self.terminal_id, payment_date=payment_date, memo=memo)
+        self.l10n_cr_create_document_rep(condition_code, self.terminal_id, payment_date, memo)
 
-    def l10n_cr_create_document_rep(self, terminal_id, payment_date=False, memo=False):
+    def l10n_cr_create_document_rep(self, condition_code, terminal_id, payment_date=False, memo=False):
         voucher_type_id = self.env['ce.voucher.type'].search([('code', '=', '10')], limit=1)
-        payment_term_type_id = self.env['ce.payment.term.type'].search([('code', '=', '11')], limit=1)
+        # payment_term_type_id = self.env['ce.payment.term.type'].search([('code', '=', '11')], limit=1)
+        payment_term_type_id = self.env['ce.payment.term.type'].search([('code', '=', condition_code)], limit=1)
         l10n_cr_document_number = terminal_id.gen_consecutive_number(voucher_type_id)
         l10n_cr_key_numeric = self.gen_key_numeric(l10n_cr_document_number)
         Document = self.env['ce.document']
