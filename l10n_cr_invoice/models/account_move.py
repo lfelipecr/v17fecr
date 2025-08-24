@@ -386,8 +386,7 @@ class AccountMove(models.Model):
         self.l10n_cr_create_document_rep(condition_code, self.terminal_id, payment_date, memo)
 
     def l10n_cr_create_document_rep(self, condition_code, terminal_id, payment_date=False, memo=False):
-        voucher_type_id = self.env['ce.voucher.type'].search([('code', '=', '10')], limit=1)
-        # payment_term_type_id = self.env['ce.payment.term.type'].search([('code', '=', '11')], limit=1)
+        voucher_type_id = self.env['ce.voucher.type'].search([('code', '=', '10')], limit=1)  # Code 10: REP
         payment_term_type_id = self.env['ce.payment.term.type'].search([('code', '=', condition_code)], limit=1)
         l10n_cr_document_number = terminal_id.gen_consecutive_number(voucher_type_id)
         l10n_cr_key_numeric = self.gen_key_numeric(l10n_cr_document_number)
@@ -413,14 +412,14 @@ class AccountMove(models.Model):
         default_document_data.update(self._prepare_document_additional_values())
         doc_id = Document.create(default_document_data)
         doc_id.action_gen_xml()
-        ref_type = self.env['ce.reference.document'].search([('code', '=', '01')], limit=1)
-        ref_code = self.env['ce.reference.code'].search([('code', '=', '04')], limit=1)
+        reference_document = self.env['ce.reference.document'].search([('code', '=', '01')], limit=1)
+        reference_code = self.env['ce.reference.code'].search([('code', '=', '04')], limit=1)
         ref_doc_vals = {
             'name': memo,
-            'ref_doctype': ref_type.id,
+            'ref_doctype': reference_document.id,
             'ref_number': doc_id.name,
             'ref_date': payment_date,
-            'ref_code': ref_code.id,
+            'ref_code': reference_code.id,
             'company_id': self.company_id.id,
         }
         self.write({'l10n_cr_reference_rep_ids': [Command.create(ref_doc_vals)]})
