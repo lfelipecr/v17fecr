@@ -913,22 +913,34 @@ class Document(models.Model):
                     if imp.code_cr in ['01', '07']:
                         "Se convierte en obligatorio para los Códigos 01, 07."
                         impuesto.set_CodigoTarifaIVA(imp.iva_tax_rate or '08')
-                    if exoneration:
+                    if exoneration and line.l10n_cr_partner_exoneration:
                         fpos = self.invoice_id.fiscal_position_id
-                        if not self.partner_id.l10n_cr_institution_name:
-                            raise UserError(_('El cliente debe tener un nombre de institución para la exoneración.'))
+                        # if not self.partner_id.l10n_cr_institution_name:
+                        #     raise UserError(_('El cliente debe tener un nombre de institución para la exoneración.'))
+
+                        if not self.partner_id.l10n_cr_exoneration_ids:
+                            raise UserError('El cliente debe tener lineas de exoneración.')
+
                         for tax_map in fpos.tax_ids:
                             if tax_map.tax_dest_id.id == t.id and tax_map.tax_src_id.id == imp.id:
                                 purchase_amount = int(imp.amount - t.amount)
                                 porcentaje_exoneracion_calculo = float(purchase_amount) / 100
                                 monto_exoneracion = line.price_subtotal * porcentaje_exoneracion_calculo
-                                exoneration = classdoc.ExoneracionType(TipoDocumento=self.partner_id.l10n_cr_document_type_id.ce_code,
-                                                                       NumeroDocumento=self.partner_id.l10n_cr_document_number,
-                                                                       NombreInstitucion=self.partner_id.l10n_cr_institution_name,
-                                                                       FechaEmision=self.partner_id.l10n_cr_issue_date,
-                                                                       TarifaExonerada=purchase_amount,
-                                                                       MontoExoneracion=monto_exoneracion,
-                                                                       )
+                                # exoneration = classdoc.ExoneracionType(TipoDocumento=self.partner_id.l10n_cr_document_type_id.ce_code,
+                                #                                        NumeroDocumento=self.partner_id.l10n_cr_document_number,
+                                #                                        NombreInstitucion=self.partner_id.l10n_cr_institution_name,
+                                #                                        FechaEmision=self.partner_id.l10n_cr_issue_date,
+                                #                                        TarifaExonerada=purchase_amount,
+                                #                                        MontoExoneracion=monto_exoneracion,
+                                #                                        )
+                                exoneration = classdoc.ExoneracionType(
+                                    TipoDocumento=line.l10n_cr_partner_exoneration.exoneration_type_id.ce_code,
+                                    NumeroDocumento=line.l10n_cr_partner_exoneration.exoneration_number,
+                                    NombreInstitucion=line.l10n_cr_partner_exoneration.institution_name,
+                                    FechaEmision=line.l10n_cr_partner_exoneration.date_issue,
+                                    TarifaExonerada=purchase_amount,
+                                    MontoExoneracion=monto_exoneracion,
+                                    )
                                 impuesto.set_Exoneracion(exoneration)
                                 break
 
@@ -938,7 +950,9 @@ class Document(models.Model):
                         impuesto_neto += (0
                                           if self.invoice_id
                                              and line.l10n_cr_has_exoneration
-                                             and self.partner_id.l10n_cr_percentage_exoneration == 100.00
+                                             # and self.partner_id.l10n_cr_percentage_exoneration == 100.00
+                                             and line.l10n_cr_partner_exoneration
+                                             and line.l10n_cr_partner_exoneration.percentage_exoneration == 100.00
                                           else (
                                               impuesto.get_Monto()
                                               if not impuesto.get_Exoneracion()
