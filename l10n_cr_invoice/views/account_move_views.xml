@@ -73,6 +73,9 @@
                 <field name="l10n_cr_payment_method_id" options="{'no_create':1}"
                         invisible="not l10n_cr_fiscal_journal or country_code != 'CR'"
                         readonly="state != 'draft'"/>
+<!--                <field name="l10n_cr_payment_method"-->
+<!--                        invisible="not l10n_cr_fiscal_journal or country_code != 'CR'"-->
+<!--                        readonly="state != 'draft'"/>-->
                 <field name="payment_term_type_id" readonly="state != 'draft'"
                         invisible="not l10n_cr_fiscal_journal or country_code != 'CR'"/>
                 <field name="document_id" invisible="not document_id or country_code != 'CR'"/>

@@ -26,3 +26,22 @@ class PosConfig(models.Model):
             raise UserError(_("Not found terminal for this TPV."))
 
         return super().open_ui()
+
+    def _create_journal_and_payment_methods(self, cash_ref=None, cash_journal_vals=None):
+        """Override."""
+        journal, pm_ids = super()._create_journal_and_payment_methods(cash_ref, cash_journal_vals)
+        if self.env.company.account_fiscal_country_id.code == "CR":
+            for pm in self.env["pos.payment.method"].browse(pm_ids):
+                if pm.type == "cash":
+                    payment_method_money = self.env["l10n_cr.payment_method"].search([("code", "=", "01")], limit=1)
+                    pm.l10n_cr_payment_method_id = payment_method_money
+                    # pm.cr_payment_method = "01" # cash
+                elif pm.type == "bank":
+                    payment_method_bank = self.env["l10n_cr.payment_method"].search([("code", "=", "02")], limit=1)
+                    pm.l10n_cr_payment_method_id = payment_method_bank
+                    # pm.l10n_cr_payment_method = "02"  # bank deposit
+                elif pm.type == "pay_later":
+                    payment_method_other = self.env["l10n_cr.payment_method"].search([("code", "=", "99")], limit=1)
+                    pm.l10n_cr_payment_method_id = payment_method_other
+                    # pm.l10n_cr_payment_method = "99"  # other payment
+        return journal, pm_ids

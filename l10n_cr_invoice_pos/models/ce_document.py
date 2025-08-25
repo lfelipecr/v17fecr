@@ -63,3 +63,25 @@ class Document(models.Model):
             return payment_methods
         else:
             return super().get_payment_way(cedoc, classdoc)
+
+    # def get_payment_way(self, cedoc=None, classdoc=None):
+    #     # EXTENDS 'l10n_cr_invoice'
+    #
+    #     if self.order_id:
+    #         payment_methods = []
+    #         for i, pay in enumerate(self.order_id.payment_ids, 1):
+    #             if pay.payment_method_id.l10n_cr_payment_method:
+    #                 payment_method_code = pay.payment_method_id.l10n_cr_payment_method
+    #                 payment_way = classdoc.MedioPago(TipoMedioPago=payment_method_code,
+    #                                                  TotalMedioPago=abs(pay.amount))
+    #                 payment_methods.append(payment_way)
+    #             else:
+    #                 payment_way = classdoc.MedioPago(TipoMedioPago="01",
+    #                                                  TotalMedioPago=abs(pay.amount))
+    #                 payment_methods.append(payment_way)
+    #             if i >= 4:
+    #                 break
+    #
+    #         return payment_methods
+    #     else:
+    #         return super().get_payment_way(cedoc, classdoc)

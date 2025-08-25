@@ -10,6 +10,16 @@ import pytz
 import random
 _logger = logging.getLogger(__name__)
 parser = etree.XMLParser(remove_blank_text=True)
+# PAYMENT_METHOD_SELECTION = [
+#     ("01", "Efectivo"),
+#     ("02", "Tarjeta"),
+#     ("03", "Cheque"),
+#     ("04", "Transferencia – depósito bancario"),
+#     ("05", "Recaudado por terceros"),
+#     ("06", "SINPE MOVIL"),
+#     ("07", "Plataforma Digital"),
+#     ("99", "Otros"),
+# ]
 
 
 class AccountMove(models.Model):
@@ -37,6 +47,12 @@ class AccountMove(models.Model):
     l10n_cr_document_name = fields.Char(string='Key numeric', copy=False)
     l10n_cr_payment_method_id = fields.Many2one('l10n_cr.payment_method', compute="_compute_l10n_cr_payment_method_id",
                                                 string="Payment Way", store=True, readonly=False, precompute=True)
+    # l10n_cr_payment_method = fields.Selection(
+    #     PAYMENT_METHOD_SELECTION,
+    #     string="Payment Method",
+    #     default="01",
+    #     help="Costa Rica: expected payment method to be used.",
+    # )
     payment_term_type_id = fields.Many2one("ce.payment.term.type", "Condition Sale")
     amount_discount = fields.Monetary(store=True, readonly=True, compute='_compute_amount',
                                       tracking=True)
