@@ -915,9 +915,6 @@ class Document(models.Model):
                         impuesto.set_CodigoTarifaIVA(imp.iva_tax_rate or '08')
                     if exoneration and line.l10n_cr_partner_exoneration:
                         fpos = self.invoice_id.fiscal_position_id
-                        # if not self.partner_id.l10n_cr_institution_name:
-                        #     raise UserError(_('El cliente debe tener un nombre de institución para la exoneración.'))
-
                         if not self.partner_id.l10n_cr_exoneration_ids:
                             raise UserError('El cliente debe tener lineas de exoneración.')
 
