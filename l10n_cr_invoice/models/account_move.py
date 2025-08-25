@@ -243,7 +243,7 @@ class AccountMove(models.Model):
 
     def _get_report_base_filename(self):
         self.ensure_one()
-        if self.l10n_cr_fiscal_journal and self.country_code == 'CR':
+        if self.l10n_cr_fiscal_journal and self.country_code == 'CR' and self.document_id:
             return self._get_invoice_report_filename()
 
         return super()._get_report_base_filename()
