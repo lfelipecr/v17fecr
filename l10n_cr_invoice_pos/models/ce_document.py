@@ -57,7 +57,7 @@ class Document(models.Model):
             #     if pay.payment_method_id.l10n_cr_payment_method_id:
             #         payment_method_code = pay.payment_method_id.l10n_cr_payment_method_id.code
             #         payment_way = classdoc.MedioPago(TipoMedioPago=payment_method_code,
-            #                                          TotalMedioPago=pay.amount)
+            #                                          TotalMedioPago=abs(pay.amount))
             #         payment_methods.append(payment_way)
             #     else:
             #         payment_way = classdoc.MedioPago(TipoMedioPago="01",
