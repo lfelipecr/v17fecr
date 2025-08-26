@@ -359,8 +359,7 @@ class AccountMove(models.Model):
             default_document_data = (Document.with_context(force_economic_activity=self.economic_activity_id.id).
                             default_get(
                 ['state', 'company_id', 'l10n_cr_situation', 'ind_state', 'economic_activity_id']))
-
-            hora_actual = datetime.now().time()
+            hora_actual = datetime.now(pytz.timezone('UTC')).time()
             default_document_data.update(
                 invoice_id=self.id,
                 terminal_id=terminal_id.id,
@@ -401,7 +400,7 @@ class AccountMove(models.Model):
         default_document_data = (Document.with_context(force_economic_activity=self.economic_activity_id.id).
                         default_get(
             ['state', 'company_id', 'l10n_cr_situation', 'ind_state', 'economic_activity_id']))
-        hora_actual = datetime.now().time()
+        hora_actual = datetime.now(pytz.timezone('UTC')).time()
         default_document_data.update(
             invoice_id=self.id,
             terminal_id=terminal_id.id,
