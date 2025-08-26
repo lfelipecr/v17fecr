@@ -360,6 +360,8 @@ class AccountMove(models.Model):
             default_document_data = (Document.with_context(force_economic_activity=self.economic_activity_id.id).
                             default_get(
                 ['state', 'company_id', 'l10n_cr_situation', 'ind_state', 'economic_activity_id']))
+
+            hora_actual = datetime.now().time()
             default_document_data.update(
                 invoice_id=self.id,
                 terminal_id=terminal_id.id,
@@ -371,6 +373,8 @@ class AccountMove(models.Model):
                 number=self.l10n_cr_document_number,
                 name=self.l10n_cr_document_name,
                 payment_term_type_id=self.payment_term_type_id.id,
+                # date_issue=self.invoice_date.replace(tzinfo=pytz.timezone('UTC')),
+                date_issue=datetime.combine(self.invoice_date, hora_actual),
             )
             if self.env.context.get("invoice_type"):
                 default_document_data.update({'invoice_type': self.env.context["invoice_type"]})
@@ -399,6 +403,7 @@ class AccountMove(models.Model):
         default_document_data = (Document.with_context(force_economic_activity=self.economic_activity_id.id).
                         default_get(
             ['state', 'company_id', 'l10n_cr_situation', 'ind_state', 'economic_activity_id']))
+        hora_actual = datetime.now().time()
         default_document_data.update(
             invoice_id=self.id,
             terminal_id=terminal_id.id,
@@ -410,6 +415,7 @@ class AccountMove(models.Model):
             number=l10n_cr_document_number,
             name=l10n_cr_key_numeric,
             payment_term_type_id=payment_term_type_id.id,
+            date_issue=datetime.combine(self.date_order, hora_actual),
         )
         default_document_data.update({'invoice_type': 'out_receipt'})
         if self.l10n_cr_buyer_activity_id:

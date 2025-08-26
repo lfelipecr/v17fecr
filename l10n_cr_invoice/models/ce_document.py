@@ -182,8 +182,7 @@ class Document(models.Model):
             msg = _("Must be selected an Environment in a Company.")
             raise RedirectWarning(msg, action.id, _("Go to Setting"))
 
-        now = datetime.now(pytz.timezone('America/Costa_Rica'))
-        now = now.replace(microsecond=0)
+        create_date = self.date_issue
         activity_code_sender = self.economic_activity_id.code
         provider_system = (company_id.l10n_cr_provider_system
                            if company_id.l10n_cr_provider_system
@@ -203,7 +202,7 @@ class Document(models.Model):
                                           ProveedorSistemas=provider_system,
                                           CodigoActividadEmisor=activity_code_sender,
                                           NumeroConsecutivo=self.number,
-                                          FechaEmision=now,
+                                          FechaEmision=create_date,
                                           Emisor=sender,
                                           Receptor=receiver,
                                           CondicionVenta=get_condition_sale(),
@@ -223,7 +222,7 @@ class Document(models.Model):
                                           ProveedorSistemas=provider_system,
                                           CodigoActividadEmisor=activity_code_sender,
                                           NumeroConsecutivo=self.number,
-                                          FechaEmision=now,
+                                          FechaEmision=create_date,
                                           Emisor=sender,
                                           Receptor=receiver,
                                           CondicionVenta=get_condition_sale(),
@@ -240,7 +239,7 @@ class Document(models.Model):
                                              ProveedorSistemas=provider_system,
                                              CodigoActividadEmisor=activity_code_sender,
                                              NumeroConsecutivo=self.number,
-                                             FechaEmision=now,
+                                             FechaEmision=create_date,
                                              Emisor=sender,
                                              CondicionVenta=get_condition_sale(),
                                              )
@@ -261,7 +260,7 @@ class Document(models.Model):
                                               ProveedorSistemas=provider_system,
                                               CodigoActividadEmisor=activity_code_sender,
                                               NumeroConsecutivo=self.number,
-                                              FechaEmision=now,
+                                              FechaEmision=create_date,
                                               Emisor=sender,
                                               CondicionVenta=get_condition_sale(),
                                               )
@@ -284,7 +283,7 @@ class Document(models.Model):
                                                  ProveedorSistemas=provider_system,
                                                  CodigoActividadReceptor=activity_code_buyer,
                                                  NumeroConsecutivo=self.number,
-                                                 FechaEmision=now,
+                                                 FechaEmision=create_date,
                                                  Emisor=sender,
                                                  Receptor=receiver,
                                                  CondicionVenta=get_condition_sale(),
@@ -302,7 +301,7 @@ class Document(models.Model):
                                                       ProveedorSistemas=provider_system,
                                                       CodigoActividadEmisor=activity_code_sender,
                                                       NumeroConsecutivo=self.number,
-                                                      FechaEmision=now,
+                                                      FechaEmision=create_date,
                                                       Emisor=sender,
                                                       CondicionVenta=get_condition_sale(),
                                                       )
@@ -325,7 +324,7 @@ class Document(models.Model):
             cedoc = REP.ReciboElectronicoPago(Clave=self.name,
                                               ProveedorSistemas=provider_system,
                                               NumeroConsecutivo=self.number,
-                                              FechaEmision=now,
+                                              FechaEmision=create_date,
                                               Emisor=sender,
                                               Receptor=receiver,
                                               CondicionVenta=get_condition_sale(),
@@ -342,10 +341,6 @@ class Document(models.Model):
         cedoc.export(file, 0, name_=rootTag, namespacedef_=ns, pretty_print=True)
         file.write(b'\n')
         file.close()
-        now = now.strftime(L10N_CR_DATE_FORMAT)
-        self.write({
-            "date_issue": now,
-        })
         return self.sign_doc(file.name, ceconfig_id)
 
     def action_send_to_hacienda(self):
