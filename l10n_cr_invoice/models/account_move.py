@@ -56,7 +56,6 @@ class AccountMove(models.Model):
     payment_term_type_id = fields.Many2one("ce.payment.term.type", "Condition Sale")
     amount_discount = fields.Monetary(store=True, readonly=True, compute='_compute_amount',
                                       tracking=True)
-    # amount_exonerated = fields.Monetary(string="Monto Exonerado", readonly=True)
     QR_code = fields.Binary(string="QR", related="document_id.QR_code")
     xml_amount_total = fields.Monetary(string="Monto total de documento")
     xml_amount_tax = fields.Monetary(string="Monto total de impuestos")
@@ -373,7 +372,6 @@ class AccountMove(models.Model):
                 number=self.l10n_cr_document_number,
                 name=self.l10n_cr_document_name,
                 payment_term_type_id=self.payment_term_type_id.id,
-                # date_issue=self.invoice_date.replace(tzinfo=pytz.timezone('UTC')),
                 date_issue=datetime.combine(self.invoice_date, hora_actual),
             )
             if self.env.context.get("invoice_type"):
