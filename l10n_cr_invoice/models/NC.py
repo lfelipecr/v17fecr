@@ -2884,9 +2884,10 @@ class MedioPago(GeneratedsSuper):
     subclass = None
     superclass = None
 
-    def __init__(self, TipoMedioPago=None, TotalMedioPago=None):
+    def __init__(self, TipoMedioPago=None, MedioPagoOtros=None, TotalMedioPago=None):
         self.original_tagname_ = None
         self.TipoMedioPago = TipoMedioPago
+        self.MedioPagoOtros = MedioPagoOtros
         self.TotalMedioPago = TotalMedioPago
 
     def factory(*args_, **kwargs_):
@@ -2908,6 +2909,12 @@ class MedioPago(GeneratedsSuper):
     def set_TipoMedioPago(self, TipoMedioPago):
         self.TipoMedioPago = TipoMedioPago
 
+    def get_MedioPagoOtros(self):
+        return self.MedioPagoOtros
+
+    def set_MedioPagoOtros(self, MedioPagoOtros):
+        self.MedioPagoOtros = MedioPagoOtros
+
     def get_TotalMedioPago(self):
         return self.TotalMedioPago
 
@@ -2917,6 +2924,7 @@ class MedioPago(GeneratedsSuper):
     def hasContent_(self):
         if (
                 self.TipoMedioPago is not None or
+                self.MedioPagoOtros is not None or
                 self.TotalMedioPago is not None
         ):
             return True
@@ -2959,6 +2967,11 @@ class MedioPago(GeneratedsSuper):
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<TipoMedioPago>%s</TipoMedioPago>%s' % (
                 self.gds_encode(self.gds_format_string(quote_xml(self.TipoMedioPago), input_name='TipoMedioPago')), eol_)).encode()))
+        if self.MedioPagoOtros is not None:
+            showIndent(outfile, level, pretty_print)
+            outfile.write(bytes(('<MedioPagoOtros>%s</MedioPagoOtros>%s' % (
+                self.gds_encode(self.gds_format_string(quote_xml(self.MedioPagoOtros), input_name='MedioPagoOtros')),
+                eol_)).encode()))
         if self.TotalMedioPago is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<TotalMedioPago>%s</TotalMedioPago>%s' % (
