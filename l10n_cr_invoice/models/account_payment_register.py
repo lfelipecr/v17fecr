@@ -31,11 +31,17 @@ class AccountPaymentRegister(models.TransientModel):
 
     def _create_payments(self):
         payment = super()._create_payments()
+        if self.line_ids.move_id.payment_term_type_id.code == "08":
+            # Venta a crédito en IVA
+            # payment.l10n_cr_receipt_payment_send(payment_date=self.payment_date, memo=self.communication)
+            move_id = self.line_ids.move_id
+            move_id.l10n_cr_receipt_payment_send(condition_code="09", payment_date=self.payment_date, memo=payment.name)
+            # move_id.l10n_cr_receipt_payment_send(payment_date=self.payment_date, memo=self.communication)
         if self.line_ids.move_id.payment_term_type_id.code == "10":
             # Venta a crédito en IVA
             # payment.l10n_cr_receipt_payment_send(payment_date=self.payment_date, memo=self.communication)
             move_id = self.line_ids.move_id
-            move_id.l10n_cr_receipt_payment_send(payment_date=self.payment_date, memo=payment.name)
+            move_id.l10n_cr_receipt_payment_send(condition_code="11", payment_date=self.payment_date, memo=payment.name)
             # move_id.l10n_cr_receipt_payment_send(payment_date=self.payment_date, memo=self.communication)
 
         return payment

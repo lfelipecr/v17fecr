@@ -7,7 +7,9 @@ import pytz
 import random
 import phonenumbers
 import logging
+
 _logger = logging.getLogger(__name__)
+L10N_CR_DATE_FORMAT = '%Y-%m-%d %H:%M:%S'
 L10N_CR_VOUCHER_TYPE_MAP = {
     "FE": "01",
     "NC": "03",
@@ -251,6 +253,9 @@ class PosOrder(models.Model):
             voucher_id = self.env['ce.voucher.type'].search([('code', '=', code)])
             l10n_cr_document_number = terminal_id.gen_consecutive_number(voucher_id)
             l10n_cr_document_name = self._l10n_cr_gen_key_numeric(l10n_cr_document_number)
+            now = datetime.now(pytz.timezone('America/Costa_Rica'))
+            now = now.replace(microsecond=0)
+            now = now.strftime(L10N_CR_DATE_FORMAT)
             default_document_data.update(
                 order_id=self.id,
                 terminal_id=terminal_id.id,
@@ -261,6 +266,7 @@ class PosOrder(models.Model):
                 currency_id=self.currency_id.id,
                 name=l10n_cr_document_name,
                 number=l10n_cr_document_number,
+                date_issue=now,
             )
             if code == "03":
                 origin_document = self.env["ce.document"].search([('name', '=', reference_nc)])
