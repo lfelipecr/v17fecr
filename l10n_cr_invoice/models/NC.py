@@ -3980,7 +3980,7 @@ def parseString(inString, silence=False):
     doc = parsexml_(IOBuffer(inString), parser)
     rootNode = doc.getroot()
     rootClass = NotaCreditoElectronica
-    rootObj = rootClass.factory(Clave=None, CodigoActividad=None, NumeroConsecutivo=None, FechaEmision=None,
-                                Emisor=None, CondicionVenta=None)
+    rootObj = rootClass.factory(Clave=None, ProveedorSistemas=None, CodigoActividadEmisor=None, NumeroConsecutivo=None,
+                                FechaEmision=None, Emisor=None, CondicionVenta=None)
     rootObj.build(rootNode)
     return rootObj
