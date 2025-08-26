@@ -118,11 +118,11 @@
 
     <menuitem id="menu_l10n_cr_exoneration_root"
               name="Exoneraciones"
-              parent="account.menu_finance_configuration"
-              sequence="50"/>
+              parent="account.menu_finance_receivables"
+              sequence="200"/>
 
     <menuitem id="menu_l10n_cr_partner_exonerations"
-              name="Exoneraciones de Clientes"
+              name="Exoneraciones de clientes"
               parent="menu_l10n_cr_exoneration_root"
               action="action_l10n_cr_partner_exoneration"
               sequence="10"/>

@@ -102,39 +102,40 @@ class PosOrder(models.Model):
         """
 
         res = super(PosOrder, self).sync_from_ui(orders)
-        for record in res['pos.order']:
-            order = self.browse(record['id'])
-            if self.l10n_cr_can_create_document(order):
-                nc_bool = False
-                reference_nc = ''
-                if order.reference_nc:
-                    nc_bool = True
-                    reference_nc = order.reference_nc
-
-                terminal_id = order.session_id.config_id.terminal_id
-                if not terminal_id:
-                    return False
-
-                if nc_bool:
-                    if order.account_move and order.account_move.document_id:
-                        order.document_id = order.account_move.document_id.id
-                    else:
-                        order.l10n_cr_create_document(terminal_id,
-                                                      code=L10N_CR_VOUCHER_TYPE_MAP['NC'],
-                                                      reference_nc=reference_nc)
-                else:
-                    if order.account_move and order.account_move.document_id:
-                        order.document_id = order.account_move.document_id.id
-                    else:
-                        order.l10n_cr_create_document(terminal_id, code=L10N_CR_VOUCHER_TYPE_MAP['TE'])
-
-                if order.document_id:
-                    record['number'] = order.number
-                    record['clave_cr'] = order.clave_cr
-                    record['voucher_number'] = order.voucher_type_id.name
-                    record['QR_code'] = order.QR_code
+        if len(orders) > 0:
+            for record in res['pos.order']:
+                order = self.browse(record['id'])
+                if self.l10n_cr_can_create_document(order):
+                    nc_bool = False
+                    reference_nc = ''
                     if order.reference_nc:
-                        record['reference_nc'] = order.reference_nc
+                        nc_bool = True
+                        reference_nc = order.reference_nc
+
+                    terminal_id = order.session_id.config_id.terminal_id
+                    if not terminal_id:
+                        return False
+
+                    if nc_bool:
+                        if order.account_move and order.account_move.document_id:
+                            order.document_id = order.account_move.document_id.id
+                        else:
+                            order.l10n_cr_create_document(terminal_id,
+                                                          code=L10N_CR_VOUCHER_TYPE_MAP['NC'],
+                                                          reference_nc=reference_nc)
+                    else:
+                        if order.account_move and order.account_move.document_id:
+                            order.document_id = order.account_move.document_id.id
+                        else:
+                            order.l10n_cr_create_document(terminal_id, code=L10N_CR_VOUCHER_TYPE_MAP['TE'])
+
+                    if order.document_id:
+                        record['number'] = order.number
+                        record['clave_cr'] = order.clave_cr
+                        record['voucher_number'] = order.voucher_type_id.name
+                        record['QR_code'] = order.QR_code
+                        if order.reference_nc:
+                            record['reference_nc'] = order.reference_nc
 
         return res
 
@@ -147,6 +148,9 @@ class PosOrder(models.Model):
 
         # if order.refunded_orders_count and not order.reference_nc:
         #     return False
+
+        if order.refunded_order_id and not order.reference_nc:
+            return False
 
         return order.config_id.invoice_journal_id.l10n_cr_fiscal_journal
 

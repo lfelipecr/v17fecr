@@ -102,7 +102,7 @@ class TestCrAccountMove(TestL10nCREdiCommon):
     #     self.assertEqual(invoice.document_id.voucher_type_id, voucher_type_id)
     #     self.assertEqual(invoice.document_id.terminal_id, self.terminal_id)
 
-    def test_l10n_cr_out_invoice_document_signed_TEE(self):
+    def test_l10n_cr_out_invoice_document_signed_FEE(self):
         """Test prueba de Factura electronica exportacion. """
         self._setup_company_cr_issuer()
         voucher_type_id = self.env.ref("l10n_cr_invoice.voucher_09")
