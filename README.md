@@ -45,7 +45,7 @@ escriba l10n_cr.
 - Gestión de Documentos Firmados.
 - Sustituye factura rechazada por el Ministerio de Hacienda y hace referencia al documento actual rechazado.
 - Autocompletado de contactos por el VAT.
-
+- Múltiples exoneraciones por cliente
 
 ## Factura electrónica - POS
 

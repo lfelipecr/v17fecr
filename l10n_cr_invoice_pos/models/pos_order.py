@@ -186,6 +186,7 @@ class PosOrder(models.Model):
                 currency_id=self.currency_id.id,
                 name=l10n_cr_document_name,
                 number=l10n_cr_document_number,
+                date_issue=self.date_order,
             )
             if code == "03":
                 origin_document = self.env["ce.document"].search([('name', '=', reference_nc)])

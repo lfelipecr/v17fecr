@@ -59,6 +59,9 @@ def get_economic_activities(vat):
 
 def get_exoneration_info(exoneration_number):
     url_base = HACIENDA_URL_EXONERATION
+    url_base = url_base.strip()
+    if url_base.endswith('/'):
+        url_base = url_base[:-1]
     end_point = url_base + 'autorizacion=' + exoneration_number
     headers = {
         'content-type': 'application/json',
@@ -68,17 +71,7 @@ def get_exoneration_info(exoneration_number):
     _logger.info(response.status_code)
     _logger.info(response.text)
 
-    try:
-        vals = response.text
-        _logger.debug(vals)
-    except (
-            ValueError,
-            TypeError,
-            SyntaxError,
-    ):  # could not parse a dict from response text
-        vals = {}
-
-    return response, vals
+    return response
 
 
 class HaciendaApi:

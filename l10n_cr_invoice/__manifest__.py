@@ -55,6 +55,7 @@
         "views/account_journal_views.xml",
         "views/ce_payment_term_type.xml",
         "views/ce_voucher_type_views.xml",
+        "views/l10n_cr_exoneration_views.xml",
         "views/report_invoice.xml",
         # "report/report_invoice_rollo_qweb.xml",
         "report/report_actions.xml",

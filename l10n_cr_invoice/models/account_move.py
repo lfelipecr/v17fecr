@@ -10,6 +10,16 @@ import pytz
 import random
 _logger = logging.getLogger(__name__)
 parser = etree.XMLParser(remove_blank_text=True)
+# PAYMENT_METHOD_SELECTION = [
+#     ("01", "Efectivo"),
+#     ("02", "Tarjeta"),
+#     ("03", "Cheque"),
+#     ("04", "Transferencia – depósito bancario"),
+#     ("05", "Recaudado por terceros"),
+#     ("06", "SINPE MOVIL"),
+#     ("07", "Plataforma Digital"),
+#     ("99", "Otros"),
+# ]
 
 
 class AccountMove(models.Model):
@@ -37,11 +47,13 @@ class AccountMove(models.Model):
     l10n_cr_document_name = fields.Char(string='Key numeric', copy=False)
     l10n_cr_payment_method_id = fields.Many2one('l10n_cr.payment_method', compute="_compute_l10n_cr_payment_method_id",
                                                 string="Payment Way", store=True, readonly=False, precompute=True)
-    l10n_cr_payment_method_ids = fields.Many2many('l10n_cr.payment_method', 'payment_method_rel', 'invoice_id',
-                                                  'payment_method_id', compute="_compute_l10n_cr_payment_method_ids",
-                                                  string="Medio de pago", store=True, readonly=False, precompute=True)
-    payment_term_type_id = fields.Many2one("ce.payment.term.type", "Condition Sale",
-                                           compute="_compute_l10n_cr_payment_term_type_id", store=True)
+    # l10n_cr_payment_method = fields.Selection(
+    #     PAYMENT_METHOD_SELECTION,
+    #     string="Payment Method",
+    #     default="01",
+    #     help="Costa Rica: expected payment method to be used.",
+    # )
+    payment_term_type_id = fields.Many2one("ce.payment.term.type", "Condition Sale")
     amount_discount = fields.Monetary(store=True, readonly=True, compute='_compute_amount',
                                       tracking=True)
     # amount_exonerated = fields.Monetary(string="Monto Exonerado", readonly=True)
@@ -173,28 +185,12 @@ class AccountMove(models.Model):
                 total_discount = line_total_discount
                 inv.amount_discount = total_discount
 
-    @api.depends("invoice_payment_term_id")
-    def _compute_l10n_cr_payment_term_type_id(self):
-        for record in self:
-            if record.invoice_payment_term_id:
-                record.payment_term_type_id = record.invoice_payment_term_id.payment_type_id
-            else:
-                cash = self.env.ref("l10n_cr_invoice.payment_type_01", False)
-                record.payment_term_type_id = cash and cash.id
-
     @api.depends("move_type")
     def _compute_l10n_cr_payment_method_id(self):
         for move in self.filtered(lambda r: r.l10n_cr_fiscal_journal and r.country_code == 'CR'):
             if not move.l10n_cr_payment_method_id:
                 default_payment_method = self.env['l10n_cr.payment_method'].search([('code', '=', '01')], limit=1)
                 move.l10n_cr_payment_method_id = default_payment_method.id
-
-    @api.depends("move_type")
-    def _compute_l10n_cr_payment_method_ids(self):
-        for move in self.filtered(lambda r: r.l10n_cr_fiscal_journal and r.country_code == 'CR'):
-            if not move.l10n_cr_payment_method_ids:
-                default_payment_methods = self.env['l10n_cr.payment_method'].search([('code', '=', '01')], limit=1)
-                move.l10n_cr_payment_method_ids = [Command.set(default_payment_methods.ids)]
 
     @api.depends('currency_id', 'company_id')
     def _compute_l10n_cr_currency_rate(self):
@@ -208,6 +204,15 @@ class AccountMove(models.Model):
                 record.currency_rate = 1
 
     # === BUSINESS METHODS ===#
+
+    @api.onchange("invoice_payment_term_id")
+    def _onchange_l10n_cr_payment_term_type_id(self):
+        for record in self:
+            if record.invoice_payment_term_id:
+                record.payment_term_type_id = record.invoice_payment_term_id.payment_type_id
+            else:
+                cash = self.env.ref("l10n_cr_invoice.payment_type_01", False)
+                record.payment_term_type_id = cash and cash.id
 
     @api.constrains("state", "voucher_type_id", "partner_id")
     def validate_l10n_cr_voucher_type(self):
@@ -254,7 +259,7 @@ class AccountMove(models.Model):
 
     def _get_report_base_filename(self):
         self.ensure_one()
-        if self.l10n_cr_fiscal_journal and self.country_code == 'CR':
+        if self.l10n_cr_fiscal_journal and self.country_code == 'CR' and self.document_id:
             return self._get_invoice_report_filename()
 
         return super()._get_report_base_filename()
@@ -355,6 +360,8 @@ class AccountMove(models.Model):
             default_document_data = (Document.with_context(force_economic_activity=self.economic_activity_id.id).
                             default_get(
                 ['state', 'company_id', 'l10n_cr_situation', 'ind_state', 'economic_activity_id']))
+
+            hora_actual = datetime.now().time()
             default_document_data.update(
                 invoice_id=self.id,
                 terminal_id=terminal_id.id,
@@ -366,6 +373,8 @@ class AccountMove(models.Model):
                 number=self.l10n_cr_document_number,
                 name=self.l10n_cr_document_name,
                 payment_term_type_id=self.payment_term_type_id.id,
+                # date_issue=self.invoice_date.replace(tzinfo=pytz.timezone('UTC')),
+                date_issue=datetime.combine(self.invoice_date, hora_actual),
             )
             if self.env.context.get("invoice_type"):
                 default_document_data.update({'invoice_type': self.env.context["invoice_type"]})
@@ -381,19 +390,20 @@ class AccountMove(models.Model):
             doc_id.action_gen_xml(reference_nc)
             return doc_id
 
-    def l10n_cr_receipt_payment_send(self, payment_date, memo):
+    def l10n_cr_receipt_payment_send(self, condition_code, payment_date, memo):
         self.ensure_one()
-        self.l10n_cr_create_document_rep(terminal_id=self.terminal_id, payment_date=payment_date, memo=memo)
+        self.l10n_cr_create_document_rep(condition_code, self.terminal_id, payment_date, memo)
 
-    def l10n_cr_create_document_rep(self, terminal_id, payment_date=False, memo=False):
-        voucher_type_id = self.env['ce.voucher.type'].search([('code', '=', '10')], limit=1)
-        payment_term_type_id = self.env['ce.payment.term.type'].search([('code', '=', '11')], limit=1)
+    def l10n_cr_create_document_rep(self, condition_code, terminal_id, payment_date=False, memo=False):
+        voucher_type_id = self.env['ce.voucher.type'].search([('code', '=', '10')], limit=1)  # Code 10: REP
+        payment_term_type_id = self.env['ce.payment.term.type'].search([('code', '=', condition_code)], limit=1)
         l10n_cr_document_number = terminal_id.gen_consecutive_number(voucher_type_id)
         l10n_cr_key_numeric = self.gen_key_numeric(l10n_cr_document_number)
         Document = self.env['ce.document']
         default_document_data = (Document.with_context(force_economic_activity=self.economic_activity_id.id).
                         default_get(
             ['state', 'company_id', 'l10n_cr_situation', 'ind_state', 'economic_activity_id']))
+        hora_actual = datetime.now().time()
         default_document_data.update(
             invoice_id=self.id,
             terminal_id=terminal_id.id,
@@ -405,6 +415,7 @@ class AccountMove(models.Model):
             number=l10n_cr_document_number,
             name=l10n_cr_key_numeric,
             payment_term_type_id=payment_term_type_id.id,
+            date_issue=datetime.combine(self.date_order, hora_actual),
         )
         default_document_data.update({'invoice_type': 'out_receipt'})
         if self.l10n_cr_buyer_activity_id:
@@ -412,14 +423,14 @@ class AccountMove(models.Model):
         default_document_data.update(self._prepare_document_additional_values())
         doc_id = Document.create(default_document_data)
         doc_id.action_gen_xml()
-        ref_type = self.env['ce.reference.document'].search([('code', '=', '01')], limit=1)
-        ref_code = self.env['ce.reference.code'].search([('code', '=', '04')], limit=1)
+        reference_document = self.env['ce.reference.document'].search([('code', '=', '01')], limit=1)
+        reference_code = self.env['ce.reference.code'].search([('code', '=', '04')], limit=1)
         ref_doc_vals = {
             'name': memo,
-            'ref_doctype': ref_type.id,
+            'ref_doctype': reference_document.id,
             'ref_number': doc_id.name,
             'ref_date': payment_date,
-            'ref_code': ref_code.id,
+            'ref_code': reference_code.id,
             'company_id': self.company_id.id,
         }
         self.write({'l10n_cr_reference_rep_ids': [Command.create(ref_doc_vals)]})
