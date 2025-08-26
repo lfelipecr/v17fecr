@@ -33,7 +33,7 @@
             <field name="pricelist_id" position="after">
                 <field name="reference_code_id" readonly="1" invisible="1"/>
                 <field name="pos_order_id" invisible="not pos_order_id"/>
-                <field name="QR_code" widget="image" nolabel="1" invisible="country_code != 'CR'"/>
+<!--                <field name="QR_code" widget="image" nolabel="1" invisible="country_code != 'CR'"/>-->
             </field>
             <xpath expr="//group[@name='order_fields']" position="inside">
                 <field name="document_id" readonly="1" invisible="country_code != 'CR'"/>
