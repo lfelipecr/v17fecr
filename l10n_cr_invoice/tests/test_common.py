@@ -56,7 +56,7 @@ class TestL10nCRCommon(AccountTestInvoicingCommon):
         cls.product_a.product_cabys_id = cls.ProductCabys.search([('code', '=', '2391100020200')], limit=1).id
 
     def _setup_company_cr(self):
-        """Configurar datos para compañia dominicana"""
+        """Configurar datos para compañia CR"""
         self.company.write(
             {
                 "vat": "3101881188",
