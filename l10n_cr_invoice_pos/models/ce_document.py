@@ -47,18 +47,24 @@ class Document(models.Model):
 
         if self.order_id:
             payment_methods = []
-            for i, pay in enumerate(self.order_id.payment_ids, 1):
-                if pay.payment_method_id.l10n_cr_payment_method_id:
-                    payment_method_code = pay.payment_method_id.l10n_cr_payment_method_id.code
-                    payment_way = classdoc.MedioPago(TipoMedioPago=payment_method_code,
-                                                     TotalMedioPago=abs(pay.amount))
-                    payment_methods.append(payment_way)
-                else:
-                    payment_way = classdoc.MedioPago(TipoMedioPago="01",
-                                                     TotalMedioPago=abs(pay.amount))
-                    payment_methods.append(payment_way)
-                if i >= 4:
-                    break
+            payment_way = classdoc.MedioPago(TipoMedioPago="01",
+                                             TotalMedioPago=abs(self.xml_amount_total))
+            payment_methods.append(payment_way)
+            # for i, pay in enumerate(self.order_id.payment_ids, 1):
+            #     payment_way = classdoc.MedioPago(TipoMedioPago="01",
+            #                                      TotalMedioPago=abs(pay.amount))
+            #     payment_methods.append(payment_way)
+            #     if pay.payment_method_id.l10n_cr_payment_method_id:
+            #         payment_method_code = pay.payment_method_id.l10n_cr_payment_method_id.code
+            #         payment_way = classdoc.MedioPago(TipoMedioPago=payment_method_code,
+            #                                          TotalMedioPago=abs(pay.amount))
+            #         payment_methods.append(payment_way)
+            #     else:
+            #         payment_way = classdoc.MedioPago(TipoMedioPago="01",
+            #                                          TotalMedioPago=abs(pay.amount))
+            #         payment_methods.append(payment_way)
+            #     if i >= 4:
+            #         break
 
             return payment_methods
         else:
