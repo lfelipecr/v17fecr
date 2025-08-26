@@ -423,7 +423,7 @@ class AccountMove(models.Model):
             number=l10n_cr_document_number,
             name=l10n_cr_key_numeric,
             payment_term_type_id=payment_term_type_id.id,
-            date_issue=datetime.combine(self.date_order, hora_actual),
+            date_issue=datetime.combine(self.invoice_date, hora_actual),
         )
         default_document_data.update({'invoice_type': 'out_receipt'})
         if self.l10n_cr_buyer_activity_id:
