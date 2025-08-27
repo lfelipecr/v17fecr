@@ -224,6 +224,9 @@ class PosOrder(models.Model):
         if order.refunded_orders_count and not order.reference_nc:
             return False
 
+        if order.state == 'cancel':
+            return False
+
         return order.config_id.invoice_journal_id.l10n_cr_fiscal_journal
 
     def l10n_cr_create_document(self, terminal_id, code, reference_nc=None, recreate=False):

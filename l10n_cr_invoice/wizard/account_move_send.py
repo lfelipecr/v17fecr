@@ -25,7 +25,8 @@ class AccountMoveSend(models.TransientModel):
             if move.document_id and move.document_id.xml_file and move.document_id.state == 'accepted':
                 doc = move.document_id
                 ir_attachment = self.env['ir.attachment'].sudo()
-                attachment_vals = {'name': str(doc.xml_file_name),
+                # attachment_vals = {'name': str(doc.xml_file_name),
+                attachment_vals = {'name': str(f"{doc.name}.XML"),
                                    'datas': doc.xml_file,
                                    'res_id': move.id,
                                    'res_model': "account.move",
@@ -37,7 +38,8 @@ class AccountMoveSend(models.TransientModel):
             if move.document_id and move.document_id.xml_mh_file and move.document_id.state == 'accepted':
                 doc = move.document_id
                 ir_attachment = self.env['ir.attachment'].sudo()
-                attachment_vals = {'name': str(doc.xml_mh_file_name),
+                # attachment_vals = {'name': str(doc.xml_mh_file_name),
+                attachment_vals = {'name': str(f"MH_{doc.name}.XML"),
                                    'datas': doc.xml_mh_file,
                                    'res_id': move.id,
                                    'res_model': "account.move",
