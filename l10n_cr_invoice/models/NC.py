@@ -38,7 +38,6 @@ CDATA_pattern_ = re_.compile(r"<!\[CDATA\[.*?\]\]>", re_.DOTALL)
 # specific subclass module.
 CurrentSubclassModule_ = None
 
-
 #
 # Data representation classes.
 #
@@ -333,8 +332,8 @@ class NotaCreditoElectronica(GeneratedsSuper):
     def buildChildren(self, child_, node, nodeName_, fromsubclass_=False):
         if nodeName_ == 'Clave':
             self.Clave = child_.text
-        elif nodeName_ == 'CodigoActividad':
-            self.CodigoActividad = child_.text
+        elif nodeName_ == 'CodigoActividadEmisor':
+            self.CodigoActividadEmisor = child_.text
         elif nodeName_ == 'NumeroConsecutivo':
             self.NumeroConsecutivo = child_.text
         elif nodeName_ == 'FechaEmision':
@@ -1411,8 +1410,8 @@ class ImpuestoType(GeneratedsSuper):
     def buildChildren(self, child_, node, nodeName_, fromsubclass_=False):
         if nodeName_ == 'Codigo':
             self.Codigo = child_.text
-        elif nodeName_ == 'CodigoTarifa':
-            self.CodigoTarifa = child_.text
+        elif nodeName_ == 'CodigoTarifaIVA':
+            self.CodigoTarifaIVA = child_.text
         elif nodeName_ == 'Tarifa':
             self.Tarifa = child_.text
         elif nodeName_ == 'FactorIVA':
@@ -1639,7 +1638,7 @@ class DescuentoType(GeneratedsSuper):
     def buildChildren(self, child_, node, nodeName_, fromsubclass_=False):
         if nodeName_ == 'MontoDescuento':
             self.MontoDescuento = float(child_.text)
-        if nodeName_ == 'CodigoDescuento':
+        elif nodeName_ == 'CodigoDescuento':
             self.CodigoDescuento = child_.text
         elif nodeName_ == 'NaturalezaDescuento':
             self.NaturalezaDescuento = child_.text
@@ -2004,7 +2003,7 @@ class DetalleServicioType(GeneratedsSuper):
 
     def buildChildren(self, child_, node, nodeName_, fromsubclass_=False):
         if nodeName_ == 'LineaDetalle':
-            obj_ = LineaDetalleType.factory(NumeroLinea=None, Codigo=None, Cantidad=None)
+            obj_ = LineaDetalleType.factory(NumeroLinea=None, CodigoCABYS=None, Cantidad=None)
             obj_.build(child_)
             self.LineaDetalle.append(obj_)
             obj_.original_tagname_ = 'LineaDetalle'
@@ -2405,6 +2404,7 @@ class LineaDetalleType(GeneratedsSuper):
             self.ImpuestoNeto = child_.text
         elif nodeName_ == 'MontoTotalLinea':
             self.MontoTotalLinea = child_.text
+
 
 class DetalleSurtido(GeneratedsSuper):
     subclass = None
@@ -3966,9 +3966,6 @@ class OtroContenidoType(GeneratedsSuper):
             eol_ = ''
         if self.anytypeobjs_ is not None:
             self.anytypeobjs_.export(outfile, level, namespace_, pretty_print=pretty_print)
-
-
-# end class OtroContenidoType
 
 
 def parseString(inString, silence=False):

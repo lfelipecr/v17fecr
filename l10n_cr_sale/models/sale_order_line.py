@@ -11,6 +11,8 @@ class SaleOrderLine(models.Model):
     l10n_cr_discount_type_code = fields.Selection(selection=L10N_CR_DESCRIPTION_DISCOUNT_TYPE_CODE,
                                                   string="Discount Type Code", help="NOTA 20: ANEXOS y ESTRCUTURAS")
     l10n_cr_has_exoneration = fields.Boolean(compute="_compute_l10n_cr_has_exoneration", string="Has Exoneration")
+    l10n_cr_partner_exoneration = fields.Many2one("l10n_cr.partner.exoneration",
+                                                  compute="_compute_l10n_cr_has_exoneration", string="Exoneration")
 
     def _prepare_invoice_line(self, **optional_values):
         self.ensure_one()
@@ -18,17 +20,28 @@ class SaleOrderLine(models.Model):
         if self.order_id.country_code == 'CR' and self.l10n_cr_discount_type_code:
             res.update({"l10n_cr_discount_type_code": self.l10n_cr_discount_type_code})
 
+        # if self.order_id.country_code == 'CR' and self.l10n_cr_partner_exoneration:
+        #     res.update({"l10n_cr_partner_exoneration": self.l10n_cr_partner_exoneration})
+
         return res
 
     @api.depends('order_id.partner_id', 'product_id')
     def _compute_l10n_cr_has_exoneration(self):
         for line in self:
             line.l10n_cr_has_exoneration = False
+            line.l10n_cr_partner_exoneration = False
             product_id = line.product_id
+            partner_id = line.order_id.partner_id
             if line.order_id.partner_id.l10n_cr_exoneration_authorization and line.product_id and product_id.product_cabys_id:
-                allowed_cabys = line.order_id.partner_id.l10n_cr_allowed_cabys_ids
-                if allowed_cabys.filtered(lambda x: x.exoneration_code and x.exoneration_code in product_id.product_cabys_id.code):
-                    line.l10n_cr_has_exoneration = True
+                for exoneration in partner_id.l10n_cr_exoneration_ids:
+                    allowed_cabys = exoneration.allowed_cabys_line_ids
+                    if allowed_cabys.filtered(
+                        lambda x: x.exoneration_code and x.exoneration_code in product_id.product_cabys_id.code):
+                        line.l10n_cr_has_exoneration = True
+                        line.l10n_cr_partner_exoneration = exoneration
+                # allowed_cabys = line.order_id.partner_id.l10n_cr_exoneration_ids
+                # if allowed_cabys.filtered(lambda x: x.exoneration_code and x.exoneration_code in product_id.product_cabys_id.code):
+                #     line.l10n_cr_has_exoneration = True
 
     # extends
     @api.depends('product_id', 'company_id')

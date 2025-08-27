@@ -37,7 +37,6 @@ CDATA_pattern_ = re_.compile(r"<!\[CDATA\[.*?\]\]>", re_.DOTALL)
 # specific subclass module.
 CurrentSubclassModule_ = None
 
-
 #
 # Data representation classes.
 #
@@ -320,8 +319,8 @@ class NotaDebitoElectronica(GeneratedsSuper):
     def buildChildren(self, child_, node, nodeName_, fromsubclass_=False):
         if nodeName_ == 'Clave':
             self.Clave = child_.text
-        elif nodeName_ == 'CodigoActividad':
-            self.CodigoActividad = child_.text
+        elif nodeName_ == 'CodigoActividadEmisor':
+            self.CodigoActividadEmisor = child_.text
         elif nodeName_ == 'NumeroConsecutivo':
             self.NumeroConsecutivo = child_.text
         elif nodeName_ == 'FechaEmision':
@@ -1393,8 +1392,8 @@ class ImpuestoType(GeneratedsSuper):
     def buildChildren(self, child_, node, nodeName_, fromsubclass_=False):
         if nodeName_ == 'Codigo':
             self.Codigo = child_.text
-        elif nodeName_ == 'CodigoTarifa':
-            self.CodigoTarifa = child_.text
+        elif nodeName_ == 'CodigoTarifaIVA':
+            self.CodigoTarifaIVA = child_.text
         elif nodeName_ == 'Tarifa':
             self.Tarifa = child_.text
         elif nodeName_ == 'FactorIVA':
@@ -1514,9 +1513,10 @@ class DescuentoType(GeneratedsSuper):
     subclass = None
     superclass = None
 
-    def __init__(self, MontoDescuento=0.00, NaturalezaDescuento=None):
+    def __init__(self, CodigoDescuento, MontoDescuento=0.00, NaturalezaDescuento=None):
         self.original_tagname_ = None
         self.MontoDescuento = MontoDescuento
+        self.CodigoDescuento = CodigoDescuento
         self.NaturalezaDescuento = NaturalezaDescuento
 
     def factory(*args_, **kwargs_):
@@ -1538,6 +1538,12 @@ class DescuentoType(GeneratedsSuper):
     def set_MontoDescuento(self, MontoDescuento):
         self.MontoDescuento = MontoDescuento
 
+    def get_CodigoDescuento(self):
+        return self.CodigoDescuento
+
+    def set_CodigoDescuento(self, CodigoDescuento):
+        self.CodigoDescuento = CodigoDescuento
+
     def get_NaturalezaDescuento(self):
         return self.NaturalezaDescuento
 
@@ -1547,6 +1553,7 @@ class DescuentoType(GeneratedsSuper):
     def hasContent_(self):
         if (
                 self.MontoDescuento is not None or
+                self.CodigoDescuento is not None or
                 self.NaturalezaDescuento is not None
         ):
             return True
@@ -1588,6 +1595,11 @@ class DescuentoType(GeneratedsSuper):
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<MontoDescuento>%s</MontoDescuento>%s' % (
                 self.gds_format_float(self.MontoDescuento, input_name='MontoDescuento'), eol_)).encode()))
+        if self.CodigoDescuento is not None:
+            showIndent(outfile, level, pretty_print)
+            outfile.write(bytes(('<CodigoDescuento>%s</CodigoDescuento>%s' % (self.gds_encode(
+                self.gds_format_string(quote_xml(self.CodigoDescuento), input_name='CodigoDescuento')),
+                                                                                      eol_)).encode()))
         if self.NaturalezaDescuento is not None:
             showIndent(outfile, level, pretty_print)
             outfile.write(bytes(('<NaturalezaDescuento>%s</NaturalezaDescuento>%s' % (self.gds_encode(
@@ -1973,7 +1985,7 @@ class DetalleServicioType(GeneratedsSuper):
 
     def buildChildren(self, child_, node, nodeName_, fromsubclass_=False):
         if nodeName_ == 'LineaDetalle':
-            obj_ = LineaDetalleType.factory(NumeroLinea=None, Codigo=None, Cantidad=None)
+            obj_ = LineaDetalleType.factory(NumeroLinea=None, CodigoCABYS=None, Cantidad=None)
             obj_.build(child_)
             self.LineaDetalle.append(obj_)
             obj_.original_tagname_ = 'LineaDetalle'
@@ -2104,7 +2116,6 @@ class LineaDetalleType(GeneratedsSuper):
 
     def set_DetalleSurtido(self, DetalleSurtido):
         self.DetalleSurtido = DetalleSurtido
-
 
     def get_PrecioUnitario(self):
         return self.PrecioUnitario
@@ -2362,6 +2373,107 @@ class LineaDetalleType(GeneratedsSuper):
             self.ImpuestoNeto = child_.text
         elif nodeName_ == 'MontoTotalLinea':
             self.MontoTotalLinea = child_.text
+
+
+class DetalleSurtido(GeneratedsSuper):
+    subclass = None
+    superclass = None
+
+    def __init__(self, LineaDetalleSurtido=None):
+        self.original_tagname_ = None
+        if LineaDetalleSurtido is None:
+            self.LineaDetalleSurtido = []
+        else:
+            self.LineaDetalleSurtido = LineaDetalleSurtido
+
+    def factory(*args_, **kwargs_):
+        if CurrentSubclassModule_ is not None:
+            subclass = getSubclassFromModule_(
+                CurrentSubclassModule_, DetalleServicioType)
+            if subclass is not None:
+                return subclass(*args_, **kwargs_)
+        if DetalleServicioType.subclass:
+            return DetalleServicioType.subclass(*args_, **kwargs_)
+        else:
+            return DetalleServicioType(*args_, **kwargs_)
+
+    factory = staticmethod(factory)
+
+    def get_LineaDetalleSurtido(self):
+        return self.LineaDetalleSurtido
+
+    def set_LineaDetalleSurtido(self, LineaDetalleSurtido):
+        self.LineaDetalleSurtido = LineaDetalleSurtido
+
+    def add_LineaDetalleSurtido(self, value):
+        self.LineaDetalleSurtido.append(value)
+
+    def insert_LineaDetalleSurtido_at(self, index, value):
+        self.LineaDetalleSurtido.insert(index, value)
+
+    def replace_LineaDetalle_at(self, index, value):
+        self.LineaDetalleSurtido[index] = value
+
+    def hasContent_(self):
+        if (
+                self.LineaDetalleSurtido
+        ):
+            return True
+        else:
+            return False
+
+    def export(self, outfile, level, namespace_='', name_='DetalleSurtido', namespacedef_='', pretty_print=True):
+        imported_ns_def_ = GenerateDSNamespaceDefs_.get('DetalleSurtido')
+        if imported_ns_def_ is not None:
+            namespacedef_ = imported_ns_def_
+        if pretty_print:
+            eol_ = '\n'
+        else:
+            eol_ = ''
+        if self.original_tagname_ is not None:
+            name_ = self.original_tagname_
+        showIndent(outfile, level, pretty_print)
+        outfile.write(bytes(('<%s%s%s' % (namespace_, name_, namespacedef_ and ' ' + namespacedef_ or '',)).encode()))
+        already_processed = set()
+        self.exportAttributes(outfile, level, already_processed, namespace_, name_='DetalleSurtido')
+        if self.hasContent_():
+            outfile.write(bytes(('>%s' % (eol_,)).encode()))
+            self.exportChildren(outfile, level + 1, namespace_='', name_='DetalleSurtido',
+                                pretty_print=pretty_print)
+            showIndent(outfile, level, pretty_print)
+            outfile.write(bytes(('</%s%s>%s' % (namespace_, name_, eol_)).encode()))
+        else:
+            outfile.write(bytes(('/>%s' % (eol_,)).encode()))
+
+    def exportAttributes(self, outfile, level, already_processed, namespace_='', name_='DetalleSurtido'):
+        pass
+
+    def exportChildren(self, outfile, level, namespace_='', name_='DetalleServicioType', fromsubclass_=False,
+                       pretty_print=True):
+        if pretty_print:
+            eol_ = '\n'
+        else:
+            eol_ = ''
+        for LineaDetalleSurtido_ in self.LineaDetalleSurtido:
+            LineaDetalleSurtido_.export(outfile, level, namespace_, name_='LineaDetalleSurtido', pretty_print=pretty_print)
+
+    def build(self, node):
+        already_processed = set()
+        self.buildAttributes(node, node.attrib, already_processed)
+        for child in node:
+            nodeName_ = Tag_pattern_.match(child.tag).groups()[-1]
+            self.buildChildren(child, node, nodeName_)
+        return self
+
+    def buildAttributes(self, node, attrs, already_processed):
+        pass
+
+    def buildChildren(self, child_, node, nodeName_, fromsubclass_=False):
+        if nodeName_ == 'LineaDetalleSurtido':
+            obj_ = LineaDetalleType.factory(NumeroLinea=None, CodigoCABYS=None, Cantidad=None)
+            obj_.build(child_)
+            self.LineaDetalleSurtido.append(obj_)
+            obj_.original_tagname_ = 'LineaDetalleSurtido'
 
 
 class LineaDetalleSurtido(GeneratedsSuper):
