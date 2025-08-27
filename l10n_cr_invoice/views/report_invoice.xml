@@ -18,9 +18,9 @@
         </xpath>
 
         <xpath expr="//div[@class='row']" position="before">
-            <div class="row" t-if="is_l10n_cr_invoice">
+            <div class="row" t-if="is_l10n_cr_invoice" id="l10n_cr_header_information">
                 <!-- Show when l10n cr invoice -->
-                <div id="cr_informations" class="col-7 mt36 mb32 mr8">
+                <div class="col-7 mt36 mb32 mr8">
 
                     <!-- Company info -->
                     <!-- Fiscal info -->
@@ -133,7 +133,7 @@
             </div>
         </xpath>
         <xpath expr="//div[@id='qrcode']" position="after">
-            <div t-if="is_l10n_cr_invoice">
+            <div t-if="is_l10n_cr_invoice" id="l10n_cr_qrcode">
                 <div>
                     <img t-if="o.QR_code" t-att-src="image_data_uri(o.QR_code)" alt="Logo"
                          width="150" height="150" class="media-object"/>
@@ -141,30 +141,32 @@
             </div>
         </xpath>
         <xpath expr="//div[@id='right-elements']/.." position="inside">
-            <t t-if="is_l10n_cr_invoice">
-                <div class="mb-3" t-if="o.move_type in ('out_invoice', 'in_refund') and o.payment_reference">
-                    <p name="payment_communication">
-                        Payment Communication: <span class="fw-bold" t-field="o.payment_reference">INV/2023/00001</span>
-                        <t t-if="o.partner_bank_id">
-                            <br/> on this account: <span t-field="o.partner_bank_id" class="fw-bold"/>
-                        </t>
-                    </p>
-                </div>
-
-                <div class="mt-2" name="l10n_cr_quantity_lines">
-                    <div>CANT. ARTICULO (S):
-                        <t t-esc="len(lines)"/>
+            <div id="l10n_cr_invoice_extra_details">
+                <t t-if="is_l10n_cr_invoice">
+                    <div class="mb-3" t-if="o.move_type in ('out_invoice', 'in_refund') and o.payment_reference">
+                        <p name="payment_communication">
+                            Payment Communication: <span class="fw-bold" t-field="o.payment_reference">INV/2023/00001</span>
+                            <t t-if="o.partner_bank_id">
+                                <br/> on this account: <span t-field="o.partner_bank_id" class="fw-bold"/>
+                            </t>
+                        </p>
                     </div>
-                </div>
-                <br/>
-                <div t-if="o.state == 'posted'">
-                    <p align="center">
-                        Emitida conforme lo establecido en la resolución de Facturación Electrónica,
-                        <br/>
-                        MH-DGT-RES-0027-2024 del 19 de noviembre de 2024 de la Dirección General de Tributación Directa.
-                    </p>
-                </div>
-            </t>
+
+                    <div class="mt-2" name="l10n_cr_quantity_lines">
+                        <div>CANT. ARTICULO (S):
+                            <t t-esc="len(lines)"/>
+                        </div>
+                    </div>
+                    <br/>
+                    <div t-if="o.state == 'posted'">
+                        <p align="center">
+                            Emitida conforme lo establecido en la resolución de Facturación Electrónica,
+                            <br/>
+                            MH-DGT-RES-0027-2024 del 19 de noviembre de 2024 de la Dirección General de Tributación Directa.
+                        </p>
+                    </div>
+                </t>
+            </div>
         </xpath>
         <xpath expr="//div[@id='right-elements']/div/div/table[hasclass('o_total_table')]/t" position="before">
             <tr t-if="display_discount">
