@@ -45,11 +45,11 @@ class Document(models.Model):
     def get_payment_way(self, cedoc=None, classdoc=None):
         # EXTENDS 'l10n_cr_invoice'
 
+        """The sum of all payment "value" must equal the order total.
+                Because of this, we add payment methods until we reach the total. The remaining ones cannot be sent."""
+
         if self.order_id:
             payment_methods = []
-            # payment_way = classdoc.MedioPago(TipoMedioPago="01",
-            #                                  TotalMedioPago=abs(self.xml_amount_total))
-            # payment_methods.append(payment_way)
             remaining_to_pay = self.xml_amount_total
             for i, pay in enumerate(self.order_id.payment_ids.filtered(lambda payment: not payment.is_change), 1):
                 if remaining_to_pay <= 0:
@@ -75,25 +75,3 @@ class Document(models.Model):
             return payment_methods
         else:
             return super().get_payment_way(cedoc, classdoc)
-
-    # def get_payment_way(self, cedoc=None, classdoc=None):
-    #     # EXTENDS 'l10n_cr_invoice'
-    #
-    #     if self.order_id:
-    #         payment_methods = []
-    #         for i, pay in enumerate(self.order_id.payment_ids, 1):
-    #             if pay.payment_method_id.l10n_cr_payment_method:
-    #                 payment_method_code = pay.payment_method_id.l10n_cr_payment_method
-    #                 payment_way = classdoc.MedioPago(TipoMedioPago=payment_method_code,
-    #                                                  TotalMedioPago=abs(pay.amount))
-    #                 payment_methods.append(payment_way)
-    #             else:
-    #                 payment_way = classdoc.MedioPago(TipoMedioPago="01",
-    #                                                  TotalMedioPago=abs(pay.amount))
-    #                 payment_methods.append(payment_way)
-    #             if i >= 4:
-    #                 break
-    #
-    #         return payment_methods
-    #     else:
-    #         return super().get_payment_way(cedoc, classdoc)
