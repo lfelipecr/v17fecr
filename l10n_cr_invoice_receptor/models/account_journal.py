@@ -202,7 +202,7 @@ class AccountJournal(models.Model):
             domain = [('code', '=', distrito_txt), ('county_id', '=', canton_id.id)]
             distrito_id = self.env['res.country.district'].search(domain)
         if distrito_id and barrio_txt:
-            domain = [('code', '=', barrio_txt), ('district_id', '=', distrito_id.id)]
+            domain = [('name', '=', barrio_txt), ('district_id', '=', distrito_id.id)]
             barrio_id = self.env['res.country.neighborhood'].search(domain)
         partner_vals = {
             'name': partner.Nombre.encode('utf-8'),
