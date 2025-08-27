@@ -290,8 +290,8 @@ class AccountJournal(models.Model):
             uom_code_id = self.env['uom.uom'].search([('code', '=', lineadetalle.get_UnidadMedida())])
             if not uom_code_id:
                 uom_code_id = self.env['uom.uom'].search([('code', '=', 'Unid')])  # should always exist in DB
-            if uom_code_id.l10n_cr_uom_type == 'service':
-                vals['detailed_type'] = 'service'
+            # if uom_code_id.l10n_cr_uom_type == 'service':
+            #     vals['type'] = 'service'
             vals['uom_id'] = uom_code_id.id
             vals['uom_po_id'] = uom_code_id.id
             if barcode:
@@ -417,14 +417,14 @@ class AccountJournal(models.Model):
                             "No se encontraron actividades económicas para la identificación: " + str(partner_id.vat))
 
                     for a in actividades:
-                        if a['codigo'] == docu.get_CodigoActividad():
+                        if a['codigo'] == docu.get_CodigoActividadEmisor():
                             activity = EconomicActivity.create({
                                 'code': a['codigo'],
                                 'name': a['descripcion'],
                             })
                             economic_activity_id = activity
             else:
-                raise ValidationError(_("Economic Activity not found: " + docu.get_CodigoActividad()))
+                raise ValidationError(_("Economic Activity not found: " + docu.get_CodigoActividadEmisor()))
 
         if tipo == '01':
             voucher_type_id = self.env.ref('l10n_cr_invoice.voucher_01')
