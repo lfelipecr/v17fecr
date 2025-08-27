@@ -55,20 +55,17 @@ class TestL10nCREdiCommon(TestL10nCRCommon):
             }
         )
 
-        # self.company.write(
-        #     {
-        #         "setting_id": self.certificate.id,
-        #         "l10n_cr_economic_activity_ids": [(6, 0,
-        #                                    [self.env["ce.economic.activity"].search([('code', '=', '722003')],
-        #                                                                             limit=1).id])],
-        #     }
-        # )
-
         self.company.write(
             {
                 "setting_id": self.certificate.id,
                 "l10n_cr_economic_activity_ids": [(6, 0,
                                                    [self.EconomicActivity.search([('code', '=', '722003')], limit=1).id])],
+            }
+        )
+        self.company.write(
+            {
+                "l10n_cr_auth_user": "cpj-3-101-881188@stag.comprobanteselectronicos.go.cr",
+                "l10n_cr_auth_pass": "VkaDSHGNM!/X%5$%G!;)",
             }
         )
 
