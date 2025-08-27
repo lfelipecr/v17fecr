@@ -44,9 +44,6 @@ class InvoiceLine:
     #     return taxs
 
     def PrepareInvoiceLine(self):
-        # vals = {'name': self.name, 'price_subtotal': self.total, 'quantity': self.quantity, 'price_unit': self.price,
-        #         'discount': self.discount, 'discount_type_code': self.discount_type_code,
-        #         'tax_ids': [(6, 0, self.getTaxs())]}
         vals = {'name': self.name, 'price_subtotal': self.total, 'quantity': self.quantity, 'price_unit': self.price,
                 'discount': self.discount, 'l10n_cr_discount_type_code': self.discount_type_code,
                 'tax_ids': [(6, 0, self.taxs)]}

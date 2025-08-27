@@ -102,7 +102,11 @@ class PosOrder(models.Model):
         """
 
         res = super(PosOrder, self).sync_from_ui(orders)
-        if len(orders) > 0:
+        if (
+                len(orders) > 0
+                and orders[0].get("session_id")
+                and self.env["pos.session"].browse(orders[0]["session_id"]).config_id.l10n_cr_fiscal_journal
+        ):
             for record in res['pos.order']:
                 order = self.browse(record['id'])
                 if self.l10n_cr_can_create_document(order):
@@ -150,6 +154,9 @@ class PosOrder(models.Model):
         #     return False
 
         if order.refunded_order_id and not order.reference_nc:
+            return False
+
+        if order.state == 'cancel':
             return False
 
         return order.config_id.invoice_journal_id.l10n_cr_fiscal_journal

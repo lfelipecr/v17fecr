@@ -251,8 +251,8 @@ class AccountMove(models.Model):
         """ Get the filename of the generated invoice report with extension file. """
         self.ensure_one()
         if self.l10n_cr_fiscal_journal and self.country_code == 'CR' and self.document_id:
-            # return self.document_id.name
-            return self.document_id.number
+            # return self.document_id.number
+            return self.document_id.name
 
         return super()._get_invoice_report_filename(extension)
 
