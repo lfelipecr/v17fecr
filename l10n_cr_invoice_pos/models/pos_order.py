@@ -156,7 +156,7 @@ class PosOrder(models.Model):
         if order.refunded_order_id and not order.reference_nc:
             return False
 
-        if order.state != 'paid':
+        if order.state == 'cancel':
             return False
 
         return order.config_id.invoice_journal_id.l10n_cr_fiscal_journal
