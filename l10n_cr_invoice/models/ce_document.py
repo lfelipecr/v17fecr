@@ -915,13 +915,6 @@ class Document(models.Model):
                                 purchase_amount = int(imp.amount - t.amount)
                                 porcentaje_exoneracion_calculo = float(purchase_amount) / 100
                                 monto_exoneracion = line.price_subtotal * porcentaje_exoneracion_calculo
-                                # exoneration = classdoc.ExoneracionType(TipoDocumento=self.partner_id.l10n_cr_document_type_id.ce_code,
-                                #                                        NumeroDocumento=self.partner_id.l10n_cr_document_number,
-                                #                                        NombreInstitucion=self.partner_id.l10n_cr_institution_name,
-                                #                                        FechaEmision=self.partner_id.l10n_cr_issue_date,
-                                #                                        TarifaExonerada=purchase_amount,
-                                #                                        MontoExoneracion=monto_exoneracion,
-                                #                                        )
                                 exoneration = classdoc.ExoneracionType(
                                     TipoDocumento=line.l10n_cr_partner_exoneration.exoneration_type_id.ce_code,
                                     NumeroDocumento=line.l10n_cr_partner_exoneration.exoneration_number,
@@ -937,11 +930,12 @@ class Document(models.Model):
                     impuesto.set_Monto(abs(monto_impuesto))
                     if self.voucher_type_id.code not in ['09', '10']:
                         impuesto_neto += (0
-                                          if self.invoice_id
-                                             and line.l10n_cr_has_exoneration
-                                             # and self.partner_id.l10n_cr_percentage_exoneration == 100.00
-                                             and line.l10n_cr_partner_exoneration
-                                             and line.l10n_cr_partner_exoneration.percentage_exoneration == 100.00
+                                          if (
+                                              self.invoice_id
+                                              and line.l10n_cr_has_exoneration
+                                              and line.l10n_cr_partner_exoneration
+                                              and line.l10n_cr_partner_exoneration.percentage_exoneration == 100.00
+                                          )
                                           else (
                                               impuesto.get_Monto()
                                               if not impuesto.get_Exoneracion()
@@ -1173,9 +1167,11 @@ class Document(models.Model):
                     impuesto.set_Monto(abs(monto_impuesto))
                     if self.voucher_type_id.code not in ['09', '10']:
                         impuesto_neto += (0
-                                          if self.invoice_id
-                                             and line.l10n_cr_has_exoneration
-                                             and self.partner_id.l10n_cr_percentage_exoneration == 100.00
+                                          if (
+                                               self.invoice_id
+                                               and line.l10n_cr_has_exoneration
+                                               and self.partner_id.l10n_cr_percentage_exoneration == 100.00
+                                          )
                                           else (
                                               impuesto.get_Monto()
                                               if not impuesto.get_Exoneracion()
