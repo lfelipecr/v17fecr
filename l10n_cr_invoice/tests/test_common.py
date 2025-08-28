@@ -16,6 +16,7 @@ class TestL10nCRCommon(AccountTestInvoicingCommon):
         
         # Models
         cls.Partner = cls.env["res.partner"].with_company(cls.company).sudo()
+        cls.ProductCabys = cls.env["ce.product.cabys"].with_company(cls.company).sudo()
         cls.Journal = cls.env["account.journal"].with_company(cls.company)
         cls.AccountMove = cls.env["account.move"].with_company(cls.company)
         cls.current_datetime = fields.Datetime.context_timestamp(
@@ -50,8 +51,7 @@ class TestL10nCRCommon(AccountTestInvoicingCommon):
         # Diarios
         cls.journal_sale = cls.company_data["default_journal_sale"]
         cls.journal_purchase = cls.company_data["default_journal_purchase"]
-
-        cls.product_a.cabys_code = 2391100020200
+        cls.product_a.product_cabys_id = cls.ProductCabys.search([('code', '=', '2391100020200')], limit=1).id
 
     def _setup_company_cr(self):
         """Configurar datos para compañia dominicana"""

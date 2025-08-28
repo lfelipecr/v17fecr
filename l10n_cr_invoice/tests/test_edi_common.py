@@ -25,7 +25,6 @@ class TestL10nCREdiCommon(TestL10nCRCommon):
             .create(
                 {
                     "name": "Test",
-                    "environment": "api-stag",
                     "p12_name": "test.p12",
                     "p12_pin": "6890",
                     "p12_file": base64.b64encode(file_content),
@@ -38,6 +37,7 @@ class TestL10nCREdiCommon(TestL10nCRCommon):
         self._setup_company_cr()
         self.certificate.action_validate_and_load()
         self.Terminal = self.env["ce.terminal"].with_company(self.company).sudo()
+        self.EconomicActivity = self.env["ce.economic.activity"].with_company(self.company).sudo()
         self.partner_contact.write(
             {
                 "identification_id": self.env.ref("l10n_cr_invoice.Identificationtype_02").id,
@@ -55,9 +55,8 @@ class TestL10nCREdiCommon(TestL10nCRCommon):
         self.company.write(
             {
                 "setting_id": self.certificate.id,
-                "economic_activity_ids": [(6, 0,
-                                           [self.env["ce.economic.activity"].search([('code', '=', '722003')],
-                                                                                    limit=1).id])],
+                "l10n_cr_economic_activity_ids": [(6, 0,
+                                                  [self.EconomicActivity.search([('code', '=', '722003')], limit=1).id])],
             }
         )
 
